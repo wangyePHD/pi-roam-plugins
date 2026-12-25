@@ -1,0 +1,10 @@
+/*
+ * Conversation Toolkit (wuchao.conversation-nav) mounts its turn-timeline rail as a fixed,
+ * z-indexed portal on <body>. While any Base UI dialog (the settings modal, a sheet, a confirm
+ * dialog…) is open outside the navigator itself, hide the rail so it never draws over the modal.
+ * The navigator's own <dialog> lives inside [data-conversation-navigator] and is excluded, so its
+ * search / settings panels keep working.
+ */
+body:has([role="dialog"]:not([data-conversation-navigator] *)) [data-conversation-navigator] {
+	display: none !important;
+}

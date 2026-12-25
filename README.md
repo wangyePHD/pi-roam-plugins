@@ -15,6 +15,7 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 | `plugins/auto-title` | `tswy.auto-title` | Auto session title |
 | `plugins/fast-sessions` | `tswy.fast-sessions` | Session preload cache |
 | `plugins/cli-themes` | `tswy.pi-cli-themes` | Pi CLI themes |
+| `plugins/nav-overlay-fix` | `tswy.nav-overlay-fix` | Hide Conversation Toolkit's timeline rail while a dialog is open |
 
 `auto-title` and `fast-sessions` are included for archival; they are disabled by default on my current Pi.
 

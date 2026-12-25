@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.nav-overlay-fix",
+	"version": "0.1.0",
+	"title": "Nav overlay fix · 导航浮层遮挡修复",
+	"description": "Open a dialog (settings, sheets)时隐藏 Conversation Toolkit 的对话时间线浮层，避免它叠在弹窗上；弹窗关闭后恢复。",
+	"requires": ["wuchao.conversation-nav"]
+}
