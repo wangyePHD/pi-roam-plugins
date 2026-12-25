@@ -1,0 +1,60 @@
+.add,
+.saved {
+	position: fixed;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	transform: translateX(-50%);
+	border-radius: var(--semantic-dimension-radius-medium, 10px);
+	border: 1px solid var(--semantic-color-border-secondary, #8884);
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-primary, CanvasText);
+	box-shadow: 0 4px 20px #0002;
+	font: var(--semantic-typography-ui-secondary, inherit);
+	padding: 0.5rem 0.75rem;
+	white-space: nowrap;
+}
+.add {
+	cursor: pointer;
+	user-select: none;
+}
+.add:hover {
+	color: var(--semantic-color-text-brand, Highlight);
+}
+.add svg {
+	width: 1rem;
+	height: 1rem;
+}
+.saved {
+	left: 50%;
+	bottom: 12%;
+	pointer-events: none;
+}
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.8rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.source,
+.quote {
+	font-size: 0.88rem;
+	color: var(--semantic-color-text-secondary);
+}
+.quote {
+	margin: 0;
+	white-space: pre-wrap;
+	max-block-size: 32dvh;
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: 0.25rem 0.75rem;
+	border-inline-start: 3px solid var(--semantic-color-border-secondary, #8884);
+	user-select: text;
+}
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}

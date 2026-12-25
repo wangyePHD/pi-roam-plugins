@@ -1,0 +1,99 @@
+/* The Global panel: Pi's own things as the native rail draws a level's things. Elanor's tokens only. */
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	min-inline-size: 0;
+}
+
+.quiet {
+	padding-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	color: var(--semantic-color-text-secondary);
+}
+
+/* A fold line on the rows' grid: icon, title, then its count and caret. */
+.foldLine {
+	display: grid;
+	grid-template-columns: var(--semantic-dimension-size-icon) minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--semantic-dimension-space-control-gap-large);
+	inline-size: 100%;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-block: 0;
+	padding-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	border-radius: var(--semantic-dimension-radius-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	/* Neutral fills on hover and press, as the rows, not the brand's tint. */
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+@media (width < 48rem) {
+	.foldLine {
+		min-block-size: var(--semantic-dimension-size-large);
+		font: var(--semantic-typography-ui-primary);
+	}
+}
+
+@media (hover: hover) {
+	.foldLine:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.foldLine:active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.foldIcon,
+.foldChevron {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+}
+
+.foldIcon > svg,
+.foldChevron > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.foldName {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.foldEnd {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.foldCount {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	font-variant-numeric: tabular-nums;
+}
+
+.foldChevron {
+	transition: rotate var(--semantic-transition-movement-disclosure);
+}
+
+.foldLine[aria-expanded="false"] .foldChevron {
+	rotate: -90deg;
+}
+
+/* Things from above and disabled ones read quieter, as the native tree draws them. */
+.muted .foldLine,
+.muted .foldCount {
+	color: color-mix(in oklab, var(--semantic-color-text-secondary) 88%, var(--semantic-color-background-canvas));
+}

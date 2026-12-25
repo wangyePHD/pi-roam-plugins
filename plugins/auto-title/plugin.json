@@ -1,0 +1,7 @@
+{
+	"name": "tswy.auto-title",
+	"version": "0.1.0",
+	"title": "自动标题",
+	"description": "首轮答复后在本地提取标题，可选同供应商模型。",
+	"requires": ["pi.harness", "pi.sessions", "pi.coding", "pi.providers"]
+}

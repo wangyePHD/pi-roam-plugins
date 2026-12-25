@@ -1,0 +1,331 @@
+/* Rail body and this list are sibling scroll areas. The header never scrolls away. */
+.panel {
+	--hover: var(--semantic-color-background-fill-ghost-neutral-hover, #8882);
+	--muted: var(--semantic-color-text-secondary, inherit);
+	--accent: var(--semantic-color-text-information, Highlight);
+	--start: var(--rail-row-start, 0.5rem);
+	--end: var(--rail-row-end, 0.5rem);
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	min-block-size: 2.55rem;
+	max-block-size: 55dvh;
+	font: var(--semantic-typography-ui-secondary, inherit);
+	color: var(--semantic-color-text-primary, inherit);
+	overflow: hidden;
+}
+.divider,
+.splitter {
+	flex: none;
+	display: grid;
+	place-items: center;
+	position: relative;
+	block-size: 9px;
+}
+.divider::before,
+.splitter::before {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	block-size: 1px;
+	background: var(--semantic-color-border-secondary, #8883);
+}
+.splitter {
+	cursor: ns-resize;
+	touch-action: none;
+	user-select: none;
+	outline-offset: -2px;
+}
+.splitter::after {
+	content: "";
+	block-size: 3px;
+	inline-size: 1.9rem;
+	position: relative;
+	background: var(--semantic-color-icon-secondary, currentColor);
+	opacity: 0.32;
+	border-radius: 1rem;
+	transition: opacity 0.15s;
+}
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter:active::after {
+	opacity: 1;
+	background: var(--accent);
+}
+.head,
+.fold,
+.notice,
+.line,
+.link,
+.row {
+	display: flex;
+	align-items: center;
+	min-inline-size: 0;
+}
+.head {
+	flex: none;
+	gap: 0.1rem;
+	padding-inline-end: var(--end);
+}
+.fold,
+.plus,
+.line button,
+.notice button,
+.link,
+.check {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	border: 0;
+	background: none;
+	padding: 0;
+	cursor: pointer;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	color: var(--muted);
+	font: inherit;
+}
+.fold:hover,
+.plus:hover,
+.line button:enabled:hover,
+.notice button:hover,
+.link:hover,
+.row:hover,
+.row[data-popup-open],
+.row:focus-within {
+	background: var(--hover);
+	color: var(--semantic-color-text-primary, inherit);
+}
+.fold {
+	inline-size: 100%;
+	text-align: start;
+	padding-inline: var(--start) var(--end);
+	min-block-size: 2rem;
+	gap: 0.4rem;
+	font-size: 0.8rem;
+	font-weight: 550;
+}
+.head .fold {
+	flex: 1;
+	padding-inline-end: 0.38rem;
+	color: inherit;
+}
+.fold small {
+	font-size: 0.76rem;
+	font-weight: 450;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+	margin-inline-start: auto;
+}
+.fold span,
+.notice span,
+.link span {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	min-inline-size: 0;
+}
+.plus,
+.line button,
+.notice button {
+	inline-size: 1.6rem;
+	block-size: 1.6rem;
+}
+.plus svg,
+.fold svg,
+.notice svg,
+.line svg,
+.link svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+	flex: none;
+}
+.plus svg {
+	inline-size: 1.12rem;
+	block-size: 1.12rem;
+}
+.scroll {
+	min-block-size: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	flex: auto;
+}
+.group {
+	display: block;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.group,
+.wrap {
+	position: relative;
+}
+.wrap[data-before]::before,
+.group[data-end]::after {
+	position: absolute;
+	content: "";
+	inset-inline: 0.6rem;
+	block-size: 2px;
+	z-index: 1;
+	pointer-events: none;
+	background: var(--accent);
+	border-radius: 1rem;
+}
+.wrap[data-before]::before {
+	inset-block-start: 0;
+}
+.group[data-end]::after {
+	inset-block-end: 0;
+}
+.row {
+	align-items: flex-start;
+	padding: 0.3rem var(--end) 0.33rem var(--start);
+	gap: 0.35rem;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	transition: background-color 0.12s;
+}
+.row[draggable="true"] {
+	cursor: grab;
+	user-select: none;
+}
+.body {
+	min-inline-size: 0;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.06rem;
+}
+.row[data-checked] .body {
+	opacity: 0.66;
+}
+.check {
+	inline-size: 1.15rem;
+	block-size: 1.35rem;
+	color: var(--semantic-color-icon-secondary, currentColor);
+}
+.check span {
+	inline-size: 0.94rem;
+	block-size: 0.94rem;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	border: 1.4px solid currentColor;
+	border-radius: 50%;
+	transition:
+		background-color 0.12s,
+		transform 0.14s;
+}
+.check:hover span,
+.check:focus-visible span {
+	transform: scale(1.1);
+	color: var(--accent);
+}
+.check[aria-pressed="true"] span {
+	background: var(--accent);
+	border-color: transparent;
+	color: var(--semantic-color-background-canvas, Canvas);
+}
+.check svg {
+	inline-size: 0.78rem;
+	block-size: 0.78rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.row[data-finishing] {
+		animation: finish 0.16s ease-out forwards;
+	}
+	@keyframes finish {
+		from {
+			opacity: 1;
+		}
+		to {
+			opacity: 0.3;
+			transform: translateX(0.22rem);
+		}
+	}
+}
+.add {
+	margin: 0.15rem var(--end) 0.38rem var(--start);
+	padding: 0.24rem;
+	border: 1px solid var(--semantic-color-border-secondary, #8884);
+	border-radius: var(--semantic-dimension-radius-medium, 8px);
+	background: var(--semantic-color-background-canvas, Canvas);
+}
+.add:focus-within {
+	border-color: var(--semantic-color-border-focus, Highlight);
+}
+.line input {
+	outline: none;
+	flex: 1;
+	min-inline-size: 0;
+	color: inherit;
+	font: inherit;
+	font-size: 0.84rem;
+	background: none;
+	border: 0;
+	padding-inline: 0.31rem;
+}
+.line button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.line button:first-of-type:enabled,
+.notice button:first-of-type {
+	color: var(--accent);
+}
+.line button,
+.notice button {
+	inline-size: auto;
+	min-inline-size: 1.45rem;
+}
+.link {
+	font-size: 0.73rem;
+	gap: 0.2rem;
+	max-inline-size: 100%;
+	padding: 0.15rem 0.31rem;
+}
+.link svg {
+	inline-size: 0.8rem;
+	block-size: 0.8rem;
+}
+.menu {
+	max-inline-size: min(20rem, 88vw);
+	overflow-wrap: anywhere;
+}
+.notice {
+	gap: 0.35rem;
+	padding-inline: 0.5rem;
+	min-block-size: 1.65rem;
+	background: var(--hover);
+	color: var(--muted);
+	font-size: 0.77rem;
+	flex: none;
+	border-radius: 6px;
+}
+.notice span {
+	flex: 1;
+}
+.error {
+	color: var(--semantic-color-text-negative, inherit);
+	font-size: 0.8rem;
+	overflow-wrap: anywhere;
+}
+.day > .fold {
+	min-block-size: 1.65rem;
+	font-size: 0.76rem;
+	font-weight: 500;
+	gap: 0.28rem;
+}
+.day > .fold svg {
+	inline-size: 0.87rem;
+	block-size: 0.87rem;
+}
+.day > .fold small {
+	font-size: 0.71rem;
+}
+.day + .day {
+	margin-block-start: 0.14rem;
+}

@@ -1,0 +1,63 @@
+.form {
+	display: grid;
+	gap: 14px;
+	padding: 18px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+.form input,
+.form button {
+	color: inherit;
+	font: inherit;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	background: transparent;
+	border-radius: 9px;
+	padding: 7px 12px;
+}
+.form input {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	margin-top: 6px;
+}
+.form footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+.form button[type="submit"] {
+	background: #315fe1;
+	color: white;
+}
+.form button:disabled {
+	opacity: 0.5;
+}
+.branch {
+	display: block;
+	margin-inline-start: auto;
+	margin-block-start: -20px;
+	position: relative;
+	padding: 0 5px;
+	height: 20px;
+	border: 0;
+	border-radius: 6px;
+	font: 16px / 20px system-ui;
+	background: none;
+	color: inherit;
+	opacity: 0.45;
+	cursor: pointer;
+}
+.branch[data-tswy-fork="user"] {
+	margin-inline-start: 0;
+	margin-inline-end: auto;
+}
+.branch:hover,
+.branch:focus-visible {
+	opacity: 1;
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) {
+	[data-row-key]:not(:hover) > .branch:not(:focus-visible) {
+		opacity: 0;
+	}
+}

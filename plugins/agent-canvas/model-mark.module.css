@@ -1,0 +1,27 @@
+.mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.35rem;
+	block-size: 1.35rem;
+	color: currentColor;
+}
+
+.small {
+	inline-size: 1.05rem;
+	block-size: 1.05rem;
+}
+
+.mark svg {
+	inline-size: 82%;
+	block-size: 82%;
+}
+
+.letter {
+	border-radius: 0.38rem;
+	background: color-mix(in srgb, currentColor 12%, transparent);
+	font-size: 0.68rem;
+	font-weight: 650;
+	line-height: 1;
+}

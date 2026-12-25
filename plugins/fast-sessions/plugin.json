@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.fast-sessions",
+	"version": "0.1.0",
+	"title": "Fast Sessions",
+	"description": "Warm recent sessions and intentional rail destinations without mounting a session frame.",
+	"requires": ["pi.coding", "pi.layout", "pi.sessions", "pi.transcript"]
+}

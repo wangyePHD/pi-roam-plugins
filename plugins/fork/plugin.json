@@ -1,0 +1,7 @@
+{
+	"name": "tswy.fork",
+	"version": "0.1.0",
+	"title": "会话分支",
+	"description": "从主会话或指定消息创建独立的私有会话；共享同一工作目录。",
+	"requires": ["pi.sessions", "pi.harness", "pi.coding", "pi.transcript"]
+}

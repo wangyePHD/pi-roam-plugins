@@ -1,0 +1,16 @@
+{
+	"name": "tswy.todo",
+	"version": "0.1.0",
+	"title": "Todo · 待办事项",
+	"description": "跨会话个人待办，支持手动、划词及授权 Agent 管理。",
+	"requires": [
+		"pi.harness",
+		"pi.sessions",
+		"pi.transcript",
+		"pi.coding",
+		"pi.commands",
+		"pi.chrome",
+		"pi.preferences",
+		"pi.layout"
+	]
+}

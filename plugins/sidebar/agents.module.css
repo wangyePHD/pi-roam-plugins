@@ -1,0 +1,116 @@
+.elapsed,
+.child time {
+	font: var(--semantic-typography-ui-tertiary, inherit);
+	font-size: 0.72rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--semantic-color-text-secondary, inherit);
+	flex: none;
+}
+.elapsed {
+	margin-inline-end: 0.18rem;
+}
+.fold,
+.child {
+	display: flex;
+	align-items: center;
+	background: none;
+	border: 0;
+	font: inherit;
+	color: var(--semantic-color-text-secondary, inherit);
+	cursor: pointer;
+	border-radius: 5px;
+	white-space: nowrap;
+}
+.fold {
+	padding: 0 0.16rem;
+	height: 1.15rem;
+	gap: 0.05rem;
+	font-size: 0.72rem;
+	flex: none;
+}
+.fold svg {
+	width: 0.82rem;
+	height: 0.82rem;
+	transition: transform 120ms ease;
+}
+.fold[aria-expanded="true"] svg {
+	transform: rotate(90deg);
+}
+.child:hover,
+.fold:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, #8882);
+}
+.tree {
+	margin-inline-start: 1rem;
+	padding-inline-start: 0.65rem;
+	position: relative;
+}
+.child {
+	position: relative;
+	width: 100%;
+	height: 1.7rem;
+	padding-inline: 0.25rem 0.45rem;
+	gap: 0.38rem;
+	font-size: 0.76rem;
+}
+.child::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: -0.65rem;
+	inset-block-start: 0;
+	height: 100%;
+	width: 0.56rem;
+	border-inline-start: 1px solid var(--semantic-color-border-secondary, #8885);
+}
+.child::after {
+	content: "";
+	position: absolute;
+	inset-inline-start: -0.65rem;
+	top: 50%;
+	width: 0.56rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary, #8885);
+}
+.child:last-of-type::before {
+	height: 50%;
+}
+.name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: start;
+	color: var(--semantic-color-text-primary, inherit);
+}
+.state {
+	font-size: 0.7rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 38%;
+}
+.child[data-run="working"] .state {
+	color: var(--semantic-color-text-information, #548ace);
+}
+.child[data-run="asking"] .state {
+	color: var(--semantic-color-text-warning, #d29c28);
+}
+.child[data-run="runFailed"] .state {
+	color: var(--semantic-color-text-negative, #dc5757);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.child[data-run="working"] .state {
+		animation: glow 1.6s ease-in-out infinite alternate;
+	}
+}
+@keyframes glow {
+	to {
+		opacity: 0.66;
+	}
+}
+.detail {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	height: min(65dvh, 42rem);
+	overflow: hidden;
+}

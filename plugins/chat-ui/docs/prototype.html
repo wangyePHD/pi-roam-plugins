@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对话外观 · 视觉原型</title>
+<style>
+:root{color-scheme:light;--font:ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;--accent:#684879}
+body[data-theme=dark]{color-scheme:dark;--accent:#c2acd4}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;font-family:var(--font)}
+button,input{font:inherit}
+button{color:inherit}
+#app{height:100%;display:flex;background:var(--frame);color:var(--text);font-size:14px;line-height:1.43;--frame:#f4f3f1;--panel:#fff;--canvas:#fff;--surface:#fff;--field:#faf9f8;--border:#e8e6e3;--border-strong:#dcdad6;--text:#1f1d1b;--muted:#676360;--subtle:#8e8984;--ghost:rgba(31,29,27,.055);--ghost-hover:rgba(31,29,27,.075);--code:#f7f6f4;--code-border:#e7e3df;--inline:#f1efec;--code-text:#26211f;--link:var(--accent);--user-bg:#f2f0ed;--user-border:rgba(31,29,27,.035);--selection:rgba(104,72,121,.18);--shadow:0 1px 2px rgba(31,29,27,.025)}
+#app[data-theme=dark]{--frame:#191615;--panel:#151110;--canvas:#151110;--surface:#201e1c;--field:#1b1817;--border:#2a2827;--border-strong:#383534;--text:#eae8e6;--muted:#a8a5a3;--subtle:#807b77;--ghost:rgba(234,232,230,.06);--ghost-hover:rgba(234,232,230,.085);--code:#1d1a18;--code-border:#302d2a;--inline:#272320;--code-text:#eae8e6;--link:var(--accent);--user-bg:#282421;--user-border:rgba(234,232,230,.025);--selection:rgba(194,172,212,.23);--shadow:0 1px 2px rgba(0,0,0,.07)}
+::selection{background:var(--selection)}
+/* Existing chrome, intentionally left alone. */
+.rail{width:260px;flex:none;display:flex;flex-direction:column;padding:10px 8px 8px;gap:6px;background:var(--frame);border-inline-end:1px solid var(--border);color:var(--text);user-select:none}
+.rail-search{display:flex;align-items:center;gap:9px;padding:6px 10px;color:var(--muted);font-size:13px}.rail-search svg{width:15px;height:15px}.rail-action svg{width:17px;height:17px;flex:none}.rail-group svg,.rail-todo-title svg{width:13px;height:13px}.rail-task i{display:block}
+.rail-action{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:13px;color:var(--muted)}
+.rail-tabs{display:flex;gap:2px;background:var(--ghost);padding:2px;border-radius:8px;margin:5px 3px 8px}.rail-tabs b{font-weight:500;font-size:12px;flex:1;text-align:center;padding:4px;border-radius:6px;color:var(--muted)}.rail-tabs b.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.rail-row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;position:relative}.rail-row.on{background:var(--ghost);box-shadow:inset 0 0 0 1px var(--border)}
+.rail-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(140deg,#6d8e66,#2c4d35);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}.rail-row strong{display:block;font-weight:550;font-size:12.5px}.rail-row small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}.rail-row time{margin-inline-start:auto;font-size:10.5px;color:var(--subtle)}
+.rail-group{display:flex;justify-content:space-between;padding:10px 10px 8px;font-size:11.5px;color:var(--muted)}.rail-group i{font-style:normal;font-size:10px;opacity:.7}.rail-empty{font-size:10.5px;color:var(--subtle);padding:0 10px 5px}
+.rail-space{flex:1;min-height:18px}
+.rail-todo{margin:0 2px;border-top:1px solid var(--border);padding:10px 5px 8px}.rail-todo-title{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:550;padding:2px 5px 6px}.rail-todo-title small{margin-inline-start:auto;color:var(--muted);font-weight:450}.rail-task{display:flex;align-items:flex-start;gap:8px;padding:6px 5px;font-size:12px}.rail-task i{width:12px;height:12px;border:1.3px solid var(--subtle);border-radius:50%;flex:none;margin-top:2px}.rail-task small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}.rail-todo-done{padding:9px 5px 0;color:var(--muted);font-size:11px;border-top:1px solid var(--border);display:flex;gap:5px}.rail-todo-done small{margin-inline-start:auto}.rail-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 11px 3px;border-top:1px solid var(--border);color:var(--muted)}.rail-foot span{display:flex;gap:18px}.rail-foot svg{width:17px;height:17px}.rainbow{width:18px;height:18px;border-radius:4px;background:conic-gradient(#e76f51,#f4a261,#e9c46a,#6a994e,#4f86c6,#9b72cf,#e76f51);position:relative}.rainbow:after{content:"";position:absolute;inset:4px;background:var(--frame);border-radius:1px}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);position:relative}
+.tabbar{height:45px;flex:none;border-bottom:1px solid var(--border);display:flex;align-items:stretch;padding-inline:8px;gap:2px;color:var(--muted)}
+.tab{display:flex;align-items:center;gap:7px;padding:0 12px;font-size:12.5px;border-bottom:2px solid transparent;margin-bottom:-1px}.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+.tab svg{width:14px;height:14px}.tab-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px;padding-inline:9px}.tab-actions svg{width:16px;height:16px}
+.conversation{flex:1;min-height:0;display:flex;flex-direction:column;container-type:inline-size}
+.scroller{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.content{padding-block:24px 6px}
+.measure{inline-size:100%;max-inline-size:calc(var(--chat-width,840px) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad);--pad:clamp(16px,3cqi,32px)}
+#app[data-width=full] .measure{max-inline-size:none}
+.row{padding-block:calc(var(--msg-gap,28px) / 2)}
+.ordinal{font-size:11px;color:var(--subtle);text-align:center;letter-spacing:.02em;margin-bottom:10px}
+/* User is a quiet soft bubble, hugging short text. */
+.user{display:flex;justify-content:flex-end;align-items:flex-start;gap:4px}
+.bubble{max-inline-size:var(--bubble-max,78%);inline-size:fit-content;background:var(--user-bg);border:1px solid var(--user-border);border-radius:18px 18px 5px 18px;padding:8px 15px 7px;font-size:15px;line-height:1.58;overflow-wrap:anywhere;position:relative;user-select:text}
+.bubble p{margin:0;white-space:pre-wrap}.meta{display:block;text-align:end;font-size:10.5px;line-height:1.2;color:var(--subtle);margin-top:4px;font-variant-numeric:tabular-nums}
+.ghostbtn{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;padding:0}.ghostbtn:hover,.ghostbtn:focus-visible{background:var(--ghost-hover);color:var(--text)}.ghostbtn svg{width:15px;height:15px}
+.row-tools{display:flex;opacity:0;transition:opacity .14s ease;flex:none;margin-top:5px}.row:hover .row-tools,.row:focus-within .row-tools{opacity:1}@media(hover:none){.row-tools{opacity:1}}
+/* Native activity lines: compact, low-contrast, one row per native activity segment. */
+.activity-row{padding-block:calc(var(--activity-gap,6px) / 2)}
+.activity{display:flex;align-items:center;gap:7px;inline-size:100%;min-height:28px;padding:3px 8px 3px 4px;border:0;border-radius:8px;background:none;font-size:12px;line-height:1.45;color:var(--muted);text-align:start;cursor:default}
+[data-compact=true] .activity{font-size:11.5px;min-height:26px}
+.activity:hover{background:var(--ghost);color:var(--text)}
+.activity .chev{width:12px;height:12px;flex:none;opacity:.72;transition:transform .15s ease}
+.activity .mark{width:13px;height:13px;flex:none;color:var(--subtle)}
+.activity .spark{width:13px;height:13px;flex:none;color:var(--accent);opacity:.75}
+.activity .label{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.activity .trail{margin-inline-start:auto;display:flex;align-items:center;gap:7px;color:var(--subtle);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.activity .count{padding:0 5px;border-radius:5px;background:var(--ghost);font-size:10px;font-weight:500;letter-spacing:.01em}
+.activity.error{color:var(--danger,#a54e45)}.activity.error .mark{color:currentColor}
+.thought-detail{margin:0 0 5px 26px;padding:1px 0 1px 12px;border-inline-start:1px solid var(--border-strong);color:var(--muted);font-size:12px;line-height:1.65;max-inline-size:66ch}
+/* Open assistant typography. */
+.answer{font-size:var(--body-size,15px);line-height:var(--body-lh,1.68);color:var(--text);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.answer h2{font-size:1.36em;line-height:1.35;letter-spacing:-.018em;font-weight:650;margin:0 0 .55em;color:var(--text)}
+.answer h3{font-size:1.11em;line-height:1.45;font-weight:600;margin:1.3em 0 .42em}
+.answer p{margin:0 0 .9em}.answer p:last-child{margin-bottom:0}.answer strong{font-weight:650;color:var(--text)}.answer em{font-style:italic;color:var(--muted)}
+.answer a{color:var(--link);text-decoration-color:color-mix(in srgb,var(--link) 42%,transparent);text-underline-offset:2.5px;text-decoration-thickness:1px}.answer a:hover{text-decoration-color:currentColor}
+.answer ul,.answer ol{margin:.2em 0 1em;padding-inline-start:1.32em}.answer li{padding-inline-start:.15em;margin-block:.3em}.answer li::marker{color:var(--subtle)}
+.answer blockquote{margin:1.12em 0;padding:.06em 0 .06em 15px;border-inline-start:2px solid color-mix(in srgb,var(--border-strong) 88%,var(--muted));color:var(--muted);font-style:normal}.answer blockquote p{margin:0}
+.answer hr{border:0;border-top:1px solid var(--border);margin:1.6em 0}
+.answer code{font-family:var(--mono);font-size:.86em;background:var(--inline);color:var(--code-text);border-radius:5px;padding:.14em .38em;font-weight:450;font-variant-ligatures:none}
+.code{margin:1.15em 0;background:var(--code);border:1px solid var(--code-border);border-radius:12px;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+.code-bar{display:flex;align-items:center;justify-content:space-between;min-height:32px;padding:5px 7px 2px 15px;color:var(--muted);font:500 11px/1.4 var(--mono);letter-spacing:.025em;user-select:none}
+.code-bar .copy{display:inline-flex;gap:5px;align-items:center;border:0;background:none;color:var(--muted);font:500 11px/1.4 var(--font);border-radius:6px;padding:4px 6px;cursor:pointer}.code-bar .copy:hover{background:var(--ghost-hover);color:var(--text)}.code-bar svg{width:13px;height:13px}
+.code pre{margin:0;padding:3px 16px 14px;overflow-x:auto;scrollbar-width:thin;font:400 var(--code-size,13px)/1.62 var(--mono);color:var(--code-text);tab-size:2}.code code{background:none;padding:0;border:0;border-radius:0;font:inherit;color:inherit}
+.tk-k{color:#87518e}.tk-s{color:#48744c}.tk-n{color:#9a6737}.tk-c{color:#8a8680}.tk-f{color:#406d91}
+#app[data-theme=dark] .tk-k{color:#d3a4dd}.tk-s{color:#9bc69a}.tk-n{color:#deb083}.tk-c{color:#89827d}.tk-f{color:#8cb9da}
+.table-wrap{margin:1.15em 0 .35em;overflow-x:auto;border-radius:9px;scrollbar-width:thin}
+.answer table{border-collapse:collapse;min-inline-size:min(100%,420px);inline-size:100%;font-size:.92em;line-height:1.52}
+.answer th{text-align:start;font-weight:550;font-size:.86em;letter-spacing:.02em;color:var(--muted);padding:8px 13px 9px;border-bottom:1px solid var(--border-strong);white-space:nowrap}
+.answer td{padding:10px 13px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text)}.answer th:first-child,.answer td:first-child{padding-inline-start:2px}.answer th:last-child,.answer td:last-child{padding-inline-end:2px}.answer tbody tr:last-child td{border-bottom:0}.answer td:last-child{color:var(--muted)}
+/* Existing answer actions: keep native Copy/Quote and fork entry, reveal without shifting layout. */
+.answer-foot{display:flex;align-items:center;gap:1px;min-height:28px;margin-top:4px;color:var(--muted);transition:opacity .14s ease;opacity:0}
+.answer-wrap:hover .answer-foot,.answer-wrap:focus-within .answer-foot{opacity:1}@media(hover:none){.answer-foot{opacity:1}}
+.answer-foot .atime{font-size:10.5px;color:var(--subtle);margin-inline-start:4px;font-variant-numeric:tabular-nums;white-space:nowrap}.answer-foot .ghostbtn{width:27px;height:27px;border-radius:7px}.answer-foot .ghostbtn svg{width:14px;height:14px}
+/* A single rounded composer, built from native field + footer: text/actions above, pickers below. */
+.dock{flex:none;padding-top:2px;padding-bottom:18px}
+.composer{--field-bg:color-mix(in oklab,var(--surface) 66%,var(--ghost));--edge:var(--border);position:relative;border:1px solid var(--edge);border-radius:18px;background:var(--field-bg);box-shadow:0 1px 2px rgba(0,0,0,.025);transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;overflow:hidden}
+#app[data-theme=dark] .composer{--field-bg:#1c1917;box-shadow:none}
+.composer:focus-within{border-color:color-mix(in oklab,var(--link) 53%,var(--border-strong));box-shadow:0 0 0 3px color-mix(in oklab,var(--link) 11%,transparent)}
+.composer-field{padding:13px 14px 4px 16px;min-height:61px;display:flex;flex-direction:column;gap:6px;cursor:text}
+.prompt{font-size:15px;line-height:1.58;color:var(--subtle);min-height:24px;outline:0;user-select:text}
+.composer-actions{display:flex;align-items:center;gap:5px}.composer-actions .grow{flex:1}
+.round{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;padding:0}.round:hover{background:var(--ghost-hover);color:var(--text)}.round svg{width:17px;height:17px}
+.send{background:var(--text);color:var(--panel);margin-inline-start:3px}.send:hover{background:var(--text);color:var(--panel);opacity:.86}
+.composer-footer{display:flex;align-items:center;gap:4px;min-height:36px;padding:1px 10px 7px 9px;font-size:12px;line-height:1.4;color:var(--muted)}
+.picker{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:7px;background:transparent;color:var(--muted);padding:4px 6px;font-size:12px;cursor:pointer;white-space:nowrap}.picker:hover{background:var(--ghost-hover);color:var(--text)}.picker svg{width:12px;height:12px;opacity:.75}.picker b{font-weight:450;color:var(--text)}.picker .slash{opacity:.4;margin-inline:1px}
+.composer-footer .grow{flex:1}.usage{display:flex;align-items:center;gap:9px;white-space:nowrap;color:var(--subtle);font-size:10.5px;font-variant-numeric:tabular-nums}.usage i{display:inline-block;width:33px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--muted) 0 38%,var(--border) 38%);vertical-align:middle;margin-inline-end:3px}.usage .cost{color:var(--muted)}
+/* Prototype-only controls, outside the product surface. */
+.proto{position:fixed;z-index:30;right:20px;bottom:18px;width:286px;padding:14px 15px 15px;border-radius:15px;border:1px solid rgba(128,128,128,.26);background:rgba(255,255,255,.91);backdrop-filter:blur(22px);box-shadow:0 8px 35px rgba(0,0,0,.14);color:#24211f;font:12px/1.45 var(--font)}
+body[data-theme=dark] .proto{background:rgba(36,33,31,.93);color:#eeeae6;border-color:#3d3936}
+.proto h1{font-size:12px;font-weight:650;letter-spacing:.02em;margin:0;display:flex;align-items:center;gap:7px}.proto h1 small{margin-inline-start:auto;font-weight:400;color:#888;font-size:10px}
+.proto .badge{width:7px;height:7px;background:#8c6c9f;border-radius:50%}.proto-row{display:flex;justify-content:space-between;align-items:center;margin-top:11px;gap:10px}.proto-row>span{color:#777;font-size:11px}.seg{display:flex;background:rgba(128,128,128,.12);border-radius:7px;padding:2px;gap:1px}.seg button{border:0;background:none;padding:4px 8px;border-radius:5px;font-size:10.5px;cursor:pointer;color:inherit}.seg button.on{background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 1px 2px rgba(0,0,0,.09)}body[data-theme=dark] .seg button.on{background:#3a3431;color:#fff}
+.slider-row{display:grid;grid-template-columns:62px 1fr 36px;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#777}.slider-row input{width:100%;accent-color:#876697;margin:0}.slider-row output{text-align:end;font-variant-numeric:tabular-nums;color:inherit}
+.proto-foot{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:9px;border-top:1px solid rgba(128,128,128,.18)}.proto-foot label{display:flex;align-items:center;gap:6px;font-size:11px;color:#777}.proto-foot input{accent-color:#876697}.linkbtn{border:0;background:none;color:#765384;cursor:pointer;font-size:11px;padding:3px 0}body[data-theme=dark] .linkbtn{color:#c5a8d8}
+body.clean .proto{display:none}
+body.clean{--chrome:0}
+@media(max-width:880px){.rail{display:none}.proto{width:255px;bottom:10px;right:10px}.bubble{max-inline-size:88%}}
+@media(max-width:520px){.proto{display:none}.content{padding-top:18px}.dock{padding-bottom:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-theme="light">
+<div id="app" data-theme="light" data-width="standard" data-compact="true">
+  <aside class="rail" aria-label="现有侧栏，静态示意">
+    <div class="rail-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>搜索</div>
+    <div class="rail-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>新建</div>
+    <div class="rail-tabs"><b class="on">会话</b><b>项目</b></div>
+    <div class="rail-row on"><span class="rail-avatar">Pi</span><div><strong>对话界面优化</strong><small>Pi-Roam 改造</small></div><time>刚刚</time></div>
+    <div class="rail-row"><span class="rail-avatar" style="background:linear-gradient(140deg,#a98661,#825837)">T</span><div><strong>整理本周的灵感</strong><small>Pi-Roam 改造</small></div></div>
+    <div class="rail-group">工作中<i>⌄</i></div><div class="rail-empty">暂无内容</div>
+    <div class="rail-group">待处理<i>›</i></div><div class="rail-group">稍后处理<i>›</i></div><div class="rail-group">已处理<i>›</i></div><div class="rail-group">已归档<i>›</i></div>
+    <div class="rail-space"></div>
+    <div class="rail-todo"><div class="rail-todo-title">⌄ 待办事项 <small>3　⌕　＋</small></div><div class="rail-task"><i></i><div>检查服务器磁盘空间<small>Server</small></div></div><div class="rail-task"><i></i><div>整理本周的灵感笔记<small>Pi-Roam 改造</small></div></div><div class="rail-todo-done">已完成<small>2</small></div></div>
+    <div class="rail-foot"><span class="rainbow"></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 5v14"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 4 8 4.5-8 4.5-8-4.5L12 4Z"/><path d="m4 12.5 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a8 8 0 0 0-2-1.2L14.2 3h-4.3l-.4 2.7a8 8 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a8 8 0 0 0 2 1.2l.4 2.7h4.3l.4-2.7a8 8 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg></span></div>
+  </aside>
+  <main class="chat">
+    <div class="tabbar"><span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h14v11H9l-4 3V5Z"/></svg>对话外观</span><span class="tab" style="opacity:.45">＋</span><div class="tab-actions"><span style="font-size:12px">Ts-wy</span></div></div>
+    <div class="conversation">
+      <div class="scroller" aria-label="对话预览">
+        <div class="measure content">
+          <div class="ordinal">今天 14:32</div>
+          <div class="row" style="padding-top:2px">
+            <div class="user">
+              <div class="bubble"><p>帮我梳理一下主对话的视觉层次。希望阅读更舒服、工具调用不抢注意力，输入框也像一个整体。</p><span class="meta">14:32</span></div>
+              <div class="row-tools"><button class="ghostbtn" title="分支（现有功能保留）" aria-label="创建分支"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 8c5 0 3-2 8-2"/></svg></button></div>
+            </div>
+          </div>
+          <div class="row activity-row">
+            <button class="activity" aria-expanded="false" title="原生活动行，整段聚合"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg><svg class="spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c.5 5.2 3.3 8 8 9-4.7 1-7.5 3.8-8 9-.5-5.2-3.3-8-8-9 4.7-1 7.5-3.8 8-9Z"/></svg><span class="label">读取了 5 个文件，运行了 3 条命令，修改了 2 个文件</span><span class="trail"><span>12 步</span><span>18s</span></span></button>
+          </div>
+          <div class="row" style="padding-top:6px">
+            <div class="answer-wrap">
+              <article class="answer">
+                <h2>让对话回到内容本身</h2>
+                <p>主对话不需要更多装饰。合适的行宽、留白和层级，就能让一段中英混排的回复更易读，例如调整 <code>TranscriptColumn</code> 的宽度，同时让 <strong>代码、表格和正文</strong> 落在同一条对齐线上。</p>
+                <ul>
+                  <li><strong>正文</strong>保持开放，不放进厚重卡片里；</li>
+                  <li><strong>用户消息</strong>用柔和的背景区分说话者；</li>
+                  <li><strong>工作过程</strong>压缩成低存在感的摘要行。</li>
+                </ul>
+                <blockquote><p>好的界面不会与内容竞争。它只是让重要的东西，更容易被看见。</p></blockquote>
+                <div class="code">
+                  <div class="code-bar"><span>TypeScript</span><button class="copy" aria-label="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>复制</button></div>
+                  <pre><code><span class="tk-c">// 让内容与输入框落在同一条对齐线上</span>
+<span class="tk-k">const</span> column = {
+  measure: <span class="tk-n">840</span>,
+  gutter: <span class="tk-n">32</span>,
+  <span class="tk-k">async</span> <span class="tk-f">compose</span>(theme: <span class="tk-f">Theme</span>) {
+    <span class="tk-k">return</span> css(theme, column);
+  },
+};</code></pre>
+                </div>
+                <p>较宽的表格可以独立横向滚动，不使用沉重的网格线。页面的重点是内容，界面只是把它放稳。</p>
+                <div class="table-wrap"><table><thead><tr><th>区域</th><th>处理方式</th><th>视觉权重</th></tr></thead><tbody><tr><td>用户消息</td><td>右对齐的柔和气泡</td><td>清晰</td></tr><tr><td>助手回复</td><td>开放式正文与轻量操作栏</td><td>主要</td></tr><tr><td>工具调用</td><td>紧凑摘要，按需展开</td><td>安静</td></tr></tbody></table></div>
+              </article>
+              <div class="answer-foot">
+                <button class="ghostbtn" aria-label="复制回答" title="复制回答"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                <button class="ghostbtn" aria-label="引用回答" title="引用回答"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 15 4 11l5-4M4 11h10a6 6 0 0 1 6 6v2"/></svg></button>
+                <button class="ghostbtn" aria-label="创建分支" title="分支（现有功能）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 8c5 0 3-2 8-2"/></svg></button>
+                <span class="atime">14:33</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dock">
+        <div class="measure">
+          <div class="composer">
+            <div class="composer-field">
+              <div class="prompt">给 Pi 发消息…</div>
+              <div class="composer-actions">
+                <button class="round" aria-label="添加附件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg></button>
+                <span class="grow"></span>
+                <button class="round send" aria-label="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+              </div>
+            </div>
+            <div class="composer-footer">
+              <button class="picker"><b>Claude</b> Sonnet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 9 5 5 5-5"/></svg></button>
+              <button class="picker">推理 <span class="slash">/</span> 中 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 9 5 5 5-5"/></svg></button>
+              <span class="grow"></span>
+              <span class="usage"><span><i></i>18.4K / 200K</span><span class="cost">$0.012</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<section class="proto" aria-label="原型参数">
+  <h1><span class="badge"></span>对话外观 · 原型参数<small>实时预览</small></h1>
+  <div class="proto-row"><span>主题</span><div class="seg" data-group="theme"><button data-v="light" class="on">浅色</button><button data-v="dark">深色</button></div></div>
+  <div class="proto-row"><span>内容宽度</span><div class="seg" data-group="width"><button data-v="standard" class="on">标准</button><button data-v="wide">宽屏</button><button data-v="full">全宽</button></div></div>
+  <label class="slider-row">正文字号<input type="range" id="body-size" min="14" max="17" step="1" value="15"><output></output></label>
+  <label class="slider-row">正文行高<input type="range" id="body-lh" min="1.5" max="1.85" step="0.01" value="1.68"><output></output></label>
+  <label class="slider-row">消息间距<input type="range" id="msg-gap" min="16" max="40" step="2" value="28"><output></output></label>
+  <label class="slider-row">气泡宽度<input type="range" id="bubble-max" min="60" max="90" step="1" value="78"><output></output></label>
+  <div class="proto-foot"><label><input type="checkbox" id="compact" checked>紧凑工具行</label><button class="linkbtn" id="reset">恢复默认</button></div>
+</section>
+<script>
+const app=document.getElementById('app'),body=document.body;
+const query=new URLSearchParams(location.search);
+if(query.has('clean'))body.classList.add('clean');
+if(['light','dark'].includes(query.get('theme')))setTheme(query.get('theme'));
+if(['standard','wide','full'].includes(query.get('width')))setWidth(query.get('width'));
+const ranges=['body-size','body-lh','msg-gap','bubble-max'];
+const defaults={'body-size':'15','body-lh':'1.68','msg-gap':'28','bubble-max':'78'};
+const vars={'body-size':'--body-size','body-size':'--body-size','body-lh':'--body-lh','msg-gap':'--msg-gap','bubble-max':'--bubble-max'};
+vars['body-size']='--body-size';vars['body-lh']='--body-lh';vars['msg-gap']='--msg-gap';vars['bubble-max']='--bubble-max';
+function setTheme(v){body.dataset.theme=v;app.dataset.theme=v;document.querySelectorAll('[data-group=theme] button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+function setWidth(v){app.dataset.width=v;app.style.setProperty('--chat-width',v==='wide'?'1080px':v==='standard'?'840px':'1236px');document.querySelectorAll('[data-group=width] button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+function sync(id){const el=document.getElementById(id),out=el.parentElement.querySelector('output');out.textContent=id==='body-lh'?Number(el.value).toFixed(2):id==='msg-gap'||id==='bubble-max'?el.value+(id==='bubble-max'?'%':'px'):el.value+'px';app.style.setProperty(vars[id],id==='bubble-max'?el.value+'%':id==='body-lh'?el.value:el.value+'px');}
+for(const id of ranges){const el=document.getElementById(id);el.addEventListener('input',()=>sync(id));sync(id);}
+document.getElementById('compact').addEventListener('change',e=>app.dataset.compact=String(e.target.checked));
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const group=b.closest('.seg').dataset.group;group==='theme'?setTheme(b.dataset.v):setWidth(b.dataset.v)});
+document.getElementById('reset').onclick=()=>{setTheme('light');setWidth('standard');for(const id of ranges){document.getElementById(id).value=defaults[id];sync(id);}document.getElementById('compact').checked=true;app.dataset.compact='true';};
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=b.closest('.code').querySelector('code').innerText;navigator.clipboard?.writeText(t);b.lastChild.textContent='已复制';setTimeout(()=>b.lastChild.textContent='复制',1100)});
+</script>
+</body>
+</html>

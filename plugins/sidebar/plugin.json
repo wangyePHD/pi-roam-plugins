@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.sidebar",
+	"version": "0.1.0",
+	"title": "Sidebar",
+	"description": "A sidebar of my own: a search button that opens a global search panel, a New button that asks whether to start a session or a project, and no plugin settings in the rail.",
+	"requires": ["pi.coding", "pi.mentions", "pi.search", "pi.transcript", "pi.sessions"]
+}

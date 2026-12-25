@@ -1,0 +1,545 @@
+/* The New project dialog and its folder chooser. Elanor's tokens where they exist, with plain fallbacks so the
+ * dialog keeps its shape in any theme. */
+
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding-block-start: 10vh;
+	padding-inline: 1rem;
+	background: color-mix(in srgb, #000 42%, transparent);
+	backdrop-filter: blur(3px);
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	inline-size: min(34rem, 100%);
+	max-block-size: 82vh;
+	overflow: hidden;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25));
+	border-radius: var(--semantic-dimension-radius-large, 16px);
+	background: var(--semantic-color-background-canvas, #1e1e1e);
+	color: var(--semantic-color-text-primary, inherit);
+	box-shadow:
+		0 24px 64px rgba(0, 0, 0, 0.45),
+		0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.85rem;
+	padding: 1.25rem 1.35rem 0.85rem;
+}
+
+.mark {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	border-radius: 12px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.16));
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.mark svg {
+	inline-size: 1.3rem;
+	block-size: 1.3rem;
+}
+
+.heading {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.title {
+	margin: 0;
+	font: inherit;
+	font-size: 1.15rem;
+	font-weight: 650;
+	line-height: 1.9rem;
+}
+
+.subtitle {
+	margin: 0.1rem 0 0;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font: inherit;
+	font-size: 0.84rem;
+	line-height: 1.35;
+}
+
+.close,
+.back {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--semantic-color-text-secondary, currentColor);
+	cursor: pointer;
+}
+
+.close:hover,
+.back:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.16));
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.95rem;
+	overflow: auto;
+	padding: 0.35rem 1.35rem 1.15rem;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+
+.label {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font: inherit;
+	font-size: 0.82rem;
+	font-weight: 550;
+}
+
+.input {
+	inline-size: 100%;
+	box-sizing: border-box;
+	padding: 0.62rem 0.8rem;
+	border: 1px solid var(--semantic-color-border-primary, rgba(128, 128, 128, 0.4));
+	border-radius: 10px;
+	outline: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.95rem;
+}
+
+.input:focus {
+	border-color: var(--semantic-color-border-focus, #5b9dff);
+	box-shadow: 0 0 0 3px color-mix(in srgb, #5b9dff 24%, transparent);
+}
+
+.input::placeholder {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.85));
+}
+
+.folder {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding: 0.62rem 0.75rem;
+	border: 1px solid var(--semantic-color-border-primary, rgba(128, 128, 128, 0.4));
+	border-radius: 10px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.08));
+	color: inherit;
+	font: inherit;
+	font-size: 0.92rem;
+	text-align: start;
+	cursor: pointer;
+}
+
+.folder:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-active, rgba(128, 128, 128, 0.16));
+}
+
+.folderIcon {
+	display: flex;
+	flex: none;
+	color: var(--semantic-color-icon-secondary, currentColor);
+}
+
+.folderIcon svg {
+	inline-size: 1.15rem;
+	block-size: 1.15rem;
+}
+
+.folderText {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.folderPath {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.placeholder {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+}
+
+.folderAction {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.1rem;
+	color: var(--semantic-color-text-information, #6ea8ff);
+	font-size: 0.85rem;
+	font-weight: 550;
+}
+
+.folderAction svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.inlineRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	min-block-size: 2.25rem;
+}
+
+.modelPicker {
+	display: flex;
+	justify-content: flex-end;
+	min-inline-size: 0;
+}
+
+.switchRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.7rem 0.85rem;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25));
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.switchText {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	min-inline-size: 0;
+}
+
+.switchTitle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.92rem;
+	font-weight: 550;
+}
+
+.switchTitle svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+	color: var(--semantic-color-icon-secondary, currentColor);
+}
+
+.switchHint {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.8rem;
+}
+
+.switch {
+	flex: none;
+	inline-size: 1.15rem;
+	block-size: 1.15rem;
+	margin: 0;
+	accent-color: var(--semantic-color-background-fill-primary, #4f8dff);
+	cursor: pointer;
+}
+
+.error,
+.inlineError {
+	color: var(--semantic-color-text-negative, #ff7b72);
+	font-size: 0.84rem;
+}
+
+.inlineError {
+	padding: 0.15rem 0.2rem;
+}
+
+.footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.9rem 1.35rem 1.15rem;
+	border-block-start: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25));
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.05));
+}
+
+.note {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.8rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.buttons {
+	display: flex;
+	flex: none;
+	gap: 0.5rem;
+}
+
+.secondary,
+.primary,
+.smallPrimary,
+.smallGhost,
+.tool,
+.newFolder,
+.folderRow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	border: 1px solid transparent;
+	border-radius: 9px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.88rem;
+	font-weight: 550;
+	cursor: pointer;
+}
+
+.secondary {
+	padding: 0.5rem 0.95rem;
+	border-color: var(--semantic-color-border-primary, rgba(128, 128, 128, 0.4));
+}
+
+.secondary:hover:not(:disabled) {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.14));
+}
+
+.primary {
+	padding: 0.5rem 1.05rem;
+	background: var(--semantic-color-background-fill-primary, #3b82f6);
+	color: var(--semantic-color-text-on-primary, #fff);
+}
+
+.primary:hover:not(:disabled) {
+	filter: brightness(1.08);
+}
+
+.primary svg,
+.smallPrimary svg,
+.newFolder svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.secondary:disabled,
+.primary:disabled,
+.smallPrimary:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.chooser {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.machineRow {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.84rem;
+}
+
+.machineRow svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.machineSelect {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0.35rem 0.5rem;
+	border: 1px solid var(--semantic-color-border-primary, rgba(128, 128, 128, 0.4));
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+.browser {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.tool {
+	flex: none;
+	inline-size: 1.9rem;
+	block-size: 1.9rem;
+	padding: 0;
+	border-radius: 8px;
+	color: var(--semantic-color-text-secondary, currentColor);
+}
+
+.tool svg {
+	inline-size: 1.05rem;
+	block-size: 1.05rem;
+}
+
+.tool:hover:not(:disabled) {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.14));
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.tool:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.crumb {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.82rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.newFolder {
+	flex: none;
+	padding: 0.35rem 0.6rem;
+	border-color: var(--semantic-color-border-primary, rgba(128, 128, 128, 0.4));
+	color: var(--semantic-color-text-information, #6ea8ff);
+	font-size: 0.83rem;
+}
+
+.newFolder:hover:not(:disabled) {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.14));
+}
+
+.newFolder:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.makeRow {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.makeRow .input {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0.45rem 0.65rem;
+	font-size: 0.88rem;
+}
+
+.smallPrimary {
+	flex: none;
+	padding: 0.45rem 0.65rem;
+	background: var(--semantic-color-background-fill-primary, #3b82f6);
+	color: var(--semantic-color-text-on-primary, #fff);
+	font-size: 0.83rem;
+}
+
+.smallGhost {
+	flex: none;
+	padding: 0.45rem 0.55rem;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.83rem;
+}
+
+.smallGhost:hover:not(:disabled) {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.14));
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-block-size: 9rem;
+	max-block-size: 16rem;
+	overflow: auto;
+	padding: 0.3rem;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25));
+	border-radius: 12px;
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.06));
+}
+
+.folderRow {
+	justify-content: flex-start;
+	inline-size: 100%;
+	padding: 0.45rem 0.55rem;
+	border-radius: 8px;
+	font-weight: 450;
+	text-align: start;
+}
+
+.folderRow:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.16));
+}
+
+.folderName {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chevron {
+	inline-size: 1rem;
+	block-size: 1rem;
+	color: var(--semantic-color-icon-secondary, currentColor);
+	opacity: 0.6;
+}
+
+.status {
+	margin: 0;
+	padding: 1.2rem 0.5rem;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.85rem;
+	text-align: center;
+}
+
+.pickedPath {
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.8rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pickedPath span {
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.chooserFoot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	padding-block-start: 0.1rem;
+}

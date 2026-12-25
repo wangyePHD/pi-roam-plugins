@@ -1,0 +1,86 @@
+.box {
+	margin: 0;
+	accent-color: var(--semantic-color-icon-information, #397bdd);
+	display: grid;
+	place-items: center;
+	position: absolute;
+	left: 0.42rem;
+	top: 0.48rem;
+	z-index: 3;
+	padding: 0;
+	width: 1.18rem;
+	height: 1.18rem;
+	border: 1px solid currentColor;
+	border-radius: 5px;
+	color: inherit;
+	background: var(--semantic-color-background-canvas, Canvas);
+	cursor: pointer;
+}
+[data-bulk-active] > [data-logo-button],
+[data-bulk-active] > span[aria-hidden="true"] {
+	visibility: hidden;
+}
+[data-bulk-active] {
+	cursor: pointer;
+	user-select: none;
+}
+[data-bulk-selected] {
+	outline: 1px solid var(--semantic-color-icon-information, #397bdd);
+	outline-offset: -1px;
+}
+.group,
+.bar button,
+.bar select {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+	border: none;
+	border-radius: 6px;
+	padding: 0.35rem 0.45rem;
+	background: var(--semantic-color-background-fill-secondary, rgba(128, 128, 128, 0.13));
+}
+.group {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.75rem;
+}
+.bar,
+.controls {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+}
+.controls,
+.list {
+	width: 100%;
+}
+.bar {
+	position: sticky;
+	bottom: 0.4rem;
+	z-index: 6;
+	padding: 0.55rem;
+	font-size: 0.8rem;
+	border: 1px solid var(--semantic-color-border-secondary, #8886);
+	border-radius: 12px;
+	background: var(--semantic-color-background-canvas, Canvas);
+	box-shadow: 0 3px 15px #0002;
+}
+.bar strong {
+	margin-inline-end: auto;
+}
+.bar button:hover,
+.group:hover,
+.bar select:hover {
+	background: rgba(128, 128, 128, 0.25);
+}
+.bar select {
+	max-width: 100%;
+}
+.list {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	overflow: auto;
+	max-height: 10rem;
+	color: var(--semantic-color-text-warning, inherit);
+}

@@ -1,0 +1,1043 @@
+/*
+ * tswy.chat-ui — the main conversation, without touching its neighbours.
+ *
+ * Every rule is scoped to the coding app's transcript pane. The scope is a stable layout attribute
+ * (`data-pane`), not a generated CSS-module class. Colours are inherited theme tokens or mixes of
+ * them; removing this stylesheet restores the native interface without cleanup.
+ */
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) {
+	--tswy-chat-measure: 840px;
+	--tswy-chat-gutter: clamp(16px, 3cqi, 32px);
+	--tswy-chat-body-size: 15px;
+	--tswy-chat-body-leading: 1.68;
+	--tswy-chat-message-gap: 28px;
+	--tswy-chat-bubble-max: 78%;
+	--tswy-serif: ui-serif, "Iowan Old Style", "New York", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+	--tswy-activity-font: 11.5px;
+	--tswy-activity-height: 26px;
+	--tswy-activity-row-gap: 4px;
+}
+
+/* One column for messages and the dock, centred in whatever width the pane currently has. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	:is([data-transcript] [data-transcript-scroller] > [data-selectable], div:has(> [data-main-foot])) {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: var(--tswy-chat-column-max, calc(var(--tswy-chat-measure) + 2 * var(--tswy-chat-gutter)));
+	margin-inline: auto;
+	padding-inline: var(--tswy-chat-gutter);
+	--transcript-column-padding: var(--tswy-chat-gutter);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-scroller]
+	> [data-selectable] {
+	padding-block: 24px max(32px, var(--transcript-dock-overlap, 0px));
+	scroll-padding-block-end: 32px;
+}
+
+/* Keep the native scroll-to-end button out of the text column when the pane has a gutter. It
+ * remains the same native control, state and action; only its alignment in the overlay changes. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-to-end] {
+	align-self: flex-end;
+	margin-inline-end: max(10px, calc((100cqw - var(--tswy-chat-measure) - 2 * var(--tswy-chat-gutter)) / 2 - 46px));
+}
+
+/* Only the two visible message kinds get the new vertical rhythm. Tool, error, request and marker
+ * rows keep the native spacing that their components rely on. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-row-key]:is(:has(> [data-transcript-user]), :has(> [data-transcript-answer])) {
+	padding-block: calc(var(--tswy-chat-message-gap) / 2);
+}
+
+/* Native activity and thought rows: compact by default, comfortable when the preference is off.
+ * The native summaries, running mark, failure colour, request cards and steps panel are untouched. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-row-key]:has([data-transcript-activity], [data-transcript-thought-row]) {
+	padding-block: var(--tswy-activity-row-gap);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	:is([data-transcript-activity], [data-transcript-thought-row]) {
+	--semantic-dimension-size-large: var(--tswy-activity-height);
+	min-block-size: var(--tswy-activity-height);
+	color: var(--semantic-color-text-secondary);
+	font-size: var(--tswy-activity-font);
+	line-height: 1.45;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-thought] {
+	color: var(--semantic-color-text-secondary);
+	font-size: var(--tswy-activity-font);
+	line-height: 1.65;
+}
+
+/* A reader's message hugs its content and stops at the configured fraction of the column. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) [data-transcript-user="own"] {
+	--semantic-dimension-size-max-width-content-small: 100%;
+	grid-template-columns: minmax(0, 1fr) auto fit-content(var(--tswy-chat-bubble-max));
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-user]
+	> :first-child {
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	padding: 10px 17px 8px;
+	border: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 42%, transparent);
+	border-radius: 20px;
+	background: color-mix(
+		in oklab,
+		var(--semantic-color-background-fill-secondary) 86%,
+		var(--semantic-color-background-canvas)
+	);
+	box-shadow: inset 0 1px 0 color-mix(in srgb, var(--semantic-color-background-canvas) 35%, transparent);
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-user="own"]
+	> :first-child {
+	border-end-end-radius: 6px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-user]:not([data-transcript-user="own"])
+	> :first-child {
+	border-end-start-radius: 6px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) [data-transcript-user] time {
+	font-size: 10.5px;
+	line-height: 1.2;
+	color: color-mix(in srgb, var(--semantic-color-text-secondary) 83%, var(--semantic-color-background-canvas));
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Pictures inside a bubble keep their own aspect ratio and never widen the column. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-user]
+	> :first-child
+	img {
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: 11px;
+}
+
+/* Open answer typography: no surface, border or card behind the assistant. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown] {
+	--semantic-dimension-space-flow-small: 0.72em;
+	--semantic-dimension-space-flow-medium: 1.05em;
+	--semantic-dimension-space-flow-large: 1.4em;
+	--semantic-dimension-space-flow-x-large: 1.8em;
+	--semantic-typography-prose-primary-font-family: var(
+		--semantic-typography-ui-primary-font-family,
+		var(--semantic-font-family-ui)
+	);
+	--semantic-typography-prose-secondary-font-family: var(
+		--semantic-typography-ui-secondary-font-family,
+		var(--semantic-font-family-ui)
+	);
+	color: var(--semantic-color-text-primary);
+	font-size: var(--tswy-chat-body-size);
+	font-weight: 400;
+	line-height: var(--tswy-chat-body-leading);
+	overflow-wrap: anywhere;
+	text-wrap: wrap;
+}
+
+/* Elanor's prose root is the inner [data-text-context="prose"] wrapper and sets the native font
+ * shorthand. Override it there, so every paragraph, list, quote and table inherits the same scale. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	[data-text-context="prose"] {
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-typography-ui-primary-font-family, var(--semantic-font-family-ui));
+	font-size: var(--tswy-chat-body-size);
+	font-weight: 400;
+	line-height: var(--tswy-chat-body-leading);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(h1, h2, h3, h4, h5, h6) {
+	color: var(--semantic-color-text-primary);
+	font-family: inherit;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(h1, h2) {
+	margin-block: 1.5em 0.56em;
+	font-family: var(--tswy-serif);
+	font-size: 1.4em;
+	font-weight: var(--semantic-font-weight-emphasis, 600);
+	letter-spacing: -0.022em;
+	line-height: 1.32;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	h1 {
+	font-size: 1.62em;
+	letter-spacing: -0.026em;
+	line-height: 1.26;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	h3 {
+	margin-block: 1.35em 0.44em;
+	font-size: 1.11em;
+	font-weight: 620;
+	letter-spacing: -0.006em;
+	line-height: 1.46;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(h4, h5, h6) {
+	margin-block: 1.25em 0.34em;
+	font-size: 1em;
+	font-weight: 620;
+	line-height: 1.5;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(h1, h2, h3, h4, h5, h6):first-child {
+	margin-block-start: 0;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	p {
+	margin-block: 0;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	strong {
+	font-weight: 650;
+	color: var(--semantic-color-text-primary);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	em {
+	font-style: italic;
+	color: var(--semantic-color-text-secondary);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	a {
+	color: var(--semantic-color-text-link);
+	text-decoration-thickness: 1px;
+	text-decoration-color: color-mix(in srgb, var(--semantic-color-text-link) 48%, transparent);
+	text-underline-offset: 0.18em;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	a:hover,
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	a:focus-visible {
+	text-decoration-color: currentColor;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(ul, ol) {
+	padding-inline-start: 1.32em;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	li {
+	padding-inline-start: 0.12em;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	li::marker {
+	color: var(--semantic-color-text-secondary);
+}
+
+/* The native blockquote's decorative quotation mark gives way to a quiet rule and muted words. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	blockquote {
+	margin-inline: 0;
+	padding-block: 0.12em;
+	padding-inline: 17px 8px;
+	border-inline-start: 2px solid
+		color-mix(in srgb, var(--semantic-color-text-secondary) 46%, var(--semantic-color-border-secondary));
+	color: color-mix(in oklab, var(--semantic-color-text-secondary) 91%, var(--semantic-color-text-primary));
+	font-size: inherit;
+	font-style: normal;
+	line-height: inherit;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	blockquote::before {
+	content: none;
+	display: none;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	blockquote
+	p {
+	color: inherit;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	hr {
+	border: 0;
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+	margin-block: 1.65em;
+}
+
+/* Soft inline code, never applied to a code block. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:not(pre)
+	> code {
+	padding: 0.14em 0.4em;
+	border: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 48%, transparent);
+	border-radius: 5px;
+	background: color-mix(
+		in oklab,
+		var(--semantic-color-background-fill-secondary) 68%,
+		var(--semantic-color-background-canvas)
+	);
+	color: var(--semantic-color-text-code);
+	font-family: var(--semantic-font-family-code);
+	font-size: 13px;
+	font-weight: 450;
+	font-variant-ligatures: none;
+}
+
+/* Code blocks: the original highlighter, copy action and horizontal scroller stay in place. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	[data-code-snippet] {
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	border: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 76%, transparent);
+	border-radius: 14px;
+	background: color-mix(
+		in oklab,
+		var(--semantic-color-background-fill-secondary) 76%,
+		var(--semantic-color-background-canvas)
+	);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	[data-code-snippet]
+	pre {
+	margin: 0;
+	padding: 15px 18px;
+	background: transparent;
+	font-family: var(--semantic-font-family-code);
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.62;
+	tab-size: 2;
+}
+
+/* Wide tables use the native sideways scroller; lines stay light and only separate rows. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	table {
+	font-size: 0.92em;
+	line-height: 1.55;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(th, td) {
+	padding: 11px 14px;
+	vertical-align: top;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	th {
+	padding-block: 9px 10px;
+	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-border-primary) 82%, transparent);
+	background: color-mix(in oklab, var(--semantic-color-background-fill-secondary) 42%, transparent);
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.85em;
+	font-weight: 550;
+	letter-spacing: 0.015em;
+	text-align: start;
+	white-space: nowrap;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	td {
+	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 72%, transparent);
+	color: color-mix(in oklab, var(--semantic-color-text-primary) 93%, var(--semantic-color-text-secondary));
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	tbody
+	tr:hover
+	td {
+	background: color-mix(in oklab, var(--semantic-color-background-fill-secondary) 24%, transparent);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(th, td):first-child {
+	padding-inline-start: 2px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(th, td):last-child {
+	padding-inline-end: 2px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	tbody
+	tr:last-child
+	td {
+	border-block-end: 0;
+}
+
+/* ── Stage 3: existing answer actions and the native composer ─────────────────────────── */
+
+/* Answer actions reserve their row and reveal on hover or keyboard focus. No action is added,
+ * removed or rebuilt: Copy, Quote, any later native entry and their handlers remain untouched. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-answer-foot] {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	min-block-size: 28px;
+	margin-block-start: 4px;
+	color: color-mix(in oklab, var(--semantic-color-icon-secondary) 86%, var(--semantic-color-background-canvas));
+	opacity: 0;
+	animation: none;
+	transition: opacity 140ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]:is(:hover, :focus-within)
+	[data-transcript-answer-foot],
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer-foot]:is(:hover, :focus-within) {
+	opacity: 1;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer-foot]
+	button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	inline-size: 28px;
+	block-size: 28px;
+	min-inline-size: 28px;
+	min-block-size: 28px;
+	padding: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--semantic-color-icon-secondary);
+	transition:
+		background-color 120ms ease,
+		color 120ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer-foot]
+	button:is(:hover, :focus-visible, :active):not(:disabled) {
+	background: var(
+		--semantic-color-background-fill-ghost-neutral-hover,
+		color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent)
+	);
+	color: var(--semantic-color-text-primary);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer-foot]
+	button:disabled {
+	opacity: var(--semantic-number-opacity-disabled, 0.4);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer-foot]
+	button
+	svg {
+	inline-size: 15px;
+	block-size: 15px;
+	flex: none;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer-foot]
+	time {
+	margin-inline-start: 7px;
+	padding-inline-start: 8px;
+	border-inline-start: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 64%, transparent);
+	color: color-mix(in srgb, var(--semantic-color-text-secondary) 70%, var(--semantic-color-background-canvas));
+	font-size: 10.5px;
+	font-weight: 400;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* On a device without hover, or one worked by touch, the native actions are always visible. */
+@media (hover: none), (pointer: coarse) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-transcript-answer]
+		[data-transcript-answer-foot] {
+		opacity: 1;
+	}
+}
+
+/* Composer: fuse Elanor's native field and native footer into one visual shell. Both elements,
+ * their children, draft state, suggestions and event handlers stay where they are. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) [data-composer] {
+	--tswy-composer-radius: 18px;
+	--tswy-composer-edge: color-mix(
+		in oklab,
+		var(--semantic-color-border-secondary) 74%,
+		var(--semantic-color-border-edge)
+	);
+	--tswy-composer-bg: color-mix(
+		in oklab,
+		var(--semantic-color-background-fill-secondary) 68%,
+		var(--semantic-color-background-canvas)
+	);
+	--tswy-composer-ring: color-mix(
+		in oklab,
+		var(--semantic-color-text-primary) 24%,
+		var(--semantic-color-border-secondary)
+	);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer]
+	> [data-composer-field] {
+	box-sizing: border-box;
+	gap: 4px;
+	padding: 13px 13px 6px 17px;
+	border: 1px solid var(--tswy-composer-edge);
+	border-block-end: 0;
+	border-radius: var(--tswy-composer-radius) var(--tswy-composer-radius) 0 0;
+	background: var(--tswy-composer-bg);
+	box-shadow: none;
+	--composer-border: 1px;
+	--composer-radius: var(--tswy-composer-radius);
+	--composer-padding: 0px;
+	--composer-prompt-padding: 0px;
+	--composer-indent: 0px;
+	transition:
+		border-color 150ms ease,
+		background-color 150ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer]:not(:has([data-composer-footer]))
+	> [data-composer-field] {
+	border-block-end: 1px solid var(--tswy-composer-edge);
+	border-radius: var(--tswy-composer-radius);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-message] {
+	min-block-size: 24px;
+	padding: 0;
+	color: var(--semantic-color-text-primary);
+	font-family: var(--semantic-typography-ui-primary-font-family, var(--semantic-font-family-ui));
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1.58;
+}
+
+/* The controls are the native row beside the prompt: Attach on the start, Send or Stop on the end. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	:is([data-composer-attach], [data-composer-send], [data-composer-stop]) {
+	box-sizing: border-box;
+	inline-size: 30px;
+	block-size: 30px;
+	min-inline-size: 30px;
+	min-block-size: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	transition:
+		background-color 120ms ease,
+		color 120ms ease,
+		opacity 120ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-composer-attach] {
+	color: var(--semantic-color-icon-secondary);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-composer-attach]:is(:hover, :focus-visible) {
+	background: var(
+		--semantic-color-background-fill-ghost-neutral-hover,
+		color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent)
+	);
+	color: var(--semantic-color-text-primary);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	:is([data-composer-send], [data-composer-stop]) {
+	color: var(--semantic-color-icon-on-inverse-fill, var(--semantic-color-text-on-primary-fill));
+	background: var(--semantic-color-background-fill-inverse, var(--semantic-color-text-primary));
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-composer-send]:not(:disabled):not([data-disabled]):is(:hover, :focus-visible),
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-composer-stop]:is(:hover, :focus-visible) {
+	background: var(--semantic-color-background-fill-inverse-hover, var(--semantic-color-text-primary));
+	color: var(--semantic-color-icon-on-inverse-fill, var(--semantic-color-text-on-primary-fill));
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-composer-send]:is(:disabled, [data-disabled]) {
+	color: var(--semantic-color-icon-secondary);
+	background: color-mix(in srgb, var(--semantic-color-text-secondary) 14%, transparent);
+	opacity: 1;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	:is([data-composer-attach], [data-composer-send], [data-composer-stop])
+	svg {
+	inline-size: 16px;
+	block-size: 16px;
+	flex: none;
+}
+
+/* Native footer: model, reasoning, location, figures and third-party footer parts stay native
+ * and interactive; only the surrounding strip and type scale are styled. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer]
+	> [data-composer-footer] {
+	box-sizing: border-box;
+	align-items: center;
+	gap: 4px;
+	min-block-size: 34px;
+	margin-inline: 0;
+	margin-block-start: calc(-1 * var(--semantic-dimension-space-gap-small, 0.5rem));
+	padding: 1px 10px 7px 9px;
+	border: 1px solid var(--tswy-composer-edge);
+	border-block-start: 0;
+	border-radius: 0 0 var(--tswy-composer-radius) var(--tswy-composer-radius);
+	background: var(--tswy-composer-bg);
+	box-shadow: inset 0 1px 0 color-mix(in oklab, var(--semantic-color-border-secondary) 52%, transparent);
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+	transition:
+		border-color 150ms ease,
+		background-color 150ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-footer]
+	button:not([data-icon-button]) {
+	min-block-size: 26px;
+	padding: 2px 6px;
+	border-radius: 8px;
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+	transition:
+		background-color 120ms ease,
+		color 120ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-footer]
+	button:not([data-icon-button]):is(:hover, :focus-visible) {
+	background: var(
+		--semantic-color-background-fill-ghost-neutral-hover,
+		color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent)
+	);
+	color: var(--semantic-color-text-primary);
+}
+
+/* Focus belongs to the whole fused shell, not to one half of it. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer]:has([data-composer-field]:focus-within)
+	> :is([data-composer-field], [data-composer-footer]) {
+	border-color: var(--tswy-composer-ring);
+}
+
+/* Phone keyboard up hides the native footer: give the field its own rounded bottom again. */
+@media (pointer: coarse) and (not (any-pointer: fine)) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-composer][data-keyboard-up]:has([data-composer-field]:focus-within)
+		> [data-composer-field] {
+		border-block-end: 1px solid var(--tswy-composer-ring);
+		border-radius: var(--tswy-composer-radius);
+	}
+
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-composer-field]
+		:is([data-composer-attach], [data-composer-send], [data-composer-stop]) {
+		inline-size: 36px;
+		block-size: 36px;
+		min-inline-size: 36px;
+		min-block-size: 36px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		:is(
+			[data-transcript-answer-foot],
+			[data-transcript-answer-foot] button,
+			[data-composer-field],
+			[data-composer-footer],
+			[data-composer-footer] button,
+			[data-composer-field] [data-composer-send],
+			[data-composer-field] [data-composer-stop],
+			[data-composer-field] [data-composer-attach]
+		) {
+		transition: none;
+	}
+}
+
+/* File references in assistant Markdown: a quiet inline link, not a filled pill. The native button,
+ * path check, hover/focus, copy payload and file-opening handler are untouched; only its drawing is
+ * flattened. Scoped to Markdown in the main transcript so composer chips and other mentions keep
+ * their native look. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-markdown]
+	[data-mention-open="pi.files.file"] {
+	display: inline-block;
+	max-inline-size: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--semantic-color-text-link);
+	font: inherit;
+	font-size: var(--tswy-chat-body-size, 15px);
+	font-weight: inherit;
+	letter-spacing: inherit;
+	line-height: var(--tswy-chat-body-leading, 1.68);
+	text-align: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--semantic-color-text-link) 38%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	vertical-align: baseline;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	transition:
+		color 120ms ease,
+		text-decoration-color 120ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-markdown]
+	[data-mention-open="pi.files.file"]:is(:hover, :focus-visible) {
+	color: var(--semantic-color-text-link);
+	text-decoration-color: currentColor;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-markdown]
+	[data-mention-open="pi.files.file"]:focus-visible {
+	border-radius: 3px;
+	outline: 2px solid var(--semantic-color-focus-ring, Highlight);
+	outline-offset: 2px;
+}
+
+/* The inner Elanor chip supplies fill, edge, pill radius, icon and padding by default. Flatten it
+ * into the button's own inline text; its hidden path and accessible label remain in the DOM. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-markdown]
+	[data-mention-open="pi.files.file"]
+	[data-chip-kind="mention"] {
+	display: inline;
+	max-inline-size: none;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	gap: 0;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: inherit;
+	text-decoration: inherit;
+	vertical-align: baseline;
+	white-space: normal;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-markdown]
+	[data-mention-open="pi.files.file"]
+	[data-chip-kind="mention"]
+	> :first-child {
+	display: none;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-markdown]
+	[data-mention-open="pi.files.file"]
+	[data-file-chip="name"] {
+	display: inline;
+	max-inline-size: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: inherit;
+	white-space: normal;
+	overflow: visible;
+	overflow-wrap: anywhere;
+	text-overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-transcript]
+		[data-transcript-markdown]
+		[data-mention-open="pi.files.file"] {
+		transition: none;
+	}
+}
+
+/* Sent user message text stays explicitly selectable in every engine. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> :first-child,
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> :first-child
+	p {
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+/* The copy control sits in Elanor's native message-actions grid cell, so the bubble itself is untouched. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> [data-tswy-user-copy] {
+	grid-area: actions;
+	align-self: center;
+	justify-self: center;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 26px;
+	block-size: 26px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	-webkit-user-select: none;
+	user-select: none;
+	transition:
+		opacity 120ms ease,
+		background-color 120ms ease,
+		color 120ms ease;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user="own"]
+	> [data-tswy-user-copy] {
+	margin-inline-end: 4px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]:not([data-transcript-user="own"])
+	> [data-tswy-user-copy] {
+	margin-inline-start: 4px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]:is(:hover, :focus-within)
+	> [data-tswy-user-copy],
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> [data-tswy-user-copy]:is(:hover, :focus-visible, [data-copied], [data-copy-failed]) {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> [data-tswy-user-copy]:hover {
+	background: var(
+		--semantic-color-background-fill-ghost-neutral-hover,
+		var(--semantic-color-background-fill-secondary-hover)
+	);
+	color: var(--semantic-color-text-primary);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> [data-tswy-user-copy]:active {
+	background: var(
+		--semantic-color-background-fill-ghost-neutral-active,
+		var(--semantic-color-background-fill-secondary-active)
+	);
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> [data-tswy-user-copy]:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring, Highlight);
+	outline-offset: 1px;
+}
+
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript]
+	[data-transcript-user]
+	> [data-tswy-user-copy]
+	svg {
+	inline-size: 15px;
+	block-size: 15px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.55;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+[data-tswy-user-copy] .tswy-user-check-icon {
+	display: none;
+}
+
+[data-tswy-user-copy][data-copied] {
+	color: var(--semantic-color-text-link);
+}
+
+[data-tswy-user-copy][data-copied] .tswy-user-copy-icon {
+	display: none;
+}
+
+[data-tswy-user-copy][data-copied] .tswy-user-check-icon {
+	display: block;
+}
+
+[data-tswy-user-copy][data-copy-failed] {
+	color: var(--semantic-color-text-negative, var(--semantic-color-text-primary));
+}
+
+@media (hover: none) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-transcript]
+		[data-transcript-user]
+		> [data-tswy-user-copy] {
+		opacity: 0.72;
+		pointer-events: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-transcript]
+		[data-transcript-user]
+		> [data-tswy-user-copy] {
+		transition: none;
+	}
+}

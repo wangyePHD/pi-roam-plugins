@@ -1,0 +1,25 @@
+// Real worker, offline deterministic provider. Only replaces the provider in a temporary test directory.
+import { defineFacet } from '@earendil-works/pi-roam/v1';
+import { fauxProvider, fauxToolCall, fauxAssistantMessage } from '@earendil-works/pi-roam/v1/worker';
+import { thingHarness } from '@earendil-works/pi-roam/v1/worker/harness';
+import { ModelProviderCode } from '@earendil-works/pi-roam/v1/worker/providers';
+import { FauxModelProvider } from './contract.ts';
+export default defineFacet((_,self)=>{
+ thingHarness(self,FauxModelProvider);
+ self.contribute(ModelProviderCode,[{kind:FauxModelProvider.name,load:async()=>{
+ const base=fauxProvider({provider:'faux'});
+ return {...base.provider,streamSimple(model,context,options){
+ const text=JSON.stringify(context.messages);
+ const side=text.includes('separate, read-only side chat');
+ const slow=side&&text.includes('SLOW');
+ const faux=fauxProvider({provider:'faux',tokensPerSecond:slow?45:undefined,tokenSize:{min:3,max:4}});
+ faux.setResponses([async()=>{
+ if(!side){if(text.includes('MAIN_PENDING'))await new Promise(r=>setTimeout(r,4800));return fauxAssistantMessage('MAIN_FINISHED')}
+ if(options.toolChoice!=='none'||context.messages.some(m=>m.toolsAdded?.length))return fauxAssistantMessage('UNSAFE');
+ if(text.includes('TRY_TOOL'))return fauxAssistantMessage([fauxToolCall('read',{path:'should-not-run'})],{stopReason:'toolUse'});
+ if(slow)return fauxAssistantMessage('stream'.repeat(600));
+ return fauxAssistantMessage([model.id,text.includes('MAIN_PENDING'),text.includes('MAIN_FINISHED'),text.includes('SIDE_FIRST')].join(':'));
+ }]);return faux.provider.streamSimple(model,context,options);
+ }};
+ }}]);
+});

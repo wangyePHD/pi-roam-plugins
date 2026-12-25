@@ -1,0 +1,18 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.agent-canvas",
+	"version": "0.1.0",
+	"title": "Agent Canvas · 子 Agent 画布",
+	"description": "当前会话的实时子 Agent 关系画布：查看主 Agent 与子 Agent 的状态、步骤、模型和运行时长，点击节点打开对话。",
+	"requires": [
+		"pi.chrome",
+		"pi.coding",
+		"pi.commands",
+		"pi.environments",
+		"pi.layout",
+		"pi.providers",
+		"pi.sessions",
+		"pi.subagents",
+		"pi.transcript"
+	]
+}

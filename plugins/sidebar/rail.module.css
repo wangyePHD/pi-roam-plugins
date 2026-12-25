@@ -1,0 +1,473 @@
+/* The rail on the coding app's grid: the search and New rows, the body sections below. Elanor's tokens only. */
+
+.rail {
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 100%;
+	min-inline-size: 0;
+	padding-inline: var(--rail-inset, 0px);
+}
+
+/*
+ * Framelift (an installed plugin) draws a chat bubble on every session row without a fold, over three grid columns and
+ * a 12px step. This rail starts a session with its name instead, as Pi itself means a session to look: inside this rail
+ * the native two-column line returns, the step matches the project tile and its gap, and the plugin's bubble never
+ * shows. Higher specificity and scoped to this rail, so Framelift keeps its look anywhere else and its files stay
+ * untouched.
+ */
+.rail[data-coding-rail][data-coding-rail] {
+	--rail-step: calc(var(--sidebar-project-tile) + var(--sidebar-project-gap));
+}
+
+.rail[data-coding-rail]
+	:is([data-coding-item-of="session"], [data-coding-pinned-item], [data-coding-archived-row])
+	> :first-child::before {
+	content: none;
+}
+
+.rail[data-coding-rail]
+	:is([data-coding-item-of="session"], [data-coding-pinned-item])
+	> :first-child:not(:has(> [data-coding-fold])),
+.rail[data-coding-rail] [data-coding-archived-row] > :first-child:not(:has(> span:first-child > svg)) {
+	grid-template-columns: minmax(0, 1fr) fit-content(40%);
+}
+
+.actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	/* Neutral fills on hover and press, as the rows, not the brand's tint. */
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+/* Search and New fill the rail's width and start where the rows' names do. */
+.actions .action {
+	inline-size: 100%;
+	justify-content: flex-start;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	min-inline-size: 0;
+	padding-inline-start: var(--rail-row-start);
+	padding-inline-end: var(--rail-row-end);
+	color: var(--semantic-color-text-secondary);
+}
+
+.actions .action svg {
+	color: var(--semantic-color-icon-secondary);
+}
+
+.label {
+	display: block;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The view row: the two view buttons over a hairline, and the Global button beside them. */
+.top {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-inline-size: 0;
+	min-block-size: 2.5rem;
+	margin-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	border-block-end: 1px solid
+		color-mix(in srgb, var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25)) 55%, transparent);
+}
+
+/* The two view buttons as underlined tabs: the chosen one carries the line. */
+.tabs {
+	display: flex;
+	flex: 1 1 auto;
+	align-self: stretch;
+	gap: 1.1rem;
+	min-inline-size: 0;
+}
+
+.tab {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 550;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color var(--semantic-transition-feedback, 120ms ease);
+}
+
+.tab:hover {
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.tabActive,
+.tabActive:hover {
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.tabActive::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: -1px;
+	block-size: 2px;
+	border-radius: 2px;
+	background: var(--semantic-color-text-primary, currentColor);
+}
+
+/* The Global button: a quiet square at the row's end, its icon only; the label is its tooltip and accessible name. */
+.globalButton {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: 2rem;
+	block-size: 2rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	cursor: pointer;
+	transition:
+		background var(--semantic-transition-feedback, 120ms ease),
+		color var(--semantic-transition-feedback, 120ms ease);
+}
+
+.top .globalButton svg {
+	inline-size: 1.1rem;
+	block-size: 1.1rem;
+}
+
+.globalButton:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.12));
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.globalButton:focus-visible,
+.panelBack:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo, 2px) solid var(--semantic-color-focus-halo, Highlight);
+	outline-offset: -1px;
+}
+
+.tab:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo, 2px) solid var(--semantic-color-focus-halo, Highlight);
+	outline-offset: 3px;
+	border-radius: 3px;
+}
+
+/* The Global panel's head, where the tabs were: Back and the panel's title, on the tabs' row. */
+.panelHead {
+	display: flex;
+	align-items: center;
+	gap: 0.2rem;
+	min-block-size: 2.5rem;
+	margin-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	border-block-end: 1px solid
+		color-mix(in srgb, var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25)) 55%, transparent);
+}
+
+.panelBack {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.8rem;
+	block-size: 1.8rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	cursor: pointer;
+}
+
+.panelBack:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.12));
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.panelHead .panelBack svg {
+	inline-size: 1.2rem;
+	block-size: 1.2rem;
+}
+
+.panelTitle {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--semantic-color-text-primary, inherit);
+	font-size: 0.92rem;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.browse {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.section:empty {
+	display: none;
+}
+
+.sectionTitle {
+	color: var(--semantic-color-text-secondary);
+}
+
+.menu {
+	min-inline-size: 11rem;
+}
+
+/*
+ * The Projects tree and the Global panel, drawn by the coding app's own rows and found by their data attributes. Each
+ * project is a card of its own, like the sessions of the other view: a canvas surface, a hairline and a rounded corner
+ * hold the project's tile and name with its quiet session rows and things below it. A session starts under its
+ * project's name; the chosen one keeps a soft accent wash. If those attributes change one day, the rows simply look
+ * as the coding app draws them.
+ */
+@property --tswy-sidebar-run-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+
+.rail {
+	/* A project's tile and the gap to its name; what opens below a place starts under its name by the same measure. */
+	--sidebar-project-tile: 1.5rem;
+	--sidebar-project-gap: 0.4rem;
+	--rail-step: calc(var(--sidebar-project-tile) + var(--sidebar-project-gap));
+	/* A running session traces its row in blue and the card of its project in amber. */
+	--sidebar-run-session: light-dark(#2f8ee8, #69b6ff);
+	--sidebar-run-project: light-dark(#d9822b, #f0b35a);
+}
+
+@media (width >= 48rem) {
+	.rail :is([data-coding-item], [data-sidebar-global-thing], [data-sidebar-global-group]) > :first-child {
+		min-block-size: 2.25rem;
+	}
+
+	.rail[data-coding-rail] [data-coding-item-of="session"] > :first-child {
+		min-block-size: 2.05rem;
+	}
+}
+
+.rail :is([data-coding-item-of="place"], [data-coding-item-of="session"]) [data-coding-row-name] {
+	color: var(--semantic-color-text-primary);
+}
+
+/* A project's header: a larger tile in its own column, a larger firmer name, and its row taller than a session's. */
+.rail [data-coding-item-of="place"] > :first-child {
+	grid-template-columns: var(--sidebar-project-tile) minmax(0, 1fr) fit-content(40%);
+	column-gap: var(--sidebar-project-gap);
+	min-block-size: 2.6rem;
+}
+
+.rail [data-coding-item-of="place"] > :first-child > [data-coding-fold] .leadIcon {
+	inline-size: var(--sidebar-project-tile);
+	block-size: var(--sidebar-project-tile);
+}
+
+.rail [data-coding-item-of="place"] > :first-child [data-coding-row-name] {
+	font-size: 0.9rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+/* A project card: the root's places only, so a place nested in another stays a quiet row inside its parent's card. */
+.rail[data-coding-rail] [data-coding-places] > [data-coding-level] > ul {
+	gap: 0.55rem;
+}
+
+.rail[data-coding-rail] [data-coding-places] > [data-coding-level] > ul > [data-coding-item-of="place"] {
+	position: relative;
+	margin-block: 0;
+	padding: 0.3rem 0.28rem 0.38rem;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28));
+	border-radius: var(--semantic-dimension-radius-large, 0.625rem);
+	background: var(--semantic-color-background-canvas, transparent);
+	transition: border-color var(--semantic-transition-feedback, 120ms ease);
+}
+
+.rail[data-coding-rail] [data-coding-places] > [data-coding-level] > ul > [data-coding-item-of="place"]:hover {
+	border-color: color-mix(
+		in srgb,
+		var(--semantic-color-text-primary) 18%,
+		var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28))
+	);
+}
+
+.rail[data-coding-rail]
+	[data-coding-places]
+	> [data-coding-level]
+	> ul
+	> [data-coding-item-of="place"]:has([aria-current="page"]) {
+	border-color: color-mix(
+		in srgb,
+		var(--semantic-color-icon-information, #3987ef) 42%,
+		var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28))
+	);
+}
+
+/* Rows inside stay on the native line; their hover is quieter than a full-rail fill and the chosen session carries an
+ * accent wash and a short bar at its start. The Projects tree hides things, so a session has no chevron column and
+ * starts directly under its project's name. */
+.rail [data-coding-item-of="session"] > :first-child,
+.rail [data-coding-item-of="place"] > :first-child {
+	border-radius: var(--semantic-dimension-radius-small, 0.375rem);
+	transition: background-color var(--semantic-transition-feedback, 120ms ease);
+}
+
+.rail [data-coding-item-of="session"] > :first-child:not([data-coding-inert]):hover,
+.rail [data-coding-item-of="place"] > :first-child:not([data-coding-inert]):hover {
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+}
+
+.rail [data-coding-item-of="session"] > :first-child:has(> a[aria-current="page"]),
+.rail [data-coding-item-of="session"] > :first-child:has(> a[data-active]) {
+	background: color-mix(in srgb, var(--semantic-color-icon-information, #3987ef) 13%, transparent);
+	box-shadow: inset 2px 0 0 var(--semantic-color-icon-information, #3987ef);
+}
+
+/*
+ * Running work, as in the Sessions view whose thread cards carry a travelling trace: here the trace runs round the
+ * working session's row in blue and round the card of the project that holds it in amber. Only state and painting
+ * change; the rows keep their links, menus and drag. A reduced-motion person gets a steady coloured ring instead.
+ */
+.rail[data-coding-rail] [data-coding-item-of="session"] > :first-child:has([data-session-mark="working"]),
+.rail[data-coding-rail] [data-coding-pinned-item] > :first-child:has([data-session-mark="working"]) {
+	--sidebar-run-color: var(--sidebar-run-session);
+	--sidebar-run-speed: 2.2s;
+}
+
+.rail[data-coding-rail]
+	[data-coding-places]
+	> [data-coding-level]
+	> ul
+	> [data-coding-item-of="place"]:has([data-session-mark="working"]) {
+	--sidebar-run-color: var(--sidebar-run-project);
+	--sidebar-run-speed: 4s;
+	border-color: color-mix(
+		in srgb,
+		var(--sidebar-run-project) 55%,
+		var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28))
+	);
+}
+
+.rail[data-coding-rail] [data-coding-item-of="session"] > :first-child:has([data-session-mark="working"])::after,
+.rail[data-coding-rail] [data-coding-pinned-item] > :first-child:has([data-session-mark="working"])::after,
+.rail[data-coding-rail]
+	[data-coding-places]
+	> [data-coding-level]
+	> ul
+	> [data-coding-item-of="place"]:has([data-session-mark="working"])::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	box-sizing: border-box;
+	padding: 1.5px;
+	border-radius: inherit;
+	background: conic-gradient(
+		from var(--tswy-sidebar-run-angle),
+		transparent 0deg 200deg,
+		var(--sidebar-run-color) 275deg 325deg,
+		transparent 360deg
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	mask-composite: exclude;
+	pointer-events: none;
+	animation: tswy-sidebar-run-angle var(--sidebar-run-speed, 2.2s) linear infinite;
+}
+
+.rail[data-coding-rail]
+	[data-coding-places]
+	> [data-coding-level]
+	> ul
+	> [data-coding-item-of="place"]:has([data-session-mark="working"])::after {
+	inset: -1px;
+	padding: 2px;
+}
+
+@keyframes tswy-sidebar-run-angle {
+	from {
+		--tswy-sidebar-run-angle: 0deg;
+	}
+	to {
+		--tswy-sidebar-run-angle: 360deg;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rail[data-coding-rail] [data-coding-item-of="session"] > :first-child:has([data-session-mark="working"])::after,
+	.rail[data-coding-rail] [data-coding-pinned-item] > :first-child:has([data-session-mark="working"])::after,
+	.rail[data-coding-rail]
+		[data-coding-places]
+		> [data-coding-level]
+		> ul
+		> [data-coding-item-of="place"]:has([data-session-mark="working"])::after {
+		animation: none;
+		background: var(--sidebar-run-color);
+	}
+}
+
+.rail :has(> a[data-coding-row]):has([data-session-mark="unread"]) [data-coding-row-name] {
+	font-weight: var(--semantic-font-weight-ui-emphasis, 600);
+}
+.rail [data-session-mark="unread"] > span {
+	background: var(--semantic-color-icon-information, #3987ef);
+	inline-size: 0.43rem;
+	block-size: 0.43rem;
+}
+.rail .unreadCount {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 1.15rem;
+	block-size: 1.15rem;
+	padding-inline: 0.28rem;
+	border-radius: 1rem;
+	color: var(--semantic-color-text-information, var(--semantic-color-icon-information, #3987ef));
+	background-color: color-mix(in srgb, var(--semantic-color-icon-information, #3987ef) 14%, transparent);
+	font-size: 0.72rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+/* Keep the frame's scroll viewport. Sticky stays in flow, so the last row can scroll clear. */
+.bottom {
+	position: sticky;
+	inset-block-end: 0;
+	z-index: 2;
+	margin-block-start: auto;
+	flex: none;
+	min-inline-size: 0;
+	background: var(--semantic-color-background-canvas);
+}
+.bottom:not(:has(> section:not(:empty))) {
+	display: none;
+}

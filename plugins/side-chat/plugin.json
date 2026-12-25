@@ -1,0 +1,17 @@
+{
+	"name": "tswy.side-chat",
+	"version": "0.1.0",
+	"title": "Side Chat · 旁路对话",
+	"description": "基于会话快照的独立多轮问答，不调用工具。",
+	"requires": [
+		"pi.harness",
+		"pi.providers",
+		"pi.sessions",
+		"pi.transcript",
+		"pi.coding",
+		"pi.commands",
+		"pi.chrome",
+		"pi.preferences",
+		"pi.layout"
+	]
+}

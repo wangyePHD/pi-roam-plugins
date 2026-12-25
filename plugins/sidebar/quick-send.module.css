@@ -1,0 +1,95 @@
+.trigger {
+	order: -1;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border: none;
+	border-radius: 6px;
+	padding: 0;
+	background: none;
+	color: var(--semantic-color-icon-secondary, inherit);
+	cursor: pointer;
+}
+.trigger svg,
+.head svg,
+.project > svg {
+	width: 1rem;
+	height: 1rem;
+	flex: none;
+}
+.trigger:hover,
+.trigger[data-popup-open],
+.head button:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, #8882);
+	color: var(--semantic-color-text-primary, inherit);
+}
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	inline-size: min(344px, calc(100vw - 24px));
+	max-block-size: calc(100dvh - 24px);
+	overflow: auto;
+	overscroll-behavior: contain;
+	box-sizing: border-box;
+	padding: 0.9rem 1rem 1rem;
+	border: 1px solid var(--semantic-color-border-secondary, #8884);
+	border-radius: var(--semantic-dimension-radius-large, 14px);
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-primary, CanvasText);
+	box-shadow:
+		0 10px 32px #0002,
+		0 2px 6px #0001;
+	font: var(--semantic-typography-ui-secondary, inherit);
+}
+.head,
+.footer,
+.project {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	justify-content: space-between;
+	overflow-wrap: anywhere;
+}
+.head {
+	font-size: 0.94rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+.head button {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 1.4rem;
+	height: 1.4rem;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--semantic-color-icon-secondary, inherit);
+	cursor: pointer;
+}
+.project {
+	justify-content: start;
+	font-size: 0.8rem;
+	margin-top: -0.35rem;
+	color: var(--semantic-color-text-secondary, inherit);
+}
+.panel textarea {
+	width: 100%;
+	resize: vertical;
+	min-height: 5rem;
+	max-height: 40vh;
+	line-height: 1.5;
+}
+.queue,
+.footer > span {
+	font-size: 0.73rem;
+	color: var(--semantic-color-text-secondary, inherit);
+}
+.footer > button {
+	flex: none;
+}

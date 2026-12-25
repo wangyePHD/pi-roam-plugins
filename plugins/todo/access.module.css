@@ -1,0 +1,87 @@
+.trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	flex: none;
+	min-inline-size: 28px;
+	min-block-size: 28px;
+	border: 0;
+	background: transparent;
+	border-radius: 6px;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	font: inherit;
+	padding: 4px;
+}
+.trigger:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	color: var(--semantic-color-text-primary);
+}
+.trigger svg {
+	inline-size: 17px;
+	block-size: 17px;
+}
+.trigger span {
+	background: var(--semantic-color-background-fill-secondary-information);
+	color: var(--semantic-color-text-on-secondary-fill-information);
+	font: var(--semantic-typography-ui-secondary);
+	padding-inline: 5px;
+	border-radius: 12px;
+}
+.body,
+.body section,
+.block {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 10px;
+	overflow-wrap: anywhere;
+}
+.body {
+	gap: 18px;
+	font: var(--semantic-typography-ui-primary);
+}
+.body p,
+.body ol {
+	margin: 0;
+}
+.body ol {
+	padding-inline-start: 24px;
+}
+.body li + li {
+	margin-block-start: 6px;
+}
+.block {
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+	padding-block-start: 10px;
+}
+.actions,
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.row {
+	justify-content: space-between;
+}
+.row > div {
+	flex: 1 1 160px;
+	min-inline-size: 0;
+}
+.origin small {
+	display: block;
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+}
+.preview details {
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+}
+.preview summary {
+	cursor: pointer;
+}
+.preview [dir] {
+	white-space: pre-wrap;
+}

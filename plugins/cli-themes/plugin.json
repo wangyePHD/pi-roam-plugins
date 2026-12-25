@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.pi-cli-themes",
+	"version": "0.1.0",
+	"title": "Pi CLI Themes",
+	"description": "The ten Pi CLI themes (five dark, five light) for Pi Roam's interface and terminal.",
+	"requires": ["pi.chrome", "pi.preferences"]
+}

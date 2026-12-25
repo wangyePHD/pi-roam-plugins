@@ -1,0 +1,167 @@
+/* The host owns the split and its width. Only the history scrolls. */
+.root {
+	--inset: var(--semantic-dimension-space-padding-large);
+	--hairline: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	contain: size;
+	min-inline-size: 0;
+	min-block-size: 0;
+	color: var(--semantic-color-text-primary);
+	background: var(--semantic-color-background-canvas);
+	font: var(--semantic-typography-ui-secondary);
+}
+.tools,
+.line,
+.info {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+}
+.line {
+	justify-content: space-between;
+}
+.bar,
+.info,
+.foot {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+.bar {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-xx-small);
+	padding: var(--semantic-dimension-space-padding-small) var(--inset);
+	border-block-end: var(--hairline);
+}
+.snapshot {
+	padding-inline-start: var(--semantic-dimension-space-padding-small);
+	font-variant-numeric: tabular-nums;
+}
+.model,
+.snapshot {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.history {
+	flex: 1;
+	min-block-size: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	overflow-anchor: none;
+}
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-large);
+	min-block-size: 100%;
+	box-sizing: border-box;
+	padding: var(--semantic-dimension-space-padding-x-large) var(--inset);
+}
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin: auto;
+	max-inline-size: 28ch;
+	padding: var(--semantic-dimension-space-padding-large);
+	text-align: center;
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+	text-wrap: balance;
+}
+.empty strong {
+	font: var(--semantic-typography-ui-primary);
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+	color: var(--semantic-color-text-primary);
+}
+.empty svg {
+	inline-size: var(--semantic-dimension-size-medium);
+	block-size: var(--semantic-dimension-size-medium);
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+}
+.exchange {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+.question,
+.answer {
+	-webkit-user-select: text;
+	user-select: text;
+	overflow-wrap: anywhere;
+	min-inline-size: 0;
+}
+.question {
+	align-self: flex-end;
+	max-inline-size: 90%;
+	box-sizing: border-box;
+	padding: var(--semantic-dimension-space-padding-medium) var(--inset);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-secondary);
+	white-space: pre-wrap;
+	font: var(--semantic-typography-ui-primary);
+}
+.answer {
+	--semantic-typography-prose-primary-font-family: var(--semantic-typography-ui-primary-font-family);
+	--semantic-typography-prose-secondary-font-family: var(--semantic-typography-ui-secondary-font-family);
+}
+.info {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.info .model {
+	margin-inline-end: auto;
+}
+.foot {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-medium) var(--inset);
+	padding-block-end: max(
+		var(--semantic-dimension-space-padding-medium),
+		var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+	);
+	border-block-start: var(--hairline);
+}
+.jump {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 50%;
+	transform: translate(-50%, calc(-100% - var(--semantic-dimension-space-gap-small)));
+	background: var(--semantic-color-background-canvas);
+	border-radius: var(--semantic-dimension-radius-full);
+}
+.field {
+	min-inline-size: 0;
+	inline-size: 100%;
+	max-block-size: 10lh;
+	resize: none;
+	field-sizing: content;
+	min-block-size: 3lh;
+}
+.picker {
+	min-inline-size: 0;
+	max-inline-size: calc(100% - 2 * var(--semantic-dimension-size-large));
+	overflow: hidden;
+}
+.problem {
+	color: var(--semantic-color-text-negative);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+}
+@container (width < 20rem) {
+	.root {
+		--inset: var(--semantic-dimension-space-padding-small);
+	}
+	.info {
+		gap: var(--semantic-dimension-space-gap-x-small);
+	}
+}

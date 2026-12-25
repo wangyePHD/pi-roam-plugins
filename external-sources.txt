@@ -1,0 +1,4 @@
+# 第三方插件源（非自研，按需安装）
+git:github.com/Mayhopar/i-need-to-pi
+git:github.com/jerrywu001/pi-roam-plugins
+git:github.com/xingkaixin/pi-roam-plugins

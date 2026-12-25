@@ -1,0 +1,52 @@
+.logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	inline-size: 1.3rem;
+	block-size: 1.3rem;
+	border-radius: 50%;
+	font-size: 0.68rem;
+	font-weight: 650;
+	line-height: 1;
+	color: white;
+	pointer-events: auto;
+	user-select: none;
+}
+
+.logo.small {
+	inline-size: 1rem;
+	block-size: 1rem;
+	font-size: 0.55rem;
+}
+
+.logo[data-model-logo] {
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.logo svg {
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	color: color-mix(in srgb, var(--brand, currentColor) 84%, currentColor);
+}
+
+.logo[data-model-logo="claude"] {
+	--brand: #df7048;
+}
+
+.logo[data-model-logo="gemini"] {
+	--brand: #4385f8;
+}
+
+.logo[data-model-logo="deepseek"] {
+	--brand: #416ffa;
+}
+
+.logo[data-model-logo="mistral"] {
+	--brand: #f78013;
+}
+
+.logo[data-model-logo="minimax"] {
+	--brand: #6f2cf5;
+}

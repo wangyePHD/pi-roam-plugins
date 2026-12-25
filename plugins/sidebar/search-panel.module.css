@@ -1,0 +1,190 @@
+/* The global search panel: a centered dialog over a dim backdrop, its field on top and the results scrolling below. */
+
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding-block-start: 12vh;
+	padding-inline: 1rem;
+	background: color-mix(in srgb, #000 32%, transparent);
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	inline-size: min(42rem, 100%);
+	max-block-size: 68vh;
+	overflow: hidden;
+	border: 1px solid var(--semantic-color-border-primary, rgba(128, 128, 128, 0.3));
+	border-radius: var(--semantic-dimension-radius-large, 12px);
+	background: var(--semantic-color-background-canvas, #1e1e1e);
+	color: var(--semantic-color-text-primary, inherit);
+	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+
+.field {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.7rem 0.9rem;
+	border-block-end: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.2));
+}
+
+.fieldIcon {
+	display: flex;
+	flex: none;
+	color: var(--semantic-color-icon-secondary, currentColor);
+}
+
+.input {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 1rem;
+}
+
+.input::placeholder {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+}
+
+.close {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	padding: 0.25rem;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: var(--semantic-color-text-secondary, currentColor);
+	cursor: pointer;
+}
+
+.close:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.15));
+}
+
+.results {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	overflow: auto;
+	padding: 0.45rem;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+}
+
+.groupTitle {
+	margin: 0;
+	padding: 0.4rem 0.55rem 0.15rem;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+	font: var(--semantic-typography-ui-tertiary, inherit);
+	font-weight: 550;
+}
+
+.row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding: 0.5rem 0.55rem;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.row:hover,
+.active {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.15));
+}
+
+.row:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.icon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.15rem;
+	block-size: 1.35rem;
+	color: var(--semantic-color-icon-secondary, currentColor);
+}
+
+.icon svg {
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.15rem;
+	min-inline-size: 0;
+}
+
+.label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.path {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+}
+
+.hint,
+.snippet {
+	overflow: hidden;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+	font: var(--semantic-typography-ui-tertiary, inherit);
+	text-overflow: ellipsis;
+}
+
+.hint {
+	white-space: nowrap;
+}
+
+.snippet {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+.status {
+	margin: 0;
+	padding: 1rem 0.55rem;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+	text-align: center;
+}
+
+.error {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+	padding: 0.4rem 0.55rem;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+	font: var(--semantic-typography-ui-tertiary, inherit);
+}

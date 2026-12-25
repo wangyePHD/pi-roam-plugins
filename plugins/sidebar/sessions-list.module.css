@@ -1,0 +1,480 @@
+/* The Sessions view, after T3 Thread's rail: group headings, each session on the coding rail's own row with its
+ * project, state, time and quick actions under it, and the snooze menu. */
+
+.threads {
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small, 0.5rem);
+	min-inline-size: 0;
+	font: var(--semantic-typography-ui-secondary, inherit);
+	--rail-group-gap: var(--semantic-dimension-space-gap-small, 0.5rem);
+}
+
+.bottom {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small, 0.5rem);
+	margin-block-start: auto;
+	padding-block-start: 0.25rem;
+}
+
+.group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.heading,
+.more,
+.note,
+.archive {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	inline-size: 100%;
+	min-block-size: 2rem;
+	padding-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+}
+
+.heading,
+.more {
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	text-align: start;
+}
+
+.heading {
+	font-size: 0.8rem;
+	font-weight: 550;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+}
+
+.heading span {
+	margin-inline-start: auto;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.9));
+	font-variant-numeric: tabular-nums;
+	font-size: 0.75rem;
+}
+
+.heading svg {
+	inline-size: 0.95rem;
+	block-size: 0.95rem;
+	color: var(--semantic-color-icon-secondary, currentColor);
+	transition: transform var(--semantic-transition-feedback, 120ms ease);
+}
+
+.heading[aria-expanded="true"] svg {
+	transform: rotate(90deg);
+}
+
+.note,
+.more {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.8rem;
+}
+
+.note {
+	padding-block: 0.3rem;
+	font-size: 0.78rem;
+}
+
+/* Every session is a card of its own: a thin border and rounded corners keep the rows and their small lines apart. */
+.thread {
+	position: relative;
+	min-inline-size: 0;
+	margin-block: 0.28rem 0.2rem;
+	padding: 0.12rem 0.12rem 0.22rem 0.9rem;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28));
+	border-radius: var(--semantic-dimension-radius-medium, 10px);
+	background: var(--semantic-color-background-canvas, transparent);
+	transition: border-color var(--semantic-transition-feedback, 120ms ease);
+}
+
+/* Trace the existing edge without changing the card's size or hit area. */
+.runningBorder {
+	position: absolute;
+	inset: -1px;
+	width: calc(100% + 2px);
+	height: calc(100% + 2px);
+	pointer-events: none;
+	z-index: 1;
+	fill: none;
+	stroke: var(--semantic-color-icon-information, #4898ec);
+	stroke-width: 1.5px;
+	stroke-linecap: round;
+}
+.runningBorder rect {
+	x: 0.75px;
+	y: 0.75px;
+	width: calc(100% - 1.5px);
+	height: calc(100% - 1.5px);
+	rx: calc(var(--semantic-dimension-radius-medium, 10px) - 0.75px);
+	animation: traceEdge 3.6s linear infinite;
+}
+.runningBorder rect:last-child {
+	animation-delay: -0.504s;
+}
+@keyframes traceEdge {
+	from {
+		stroke-dashoffset: 0;
+	}
+	to {
+		stroke-dashoffset: -100;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.runningBorder rect {
+		animation: none;
+		stroke-dasharray: none;
+		opacity: 0.65;
+	}
+	.runningBorder rect:first-child {
+		display: none;
+	}
+}
+
+/* The session's avatar sits inside the card on the left, centred on the session's title row. */
+.avatar {
+	position: absolute;
+	z-index: 2;
+	top: 0.42rem;
+	left: 0.42rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.3rem;
+	block-size: 1.3rem;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px var(--semantic-color-background-canvas, #1e1e1e);
+	color: #fff;
+	font-size: 0.68rem;
+	font-weight: 650;
+	line-height: 1;
+	pointer-events: none;
+	user-select: none;
+}
+
+.thread:hover,
+.thread:focus-within {
+	border-color: var(--semantic-color-border-primary, rgba(128, 128, 128, 0.5));
+}
+
+.thread :has(> [data-coding-row]) {
+	background: transparent;
+}
+
+.details {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-block-size: 1.35rem;
+	margin-block-start: -0.1rem;
+	padding-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.74rem;
+}
+
+.details strong {
+	color: var(--semantic-color-text-warning, #e3b341);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.project {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 0.3rem;
+	min-inline-size: 0;
+}
+
+.project span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.project b {
+	flex: none;
+	padding: 0 0.25em;
+	border-radius: 3px;
+	color: var(--semantic-color-text-information, #6ea8ff);
+	background: var(--semantic-color-background-fill-secondary-information, rgba(110, 168, 255, 0.16));
+	font-size: 0.78em;
+	font-weight: 600;
+}
+
+.details time {
+	flex: none;
+	white-space: nowrap;
+}
+
+/* A session asking for attention (working, waiting for you, failed) gets a small dot at its row's end. */
+.dot {
+	flex: none;
+	inline-size: 0.42rem;
+	block-size: 0.42rem;
+	border-radius: 50%;
+	background: var(--semantic-color-text-information, #6ea8ff);
+}
+
+.quick {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.18rem;
+	min-block-size: 1.45rem;
+	padding: 0 0.25rem;
+	border: 0;
+	background: none;
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.74rem;
+	white-space: nowrap;
+	border-radius: var(--semantic-dimension-radius-small, 5px);
+}
+
+.quick svg {
+	inline-size: 0.9rem;
+	block-size: 0.9rem;
+	flex: none;
+}
+
+.quick:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.15));
+	color: var(--semantic-color-text-primary, inherit);
+}
+
+.actions {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.15rem;
+}
+
+.archive {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	flex: 1;
+	min-inline-size: 0;
+	margin-block: 0.28rem 0.2rem;
+	padding: 0.42rem 0.55rem;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28));
+	border-radius: var(--semantic-dimension-radius-medium, 10px);
+}
+
+.archive .avatar {
+	position: static;
+	flex: none;
+	box-shadow: none;
+}
+
+.archive span {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.84rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.heading:hover,
+	.more:hover,
+	.quick:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.15));
+	}
+
+	/* Keep the details line's height steady; the actions only show on hover or keyboard focus. */
+	.actions {
+		block-size: 1.45rem;
+	}
+
+	.details:not(:hover, :focus-within, :has([data-popup-open])) .actions {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+
+.popup {
+	min-inline-size: 12.5rem;
+	max-inline-size: 94vw;
+	max-block-size: 80dvh;
+	overflow: auto;
+	padding: 0.3rem;
+	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25));
+	border-radius: var(--semantic-dimension-radius-medium, 10px);
+	background: var(--semantic-color-background-canvas, #1e1e1e);
+	color: var(--semantic-color-text-primary, inherit);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+	font: var(--semantic-typography-ui-secondary, inherit);
+	font-size: 0.85rem;
+}
+
+.popup button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	inline-size: 100%;
+	padding: 0.42rem 0.6rem;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small, 6px);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	text-align: start;
+}
+
+.popup button:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.15));
+}
+
+.popup small {
+	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	font-size: 0.78rem;
+}
+
+.popup hr {
+	margin: 0.25rem 0;
+	border: 0;
+	border-top: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25));
+}
+
+.popup form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	max-inline-size: min(18rem, 85vw);
+	padding: 0.3rem;
+}
+
+.popup input,
+.popup select {
+	flex: auto;
+	min-inline-size: 0;
+	padding: 0.35rem;
+	border: 1px solid var(--semantic-color-border-primary, rgba(128, 128, 128, 0.4));
+	border-radius: 7px;
+	background: var(--semantic-color-background-canvas, #1e1e1e);
+	color: inherit;
+	font: inherit;
+}
+
+@media (pointer: coarse) {
+	.heading,
+	.popup button {
+		min-block-size: 44px;
+	}
+
+	.quick {
+		min-inline-size: 36px;
+		min-block-size: 36px;
+		justify-content: center;
+	}
+
+	.popup input,
+	.popup select {
+		font-size: 16px;
+	}
+}
+.group[data-over] {
+	border-radius: var(--semantic-dimension-radius-medium, 10px);
+	outline: 2px solid var(--semantic-color-text-accent, #689ee8);
+	outline-offset: -1px;
+	background: color-mix(in srgb, var(--semantic-color-text-accent, #689ee8) 12%, transparent);
+}
+.thread[data-movable],
+.archive[data-movable] {
+	cursor: grab;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.thread.floating,
+.archive.floating {
+	position: fixed;
+	inset: 0 auto auto 0;
+	z-index: 10000;
+	box-sizing: border-box;
+	margin: 0;
+	pointer-events: none;
+	overflow: hidden;
+	background: var(--semantic-color-background-canvas, #343c49);
+	color: var(--semantic-color-text-primary, inherit);
+	font: var(--semantic-typography-ui-secondary, inherit);
+	border-color: var(--semantic-color-text-accent, #689ee8);
+	box-shadow:
+		0 10px 24px rgb(0 0 0 / 24%),
+		0 2px 5px rgb(0 0 0 / 12%);
+	will-change: translate;
+}
+.floating * {
+	pointer-events: none;
+}
+.floating .actions {
+	visibility: hidden;
+}
+:is(.thread, .archive)[data-lifted] {
+	opacity: 0.34;
+	cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.floating {
+		rotate: -1deg;
+		scale: 1.025;
+		animation: liftCard 130ms ease-out;
+	}
+	.group {
+		transition: background-color 120ms ease;
+	}
+	:is(.thread, .archive)[data-landed] {
+		animation: landCard 230ms ease-out;
+	}
+}
+@keyframes liftCard {
+	from {
+		scale: 1;
+		rotate: 0deg;
+	}
+}
+@keyframes landCard {
+	from {
+		translate: 0 -5px;
+		scale: 0.975;
+		background: color-mix(in srgb, var(--semantic-color-text-accent, #689ee8) 22%, transparent);
+	}
+	to {
+		translate: 0 0;
+		scale: 1;
+	}
+}
+.thread .avatar {
+	pointer-events: auto;
+	cursor: pointer;
+}
+.fork {
+	font-size: 0.88rem;
+	line-height: 1;
+}
+.thread[data-bulk-active] .actions,
+.thread[data-bulk-active] [data-quick-send],
+.thread[data-bulk-active] [data-agent-fold] {
+	display: none;
+}
+.thread button.avatar {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}

@@ -1,0 +1,7 @@
+{
+	"name": "tswy.chat-ui",
+	"version": "0.1.0",
+	"title": "Chat UI · 对话外观",
+	"description": "主对话的宽度、气泡、正文、Markdown、操作栏与输入框视觉增强，支持个人实时外观设置。",
+	"requires": ["pi.preferences", "pi.transcript", "pi.coding"]
+}
