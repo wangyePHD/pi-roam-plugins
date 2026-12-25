@@ -1,6 +1,6 @@
 # Pi Roam Plugins
 
-Private monorepo of my self-developed Pi Roam plugins.
+Public monorepo of my self-developed Pi Roam plugins and the list of third-party plugin sources I install.
 
 ## Plugins
 
@@ -17,6 +17,17 @@ Private monorepo of my self-developed Pi Roam plugins.
 | `plugins/cli-themes` | `tswy.pi-cli-themes` | Pi CLI themes |
 
 `auto-title` and `fast-sessions` are included for archival; they are disabled by default on my current Pi.
+
+## Third-party plugins (not mine)
+
+Third-party plugin code is **not vendored here**; `external-sources.txt` lists its Git sources so `./install.sh --with-external` can install it. On my current Pi these are:
+
+| Source | Installed plugins | Current state |
+|---|---|---|
+| `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded |
+| `jerrywu001/pi-roam-plugins` | `wuchao.conversation-nav` | loaded |
+| `xingkaixin/pi-roam-plugins` | `xingkaixin.appearance`, `xingkaixin.ime-fix`, `xingkaixin.intelligent-ui`, `xingkaixin.t3-thread` | first three loaded; `t3-thread` off |
+| `dbachelder/pi-roam-threads` | `dbachelder.threads` | installed from a local copy; off (it replaces `RailView` like `sidebar`) |
 
 ## Install on a new machine
 

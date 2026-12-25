@@ -1,4 +1,6 @@
-# 第三方插件源（非自研，按需安装）
+# 第三方插件源（非自研，按需安装；源码不复制到本仓库）
 git:github.com/Mayhopar/i-need-to-pi
 git:github.com/jerrywu001/pi-roam-plugins
 git:github.com/xingkaixin/pi-roam-plugins
+# Dan Bachelder 的 Threads（当前机器为本地目录源，已关闭以免与 sidebar 的 RailView 冲突）
+git:github.com/dbachelder/pi-roam-threads
