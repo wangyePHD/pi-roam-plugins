@@ -91,7 +91,8 @@
 	position: relative;
 	min-inline-size: 0;
 	margin-block: 0.28rem 0.2rem;
-	padding: 0.12rem 0.12rem 0.22rem 0.9rem;
+	/* The title row and the details line start clear of the avatar on the card's left. */
+	padding: 0.12rem 0.12rem 0.22rem calc(0.42rem + 1.3rem + 0.35rem);
 	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28));
 	border-radius: var(--semantic-dimension-radius-medium, 10px);
 	background: var(--semantic-color-background-canvas, transparent);
@@ -200,16 +201,6 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-
-.project b {
-	flex: none;
-	padding: 0 0.25em;
-	border-radius: 3px;
-	color: var(--semantic-color-text-information, #6ea8ff);
-	background: var(--semantic-color-background-fill-secondary-information, rgba(110, 168, 255, 0.16));
-	font-size: 0.78em;
-	font-weight: 600;
 }
 
 .details time {

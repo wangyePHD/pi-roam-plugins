@@ -109,7 +109,7 @@ it("manual to-dos: IME, order, completion, folding, delete and undo", async () =
 		assert.equal(screen.queryByRole("textbox") === null, true);
 		const resize = panel.querySelector("[data-todo-resize]")!;
 		fireEvent.keyDown(resize, { key: "ArrowUp" });
-		await waitFor(() => assert.equal(panel.style.height, "276px"));
+		await waitFor(() => assert.equal(panel.style.maxHeight, "276px"));
 		const dataTransfer = { setData: () => {} };
 		fireEvent.dragStart(rows()[0]!, { dataTransfer });
 		fireEvent.dragOver(rows()[1]!, { dataTransfer });
@@ -127,7 +127,7 @@ it("manual to-dos: IME, order, completion, folding, delete and undo", async () =
 		await count(0);
 		await user.click(fold);
 		await count(2);
-		assert.equal(panel.style.height, "276px");
+		assert.equal(panel.style.maxHeight, "276px");
 		await user.pointer({ keys: "[MouseRight]", target: rows()[0]! });
 		await user.click(await screen.findByText("Delete"));
 		await count(1);

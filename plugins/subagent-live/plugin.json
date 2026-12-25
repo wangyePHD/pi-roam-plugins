@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.subagent-live",
+	"version": "0.1.0",
+	"title": "Subagent Live · 子 Agent 终端画风",
+	"description": "把会话输入框上方的子 Agent 摘要换成 Pi CLI 风格的实时树：旋转指示、名称、模型、轮数、耗时与当前动作，点一行打开该子 Agent 的对话。",
+	"requires": ["pi.coding", "pi.subagents", "pi.sessions", "pi.transcript", "pi.preferences"]
+}

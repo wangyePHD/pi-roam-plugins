@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Layout cleanup of the Sessions list and its docked bottom panel: a session's avatar no longer covers its title, the details line starts with the title instead of repeating the project's initials as a badge, the list scrolls in its own area ending cleanly above the docked panel (no heading half hidden under it), and the panel hugs its content instead of leaving an empty well.
 - Global things (Pi's own things) leave the Projects list and move behind a Global button beside the view tabs, opening
   as a second-level panel of the rail (Back or Escape returns; a place's own things stay in the tree).
 - Second-round Projects design: every project is a card of its own (canvas surface, hairline, rounded corner) holding

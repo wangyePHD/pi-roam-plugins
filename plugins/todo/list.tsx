@@ -657,7 +657,8 @@ function List({
 			className={styles.panel}
 			aria-label={t("title")}
 			data-todo-list=""
-			style={exitDemo ? { height: 300 } : resizable ? { height: size } : undefined}
+			/* The panel hugs its content; the saved height only caps it, so a short list leaves no empty well. */
+			style={exitDemo ? { height: 300 } : resizable ? { maxHeight: size } : undefined}
 		>
 			{resizable && !exitDemo ? <Splitter size={size} change={change} /> : <div className={styles.divider} />}
 			<div className={styles.head}>

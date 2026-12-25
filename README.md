@@ -12,6 +12,7 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 | `plugins/fork` | `tswy.fork` | Session fork |
 | `plugins/todo` | `tswy.todo` | Personal todos |
 | `plugins/agent-canvas` | `tswy.agent-canvas` | Subagent canvas |
+| `plugins/subagent-live` | `tswy.subagent-live` | Pi CLI-style live subagents tree above the composer |
 | `plugins/auto-title` | `tswy.auto-title` | Auto session title |
 | `plugins/fast-sessions` | `tswy.fast-sessions` | Session preload cache |
 | `plugins/cli-themes` | `tswy.pi-cli-themes` | Pi CLI themes |

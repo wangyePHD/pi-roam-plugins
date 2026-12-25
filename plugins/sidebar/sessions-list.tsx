@@ -489,11 +489,7 @@ function Thread({
 				<RailRowView model={bulk.model} row={link} />
 				<div className={styles.details}>
 					<span className={styles.project} title={project}>
-						{look ? (
-							<ProjectGlyph value={look} name={project} small />
-						) : (
-							icon || <b>{Array.from(label).slice(0, 2).join("").toUpperCase()}</b>
-						)}
+						{look ? <ProjectGlyph value={look} name={project} small /> : icon || null}
 						<span>{label}</span>
 					</span>
 					{row.marks["tswy.fork.origin"] ? (

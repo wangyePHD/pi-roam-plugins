@@ -1,0 +1,252 @@
+/* The live subagents widget above the composer, in the Pi CLI's monospace tree: a header line (fold chevron, the
+ * spinning mark, "Subagents" and the counts) over one row per subagent (`├─ ⠋ name (model · thinking high) · ⟳ 2 ·
+ * 12.0s`) with its step under it (`│     ⎿  thinking…`). Elanor's semantic tokens only. */
+
+.bar {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	/* Hang with the composer's field, as the native summary chip does. */
+	margin-inline: calc(-1 * var(--transcript-composer-hang-inset, 0px));
+	padding: 0.18rem 0.3rem 0.22rem;
+	border-radius: 6px;
+	/* The dock line floats over the transcript's lower edge; the bar carries the canvas so rows never show through. */
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-secondary);
+	font-family: var(--semantic-font-family-code, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+	font-size: 0.73rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.5;
+	--live-run: var(--semantic-color-text-information, #5aa2f0);
+	--live-done: var(--semantic-color-text-positive, #3fb950);
+	--live-failed: var(--semantic-color-text-negative, #e5534b);
+	--live-stopped: var(--semantic-color-text-warning, #d29922);
+	--live-hover: var(--semantic-color-background-fill-ghost-neutral-hover, rgba(128, 128, 128, 0.14));
+}
+
+.bar [data-tone="running"] {
+	color: var(--live-run);
+}
+
+.bar [data-tone="done"] {
+	color: var(--live-done);
+}
+
+.bar [data-tone="failed"] {
+	color: var(--live-failed);
+}
+
+.bar [data-tone="stopped"] {
+	color: var(--live-stopped);
+}
+
+.bar [data-tone="starting"] {
+	color: var(--semantic-color-text-secondary);
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-inline-size: 0;
+	min-block-size: 1.5rem;
+}
+
+.toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	inline-size: 1.15rem;
+	block-size: 1.15rem;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+}
+
+.toggle svg {
+	inline-size: 0.85rem;
+	block-size: 0.85rem;
+	transition: transform var(--semantic-transition-feedback, 120ms ease);
+}
+
+.toggle[aria-expanded="true"] svg {
+	transform: rotate(90deg);
+}
+
+.toggle:hover {
+	background: var(--live-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.mark {
+	flex: none;
+	white-space: pre;
+}
+
+.title {
+	flex: none;
+	color: var(--semantic-color-text-secondary);
+	font-weight: 600;
+	transition: color var(--semantic-transition-feedback, 120ms ease);
+}
+
+/* Working subagents bring the title forward; at rest it steps back. */
+.title[data-state="running"] {
+	color: var(--semantic-color-text-primary);
+}
+
+.meta {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tree {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.item {
+	position: relative;
+	min-inline-size: 0;
+}
+
+.row {
+	display: block;
+	inline-size: 100%;
+	box-sizing: border-box;
+	padding: 0 1.85rem 0 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	transition: background-color var(--semantic-transition-feedback, 120ms ease);
+}
+
+.row:hover,
+.row:focus-visible {
+	background: var(--live-hover);
+}
+
+.branch {
+	white-space: pre;
+	opacity: 0.55;
+}
+
+.name {
+	font-weight: 600;
+	color: var(--semantic-color-text-primary);
+}
+
+/* Finished rows step back so the working ones read first, as the CLI's dim rows do. */
+.item[data-state="done"] .name,
+.item[data-state="starting"] .name {
+	color: var(--semantic-color-text-secondary);
+}
+
+.model,
+.stats {
+	font-weight: 400;
+	color: var(--semantic-color-text-secondary);
+}
+
+.fork {
+	inline-size: 0.78rem;
+	block-size: 0.78rem;
+	margin-inline-start: 0.28rem;
+	vertical-align: -0.08em;
+	color: var(--semantic-color-text-secondary);
+}
+
+.detail {
+	padding-inline-end: 0.3rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--semantic-color-text-secondary);
+}
+
+.detail .branch {
+	opacity: 0.45;
+}
+
+.detail[data-tone="failed"] {
+	color: var(--live-failed);
+}
+
+.detail[data-tone="failed"] .branch {
+	color: var(--semantic-color-text-secondary);
+}
+
+.archive {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0.15rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.35rem;
+	block-size: 1.35rem;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity var(--semantic-transition-feedback, 120ms ease),
+		background-color var(--semantic-transition-feedback, 120ms ease);
+}
+
+.archive svg {
+	inline-size: 0.85rem;
+	block-size: 0.85rem;
+}
+
+.item:hover .archive,
+.item:focus-within .archive {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.archive:hover {
+	background: var(--live-hover);
+	color: var(--semantic-color-text-primary);
+}
+
+.toggle:focus-visible,
+.row:focus-visible,
+.archive:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo, 2px) solid var(--semantic-color-focus-halo, Highlight);
+	outline-offset: -1px;
+}
+
+@media (hover: none) {
+	.archive {
+		opacity: 0.6;
+		pointer-events: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.toggle svg,
+	.row,
+	.archive,
+	.title {
+		transition: none;
+	}
+}

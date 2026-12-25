@@ -59,17 +59,23 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 		shown.current = view;
 	}, [view]);
 	const docked = model.sections.some((s) => s.slot === "body" && bottom(s.part));
-	// Elanor wraps the rail in a content-sized element, so 100% alone does not reach the footer.
+	// Elanor wraps the rail in a content-sized element, so 100% alone does not reach the footer. The rail takes the
+	// viewport's height exactly, the list inside it scrolls, and the bottom panel sits below the list, never over it.
 	useLayoutEffect(() => {
 		const node = rail.current;
 		const viewport = node?.closest<HTMLElement>("[data-coding-rail-scroll]");
 		if (!docked || !node || !viewport) return;
+		const place = (height: number) => {
+			node.style.blockSize = `${height}px`;
+			node.style.minBlockSize = `${height}px`;
+		};
 		const observer = new ResizeObserver(([entry]) => {
-			if (entry) node.style.minBlockSize = `${entry.contentRect.height}px`;
+			if (entry) place(entry.contentRect.height);
 		});
 		observer.observe(viewport);
 		return () => {
 			observer.disconnect();
+			node.style.removeProperty("block-size");
 			node.style.removeProperty("min-block-size");
 		};
 	}, [docked]);

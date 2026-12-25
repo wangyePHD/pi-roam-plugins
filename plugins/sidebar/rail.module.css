@@ -5,6 +5,7 @@
 	flex-direction: column;
 	flex: 1 0 auto;
 	gap: var(--semantic-dimension-space-gap-small);
+	block-size: 100%;
 	min-block-size: 100%;
 	min-inline-size: 0;
 	padding-inline: var(--rail-inset, 0px);
@@ -211,10 +212,17 @@
 	white-space: nowrap;
 }
 
+/* The list scrolls on its own above the docked bottom panel, so scrolled rows end at the panel's edge instead of
+ * sliding under it. */
 .browse {
 	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 	gap: var(--semantic-dimension-space-gap-small);
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
 }
 
 .section {
@@ -458,15 +466,11 @@
 	line-height: 1;
 }
 
-/* Keep the frame's scroll viewport. Sticky stays in flow, so the last row can scroll clear. */
+/* Docked in the rail's own column, below the scrolling list: it never covers a row or a heading. */
 .bottom {
-	position: sticky;
-	inset-block-end: 0;
-	z-index: 2;
 	margin-block-start: auto;
 	flex: none;
 	min-inline-size: 0;
-	background: var(--semantic-color-background-canvas);
 }
 .bottom:not(:has(> section:not(:empty))) {
 	display: none;
