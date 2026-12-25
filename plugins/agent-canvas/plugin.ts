@@ -15,3 +15,6 @@ export const ViewSlot = p.pageSlot<CanvasView | null>("view", {
 
 /** The selected node of a session's canvas, kept for the page's life (not stored across reloads). */
 export const SelectionSlot = p.pageSlot<string | null>("selection", { initial: null });
+
+/** Whether the selected node's inspector is open, kept for the page's life per session. */
+export const InspectorSlot = p.pageSlot<boolean>("inspector", { initial: false });

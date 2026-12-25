@@ -8,8 +8,16 @@
   current step (thinking, tools and their names, compacting, working), elapsed time, fork mark, and a location only
   when it differs from the main agent. It reads A live through `useSessionAgent`; it never starts, stops or changes
   any agent.
-- Clicking a subagent node opens its conversation through the host's `useOpenConversation` (`SubagentPane`); hosts
-  without that opener fall back to a `SheetFrame` with the native `Transcript`.
+- Nodes show the model and its reasoning level, the current step and tool names, elapsed time, rounds, round start,
+  last activity, failure reason/detail, stop reason, fork mark, and a location only when it differs from Main.
+- Clicking a node selects it and opens the **Agent details** inspector beside the canvas on wide panes, below it on
+  narrow ones (close button or Escape). Its **Open subagent conversation** button — or double-clicking a subagent node
+  — opens the native `SubagentPane` through `useOpenConversation`; hosts without that opener fall back to a
+  `SheetFrame` with the native `Transcript`.
+- While a subagent inspector is open, a bounded summary (first task input, latest visible assistant reply text and
+  latest visible tool call with its status) is read through the official `AgentConversation.entries` method (16 oldest
+  and 32 newest entries, once per selection / run state, never per second and never for unselected nodes). Hidden
+  thinking parts are ignored; a refused, failed or empty read silently hides the summary.
 - The canvas zooms with the wheel or trackpad and with its toolbar, pans by dragging empty space, and fits or resets
   to 100%. Its view is saved per session in a stored page slot. Narrow and phone layouts show the same nodes as a
   vertical tree list.

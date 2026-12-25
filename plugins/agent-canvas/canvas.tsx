@@ -29,10 +29,11 @@ import {
 import styles from "./canvas.module.css";
 import { Connectors } from "./connectors.tsx";
 import { ChildSheet } from "./details.tsx";
+import { Inspector } from "./inspector.tsx";
 import { compareConversation, layoutAgents } from "./layout.ts";
 import { messages } from "./messages.ts";
 import { AgentNode, type AgentNodeData } from "./nodes.tsx";
-import { type CanvasView, SelectionSlot, ViewSlot } from "./plugin.ts";
+import { type CanvasView, InspectorSlot, SelectionSlot, ViewSlot } from "./plugin.ts";
 
 const READ = ["subagents", "archivedSubagents", "settings", "model", "main", "conversations", "location"] as const;
 const EMPTY_ROWS: readonly SubagentRow[] = [];
@@ -83,14 +84,18 @@ function modelWords(
 
 type ProviderRow = {
 	readonly provider: string;
+	readonly name: string;
 	readonly providerName: string;
 	readonly models: readonly { readonly model: string; readonly name: string }[];
 };
 
-function modelDetail(choice: ModelChoice | null | undefined): string | undefined {
+function providerWords(
+	choice: ModelChoice | null | undefined,
+	offered: readonly ProviderRow[] | undefined,
+): string | undefined {
 	if (choice === null || choice === undefined) return undefined;
-	const base = `${choice.provider}/${choice.model}`;
-	return choice.thinking === "off" ? base : `${base} · ${choice.thinking}`;
+	const row = offered?.find((each) => each.provider === choice.provider);
+	return row?.name || row?.providerName || choice.provider;
 }
 
 function samePlace(a: Location | null | undefined, b: Location | null | undefined): boolean {
@@ -134,6 +139,7 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 	const openConversation = useOpenConversation();
 	const [storedView, setStoredView] = usePageSlot(ViewSlot, session);
 	const [selected, setSelected] = usePageSlot(SelectionSlot, session);
+	const [detailOpen, setDetailOpen] = usePageSlot(InspectorSlot, session);
 	const [sheetChild, setSheetChild] = useState<SubagentRow | null>(null);
 	const [view, setView] = useState<CanvasView | null>(() => cleanView(storedView));
 	const [archivedOpen, setArchivedOpen] = useState(false);
@@ -175,11 +181,16 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 			name: t("main"),
 			model: mainModel ?? null,
 			modelWords: modelWords(mainModel, offeredRows),
-			modelDetail: modelDetail(mainModel),
+			modelId: mainModel?.model,
+			providerId: mainModel?.provider,
+			provider: providerWords(mainModel, offeredRows),
+			thinking: mainModel?.thinking,
 			run: mainRow?.run,
 			lastActivityAt: mainRow?.lastActivityAt ?? NO_TIME,
 			forked: false,
 			location: locationText(mainLocation, machineName),
+			machine: mainLocation === null || mainLocation === undefined ? undefined : machineName(mainLocation.machine),
+			folder: mainLocation?.folder,
 		};
 		const subs = activeRows.toSorted((a, b) => compareConversation(a.conversation, b.conversation));
 		const subNodes: AgentNodeData[] = subs.map((row) => {
@@ -193,11 +204,16 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 				name: row.name,
 				model: row.model,
 				modelWords: modelWords(row.model, offeredRows),
-				modelDetail: modelDetail(row.model),
+				modelId: row.model?.model,
+				providerId: row.model?.provider,
+				provider: providerWords(row.model, offeredRows),
+				thinking: row.model?.thinking,
 				run: row.run,
 				lastActivityAt: row.lastActivityAt,
 				forked: row.forked,
 				location: locationText(effective, machineName),
+				machine: effective === null || effective === undefined ? undefined : machineName(effective.machine),
+				folder: effective?.folder,
 				locationDiff: locationDiff(effective, mainLocation, machineName),
 			};
 		});
@@ -362,14 +378,22 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 		[openConversation],
 	);
 
-	const activate = useCallback(
+	const openNodeConversation = useCallback(
 		(node: AgentNodeData) => {
-			setSelected(node.id);
 			if (node.kind !== "subagent" || node.id === "main") return;
 			const row = rawById.get(node.id);
 			if (row !== undefined) openRow(row);
 		},
-		[openRow, rawById, setSelected],
+		[openRow, rawById],
+	);
+
+	// A click selects the node and opens its details; the inspector's button or a double-click opens the conversation.
+	const activate = useCallback(
+		(node: AgentNodeData) => {
+			setSelected(node.id);
+			setDetailOpen(true);
+		},
+		[setDetailOpen, setSelected],
 	);
 
 	const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -406,6 +430,35 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 	];
 
 	const selectedNode = selected === null ? undefined : nodes.find((node) => node.id === selected);
+	const showInspector = detailOpen && selectedNode !== undefined;
+	const wideInspector = rootWidth >= 760;
+	const closeInspector = useCallback(() => {
+		setDetailOpen(false);
+		const id = selected;
+		if (id === null) return;
+		window.setTimeout(() => {
+			rootRef.current?.querySelector<HTMLElement>(`[data-agent-node="${id}"]`)?.focus();
+		}, 0);
+	}, [selected, setDetailOpen]);
+	// Escape closes the inspector first; a menu or dialog that took it keeps it (its defaultPrevented).
+	useEffect(() => {
+		if (!showInspector) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key !== "Escape" || event.defaultPrevented) return;
+			const target = event.target;
+			if (
+				target instanceof Element &&
+				target.closest('[role="dialog"], [role="menu"], [data-popup-open]') !== null
+			) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			closeInspector();
+		};
+		document.addEventListener("keydown", onKey, true);
+		return () => document.removeEventListener("keydown", onKey, true);
+	}, [closeInspector, showInspector]);
 	const hint =
 		selectedNode === undefined
 			? t("hint")
@@ -486,74 +539,87 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 				) : null}
 			</header>
 
-			{stacked ? (
-				<div className={styles.stack} data-agent-stack="" ref={viewportRef}>
-					<div className={styles.stackInner}>
-						{nodes.map((node) => (
-							<AgentNode
-								hovered={hovered === node.id}
-								key={node.id}
-								node={node}
-								now={node.run?.kind === "busy" ? now : 0}
-								onActivate={activate}
-								onHover={setHovered}
-								selected={selected === node.id}
-								stacked
-								x={0}
-								y={0}
-							/>
-						))}
+			<div className={styles.stage} data-agent-dock={wideInspector ? "side" : "bottom"} data-agent-stage="">
+				{stacked ? (
+					<div className={styles.stack} data-agent-stack="" ref={viewportRef}>
+						<div className={styles.stackInner}>
+							{nodes.map((node) => (
+								<AgentNode
+									hovered={hovered === node.id}
+									key={node.id}
+									node={node}
+									now={node.run?.kind === "busy" ? now : 0}
+									onActivate={activate}
+									onHover={setHovered}
+									onOpenConversation={openNodeConversation}
+									selected={selected === node.id}
+									stacked
+									x={0}
+									y={0}
+								/>
+							))}
+							{activeNodes.length === 0 ? (
+								<output className={styles.emptyNote} data-agent-empty="">
+									{t("empty")}
+								</output>
+							) : null}
+						</div>
+					</div>
+				) : (
+					<div
+						aria-label={t("title")}
+						className={panning ? `${styles.viewport} ${styles.panning}` : styles.viewport}
+						data-agent-canvas-viewport=""
+						data-panning={panning || undefined}
+						onPointerCancel={endDrag}
+						onPointerDown={onPointerDown}
+						onPointerMove={onPointerMove}
+						onPointerUp={endDrag}
+						ref={viewportRef}
+						role="application"
+					>
+						{canvasReady ? (
+							<div className={styles.world} data-agent-canvas-world="" style={worldStyle}>
+								<Connectors hovered={hovered} layout={layout} running={running} selected={selected} />
+								{nodes.map((node) => {
+									const box = layout.byId.get(node.id);
+									if (box === undefined) return null;
+									return (
+										<AgentNode
+											hovered={hovered === node.id}
+											key={node.id}
+											node={node}
+											now={node.run?.kind === "busy" ? now : 0}
+											onActivate={activate}
+											onHover={setHovered}
+											onOpenConversation={openNodeConversation}
+											selected={selected === node.id}
+											stacked={false}
+											x={box.x}
+											y={box.y}
+										/>
+									);
+								})}
+							</div>
+						) : null}
 						{activeNodes.length === 0 ? (
 							<output className={styles.emptyNote} data-agent-empty="">
 								{t("empty")}
 							</output>
 						) : null}
 					</div>
-				</div>
-			) : (
-				<div
-					aria-label={t("title")}
-					className={panning ? `${styles.viewport} ${styles.panning}` : styles.viewport}
-					data-agent-canvas-viewport=""
-					data-panning={panning || undefined}
-					onPointerCancel={endDrag}
-					onPointerDown={onPointerDown}
-					onPointerMove={onPointerMove}
-					onPointerUp={endDrag}
-					ref={viewportRef}
-					role="application"
-				>
-					{canvasReady ? (
-						<div className={styles.world} data-agent-canvas-world="" style={worldStyle}>
-							<Connectors hovered={hovered} layout={layout} running={running} selected={selected} />
-							{nodes.map((node) => {
-								const box = layout.byId.get(node.id);
-								if (box === undefined) return null;
-								return (
-									<AgentNode
-										hovered={hovered === node.id}
-										key={node.id}
-										node={node}
-										now={node.run?.kind === "busy" ? now : 0}
-										onActivate={activate}
-										onHover={setHovered}
-										selected={selected === node.id}
-										stacked={false}
-										x={box.x}
-										y={box.y}
-									/>
-								);
-							})}
-						</div>
-					) : null}
-					{activeNodes.length === 0 ? (
-						<output className={styles.emptyNote} data-agent-empty="">
-							{t("empty")}
-						</output>
-					) : null}
-				</div>
-			)}
-
+				)}
+				{showInspector && selectedNode !== undefined ? (
+					<Inspector
+						key={selectedNode.id}
+						node={selectedNode}
+						now={selectedNode.run?.kind === "busy" ? now : 0}
+						onClose={closeInspector}
+						onOpenConversation={openNodeConversation}
+						session={session}
+					/>
+				) : null}
+			</div>
 			{archivedRows.length > 0 ? (
 				<div className={styles.archived} data-agent-archived="">
 					<button

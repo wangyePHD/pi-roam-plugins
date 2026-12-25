@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { constant, BACKGROUND_CONTEXT as ctx } from "@earendil-works/pi-roam/v1";
+import { allow, constant, BACKGROUND_CONTEXT as ctx } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey, Location, ModelChoice } from "@earendil-works/pi-roam/v1/harness";
+import { INPUT_ENTRY } from "@earendil-works/pi-roam/v1/harness";
 import {
+	AgentConversation,
 	AgentKind,
 	type ConversationInfo,
 	ROOT_MAIN,
@@ -12,18 +14,20 @@ import {
 } from "@earendil-works/pi-roam/v1/sessions";
 import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standIn, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
+import type { EntryRecord } from "@earendil-works/pi-roam/v1/web";
 import { OpenConversationProvider } from "@earendil-works/pi-roam/v1/web/transcript";
 import { waitFor } from "@testing-library/dom";
 import { AgentCanvas } from "../canvas.tsx";
 import { compareConversation, layoutAgents } from "../layout.ts";
-import { formatElapsed, statusKey } from "../nodes.tsx";
+import { formatClock, formatElapsed, relativeOf, statusDetail, statusKey } from "../nodes.tsx";
+import { summarizeEntries, summaryEmpty } from "../summary.ts";
 import web from "../web.tsx";
 
 const pi = ids.workspace("pi");
 const session = ids.session("session");
 
-function choice(model: string, provider = "studio"): ModelChoice {
-	return { provider, model, thinking: "off" } as ModelChoice;
+function choice(model: string, provider = "studio", thinking: ModelChoice["thinking"] = "off"): ModelChoice {
+	return { provider, model, thinking } as ModelChoice;
 }
 
 it("formats elapsed time, maps every run state, and lays columns out stably", () => {
@@ -52,6 +56,19 @@ it("formats elapsed time, maps every run state, and lays columns out stably", ()
 	assert.equal(statusKey({ kind: "idle" }, 10), "completed");
 	assert.equal(statusKey({ kind: "idle" }, 0), "idle");
 	assert.equal(statusKey(undefined, 0), "unknown");
+	assert.equal(statusDetail({ kind: "failed", reason: "boom", detail: "exit 1" }), "boom — exit 1");
+	assert.equal(statusDetail({ kind: "stopped", reason: "cancelled" }), "cancelled");
+	assert.equal(
+		statusDetail({
+			kind: "busy",
+			work: { startedAt: ids.epochMs(0), rounds: 1, step: { kind: "tools", names: ["edit", "read"] } },
+		}),
+		"edit, read",
+	);
+	const now = Date.now();
+	assert.deepEqual(relativeOf(now, now - 12000), { kind: "seconds", n: 12 });
+	assert.deepEqual(relativeOf(now, now - 120000), { kind: "minutes", n: 2 });
+	assert.match(formatClock(now) ?? "", /\d/);
 	assert.deepEqual(["10", "2", "1", "7"].toSorted(compareConversation), ["1", "2", "7", "10"]);
 	const layout = layoutAgents(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"]);
 	assert.equal(layout.subs.length, 13);
@@ -62,6 +79,58 @@ it("formats elapsed time, maps every run state, and lays columns out stably", ()
 	assert.equal(layout.byId.get("main")?.y, layout.main.y);
 	assert.ok(layout.width > layout.main.x + layout.main.width);
 	assert.ok(layout.subs.every((box) => box.x >= layout.main.x + layout.main.width));
+});
+
+it("summarizes the first task, latest visible reply and latest tool status from bounded entries without hidden thinking", () => {
+	const input = {
+		kind: INPUT_ENTRY,
+		data: { author: { kind: "agent" } },
+		model: [
+			{
+				role: "user",
+				content: [
+					{ type: "text", text: "sender block" },
+					{ type: "text", text: "Fix the failing tests" },
+				],
+			},
+		],
+	} as unknown as EntryRecord;
+	const callEntry = {
+		kind: "pi.assistant",
+		model: [
+			{
+				role: "assistant",
+				content: [
+					{ type: "thinking", thinking: "secret hidden thought" },
+					{ type: "text", text: "I fixed the tests." },
+					{ type: "toolCall", id: "call-2", name: "edit" },
+				],
+			},
+		],
+	} as unknown as EntryRecord;
+	const resultEntry = {
+		kind: "pi.tool-result",
+		model: [{ role: "toolResult", toolCallId: "call-2", isError: true }],
+	} as unknown as EntryRecord;
+	const summary = summarizeEntries([input], [resultEntry, callEntry], false);
+	assert.equal(summary.task, "Fix the failing tests");
+	assert.equal(summary.reply, "I fixed the tests.");
+	assert.deepEqual(summary.tool, { name: "edit", status: "failed" });
+	assert.ok(!JSON.stringify(summary).includes("secret"));
+	const onlyCall = {
+		kind: "pi.assistant",
+		model: [{ role: "assistant", content: [{ type: "toolCall", id: "call-3", name: "bash" }] }],
+	} as unknown as EntryRecord;
+	assert.deepEqual(summarizeEntries([], [onlyCall], true), { tool: { name: "bash", status: "running" } });
+	assert.deepEqual(summarizeEntries([], [onlyCall], false), { tool: { name: "bash", status: "unknown" } });
+	assert.equal(summaryEmpty(summarizeEntries([], [], false)), true);
+	const long = summarizeEntries(
+		[{ kind: "pi.user", model: [{ role: "user", content: "x".repeat(700) }] } as unknown as EntryRecord],
+		[],
+		false,
+	);
+	assert.ok((long.task?.length ?? 0) <= 480);
+	assert.ok(long.task?.endsWith("…"));
 });
 
 it("renders live subagent states, updates without moving layout, folds archived agents and opens conversations", async () => {
@@ -77,10 +146,15 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		lastActivityAt: ids.epochMs(1),
 		run: { kind: "busy", work: { startedAt: start, rounds: 2, step: { kind: "thinking" } } },
 	};
-	const base = (conversation: string, name: string, model: string): SubagentRow => ({
+	const base = (
+		conversation: string,
+		name: string,
+		model: string,
+		thinking: ModelChoice["thinking"] = "off",
+	): SubagentRow => ({
 		conversation: conversation as ConversationKey,
 		name,
-		model: choice(model),
+		model: choice(model, "studio", thinking),
 		location: null,
 		run: { kind: "idle" },
 		lastActivityAt: ids.epochMs(100),
@@ -88,11 +162,11 @@ it("renders live subagent states, updates without moving layout, folds archived 
 	});
 	const rows: SubagentRow[] = [
 		{
-			...base("2", "Reviewer", "claude-sonnet-4"),
+			...base("2", "Reviewer", "claude-sonnet-4", "high"),
 			run: { kind: "busy", work: { startedAt: start, rounds: 1, step: { kind: "thinking" } } },
 		},
 		{
-			...base("3", "Editor", "gemini-3-pro"),
+			...base("3", "Editor", "gemini-3-pro", "low"),
 			forked: true,
 			location: otherLocation,
 			run: { kind: "busy", work: { startedAt: start, rounds: 2, step: { kind: "tools", names: ["edit", "read"] } } },
@@ -122,7 +196,7 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		{ ...base("12", "Old two", "claude-sonnet-4"), run: { kind: "failed", reason: "old" } },
 	];
 	const settings = [
-		{ conversation: ROOT_MAIN, model: choice("claude-sonnet-4"), location: mainLocation },
+		{ conversation: ROOT_MAIN, model: choice("claude-sonnet-4", "studio", "medium"), location: mainLocation },
 		{ conversation: "3" as ConversationKey, model: null, location: otherLocation },
 	];
 	const subs = standInValue({ rows, moreAfter: false });
@@ -133,9 +207,68 @@ it("renders live subagent states, updates without moving layout, folds archived 
 	const never = async (): Promise<never> => {
 		throw Error("unexpected write");
 	};
+	const taskEntry = {
+		kind: INPUT_ENTRY,
+		data: { author: { kind: "agent" } },
+		model: [
+			{
+				role: "user",
+				content: [
+					{ type: "text", text: "sender block" },
+					{ type: "text", text: "Fix the failing tests" },
+				],
+			},
+		],
+	} as unknown as EntryRecord;
+	const replyEntry = {
+		kind: "pi.assistant",
+		model: [
+			{
+				role: "assistant",
+				content: [
+					{ type: "thinking", thinking: "hidden reasoning" },
+					{ type: "text", text: "I fixed the tests." },
+					{ type: "toolCall", id: "call-2", name: "edit" },
+				],
+			},
+		],
+	} as unknown as EntryRecord;
+	const resultEntry = {
+		kind: "pi.tool-result",
+		model: [{ role: "toolResult", toolCallId: "call-2", isError: true }],
+	} as unknown as EntryRecord;
+	let entryReads = 0;
 	const page = await pageStandIns(
 		{
 			serve: [
+				{
+					session,
+					serve: (host) => {
+						host.serve(
+							AgentConversation,
+							(_params, _principal, _grant, _self) =>
+								({
+									view: () => constant(null),
+									returned: () => constant([]),
+									entries: async (query: { order?: string }) => {
+										entryReads++;
+										return {
+											items: query.order === "ascending" ? [taskEntry] : [resultEntry, replyEntry],
+											more: false,
+										};
+									},
+									image: async () => new Uint8Array(),
+									submit: async () => null,
+									withdraw: async () => "gone" as const,
+									take: async () => false,
+									abort: async () => null,
+									compact: async () => null,
+									cancelCompaction: async () => null,
+								}) as never,
+							{ admit: () => constant(allow({ granted: ["read"] as const })) },
+						);
+					},
+				},
 				standIn(AgentKind, ({ self }) => ({
 					conversations: conversations.watch(self),
 					subagents: subs.watch(self),
@@ -200,7 +333,15 @@ it("renders live subagent states, updates without moving layout, folds archived 
 				?.querySelector("[data-agent-elapsed]")
 				?.textContent?.match(/^\d+s$|^\d+m/),
 		);
-		assert.match(node("main")?.getAttribute("title") ?? "", /Model: studio\/claude-sonnet-4/);
+		assert.match(
+			node("main")?.getAttribute("title") ?? "",
+			/Model: claude-sonnet-4 · Medium \[studio\/claude-sonnet-4\]/,
+		);
+		assert.match(node("main")?.getAttribute("title") ?? "", /Provider: studio/);
+		assert.match(node("main")?.textContent ?? "", /claude-sonnet-4 · Medium/);
+		assert.match(node("main")?.querySelector("[data-agent-meta]")?.textContent ?? "", /2 rounds/);
+		assert.match(node("main")?.querySelector("[data-agent-meta]")?.textContent ?? "", /started /);
+		assert.match(node("main")?.querySelector("[data-agent-meta]")?.textContent ?? "", /active /);
 
 		const expected: Record<string, string> = {
 			"2": "thinking",
@@ -219,11 +360,20 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		assert.ok(node("3")?.querySelector("[data-agent-fork]"));
 		assert.equal(node("3")?.querySelector("[data-agent-location]")?.textContent, "m2 · /project");
 		assert.equal(node("2")?.querySelector("[data-agent-location]"), null);
-		assert.equal(node("6")?.querySelector("[data-agent-detail]")?.textContent, "boom");
-		assert.match(node("6")?.getAttribute("title") ?? "", /Detail: exit 1/);
+		assert.match(node("2")?.textContent ?? "", /claude-sonnet-4 · High/);
+		assert.match(node("3")?.textContent ?? "", /gemini-3-pro · Low/);
+		assert.match(node("2")?.querySelector("[data-agent-meta]")?.textContent ?? "", /1 round/);
+		assert.match(node("3")?.querySelector("[data-agent-meta]")?.textContent ?? "", /2 rounds/);
+		assert.match(node("3")?.getAttribute("title") ?? "", /Round started: /);
+		assert.equal(node("6")?.querySelector("[data-agent-detail]")?.textContent, "boom — exit 1");
+		assert.match(node("6")?.getAttribute("title") ?? "", /Failure reason: boom/);
+		assert.match(node("6")?.getAttribute("title") ?? "", /Failure detail: exit 1/);
 		assert.equal(node("7")?.querySelector("[data-agent-detail]")?.textContent, "cancelled");
+		assert.match(node("7")?.getAttribute("title") ?? "", /Stop reason: cancelled/);
 		assert.equal(node("6")?.querySelector("[data-agent-elapsed]"), null);
 		assert.equal(node("8")?.querySelector("[data-agent-elapsed]"), null);
+		assert.match(node("8")?.querySelector("[data-agent-meta]")?.textContent ?? "", /active /);
+		assert.equal(node("9")?.querySelector("[data-agent-meta]"), null);
 		assert.equal(get("[data-agent-count='working']")?.dataset.count, "4");
 		assert.equal(get("[data-agent-count='done']")?.dataset.count, "1");
 		assert.equal(get("[data-agent-count='failed']")?.dataset.count, "1");
@@ -275,15 +425,62 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		await new Promise((resolve) => setTimeout(resolve, 50));
 		assert.equal(get("[data-agent-archived-toggle]"), null);
 
-		// Clicking a subagent node selects it and opens its conversation through the host's opener.
+		// A click selects the node and opens the inspector (without leaving the canvas); the inspector's button opens
+		// the conversation through the host's opener.
 		await page.user.click(node("3")!);
-		assert.deepEqual(opened, ["3"]);
+		assert.equal(opened.length, 0);
 		assert.equal(node("3")?.dataset.selected, "true");
-		assert.match(get("[data-agent-canvas]")?.textContent ?? "", /Editor selected/);
+		let inspector = get("[data-agent-inspector-for='3']");
+		assert.ok(inspector, "the selected node opens its details");
+		const detail = (key: string) => inspector?.querySelector(`[data-detail="${key}"] dd`)?.textContent ?? "";
+		assert.equal(detail("type"), "Subagent");
+		assert.equal(detail("model"), "gemini-3-pro");
+		assert.equal(detail("provider"), "studio");
+		assert.equal(detail("reasoning"), "Low");
+		assert.equal(detail("status"), "Running");
+		assert.equal(detail("step"), "Using tools");
+		assert.equal(detail("tools"), "edit, read");
+		assert.match(detail("started"), /^\d/);
+		assert.match(detail("elapsed"), /^\d/);
+		assert.equal(detail("rounds"), "2 rounds");
+		assert.match(detail("lastActivity"), /\d/);
+		assert.equal(detail("machine"), "m2");
+		assert.equal(detail("folder"), "/project");
+		assert.equal(detail("forked"), "Yes");
+		await waitFor(() => assert.equal(detail("task"), "Fix the failing tests"));
+		assert.equal(detail("reply"), "I fixed the tests.");
+		assert.equal(detail("tool"), "edit · Failed");
+		assert.equal(entryReads, 2, "opening one inspector reads its conversation once (first and recent pages)");
+		assert.ok(!inspector.textContent?.includes("hidden reasoning"), "hidden thinking is never shown");
+		await page.user.click(get<HTMLButtonElement>("[data-agent-open-conversation]")!);
+		assert.equal(opened.length, 1);
+		assert.equal(opened[0], "3");
+
+		// Escape closes the inspector; the selection stays on the node.
+		await page.user.keyboard("{Escape}");
+		await waitFor(() => assert.equal(get("[data-agent-inspector]"), null));
+		assert.equal(node("3")?.dataset.selected, "true");
+
+		// The close button closes the inspector too; a main node's inspector has no subagent conversation button.
 		await page.user.click(node("main")!);
-		assert.deepEqual(opened, ["3"]);
+		inspector = get("[data-agent-inspector-for='main']");
+		assert.ok(inspector);
+		assert.equal(detail("type"), "Main agent");
+		assert.equal(detail("model"), "claude-sonnet-4");
+		assert.equal(detail("reasoning"), "Medium");
+		assert.equal(detail("status"), "Running");
+		assert.equal(detail("step"), "Thinking");
+		assert.equal(detail("rounds"), "2 rounds");
+		assert.equal(get("[data-agent-open-conversation]"), null);
+		assert.equal(entryReads, 2, "selecting the main node reads no transcript");
 		assert.equal(node("main")?.dataset.selected, "true");
 		assert.match(get("[data-agent-canvas]")?.textContent ?? "", /Main selected/);
+		await page.user.click(get<HTMLButtonElement>("[data-agent-inspector-close]")!);
+		await waitFor(() => assert.equal(get("[data-agent-inspector]"), null));
+
+		// A double-click on a subagent node still opens its conversation directly.
+		await page.user.dblClick(node("2")!);
+		await waitFor(() => assert.ok(opened.includes("2")));
 
 		// Zoom controls: zoom in, reset to 100%, zoom out, fit.
 		await waitFor(() => assert.ok(get("[data-agent-zoom-label]")));
@@ -376,6 +573,10 @@ it("falls back to the native sheet and transcript when the host has no conversat
 		page.render(<AgentCanvas session={session} />);
 		await waitFor(() => assert.ok(document.querySelector('[data-agent-node="2"]')));
 		await page.user.click(document.querySelector<HTMLButtonElement>('[data-agent-node="2"]')!);
+		await waitFor(() => assert.ok(document.querySelector('[data-agent-inspector-for="2"]')));
+		assert.equal(document.querySelector('[role="dialog"]'), null, "a single click only opens the inspector");
+		assert.equal(document.querySelector('[data-agent-inspector-for="2"] [data-detail="folder"]'), null);
+		await page.user.click(document.querySelector<HTMLButtonElement>("[data-agent-open-conversation]")!);
 		await waitFor(() => assert.ok(document.querySelector('[role="dialog"]')));
 		assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("Sheet child"));
 		await page.user.keyboard("{Escape}");
