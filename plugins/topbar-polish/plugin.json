@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.topbar-polish",
+	"version": "0.1.0",
+	"title": "Top bar polish · 顶栏美化",
+	"description": "统一网页标题栏里插件图标按钮（agent-canvas、旁路对话等）的尺寸、圆角、玻璃感底色与悬停反馈，并让它们与 macOS 原生胶囊控件对齐。",
+	"requires": ["pi.chrome"]
+}

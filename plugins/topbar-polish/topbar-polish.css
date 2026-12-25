@@ -1,0 +1,70 @@
+/*
+ * Top bar polish (tswy.topbar-polish).
+ *
+ * On the macOS app the window's own controls — traffic lights, Back/Forward and the Pi switcher —
+ * are native glass capsules, while the web title-bar items a plugin adds (agent-canvas, side-chat…)
+ * are bare ghost icons beside them. This stylesheet gives those web items one quiet capsule
+ * language of their own: the same round glass feel, one size, consistent hover, aligned gap.
+ * It never touches the native controls (CSS cannot) and leaves every item's function unchanged.
+ */
+
+header[data-title-bar] {
+	--topbar-item-size: 30px;
+	--topbar-item-gap: 6px;
+}
+
+/* The page's own items: one even gap, a little room after the native controls. */
+header[data-title-bar] [data-title-bar-slot="items"] {
+	gap: var(--topbar-item-gap);
+	padding-inline-start: 4px;
+}
+
+header[data-title-bar] [data-title-bar-item] {
+	align-items: center;
+}
+
+/* Every web title-bar control: a round translucent button, sized to sit level with the capsules. */
+header[data-title-bar] [data-title-bar-item] > button,
+header[data-title-bar] [data-title-bar-item] > a {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--topbar-item-size);
+	block-size: var(--topbar-item-size);
+	min-inline-size: var(--topbar-item-size);
+	min-block-size: var(--topbar-item-size);
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 6%, transparent);
+	color: var(--semantic-color-icon-secondary, var(--semantic-color-text-secondary));
+	transition:
+		background-color 120ms ease,
+		border-color 120ms ease,
+		color 120ms ease;
+}
+
+/* Elanor's icon buttons paint their hover square in a pseudo-element; this button is the shape now. */
+header[data-title-bar] [data-title-bar-item] > button::before,
+header[data-title-bar] [data-title-bar-item] > a::before {
+	background: transparent;
+}
+
+header[data-title-bar] [data-title-bar-item] > button:hover,
+header[data-title-bar] [data-title-bar-item] > a:hover {
+	border-color: color-mix(in srgb, var(--semantic-color-text-primary) 16%, transparent);
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 12%, transparent);
+	color: var(--semantic-color-text-primary);
+}
+
+header[data-title-bar] [data-title-bar-item] > button:active,
+header[data-title-bar] [data-title-bar-item] > a:active {
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 18%, transparent);
+}
+
+header[data-title-bar] [data-title-bar-item] > button svg,
+header[data-title-bar] [data-title-bar-item] > a svg {
+	inline-size: 17px;
+	block-size: 17px;
+}
