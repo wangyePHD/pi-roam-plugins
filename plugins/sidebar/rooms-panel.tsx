@@ -1,15 +1,18 @@
 // Same native rail links, selection and context menus as Projects; same card grid as Sessions.
 import { SideNavigation } from "@earendil-works/elanor-react";
-import { type EpochMs, type IdOf, mayMake, PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
+import { bool, type EpochMs, type IdOf, mayMake, PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
 import {
 	AddIcon,
 	CheckIcon,
 	CloseIcon,
 	ErrorLine,
 	FolderIcon,
+	plugin,
 	useAction,
 	useLinks,
 	useMakeIn,
+	useMessages,
+	usePageSlot,
 	useSelection,
 	useThing,
 	useWorkspace,
@@ -19,19 +22,27 @@ import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { RoomKind, VisibleRooms } from "../agent-room/contract.ts";
 import b from "./bulk.module.css";
+import { bulkMessages } from "./bulk-messages.ts";
+import { messages } from "./messages.ts";
 import { ModelLogo } from "./model-logo.tsx";
 import { useRoomBulk } from "./room-bulk.tsx";
 import s from "./rooms-panel.module.css";
+import { SectionAction, SectionHead } from "./section-head.tsx";
 import cards from "./sessions-list.module.css";
 
 type Row = Extract<RailRow, { kind: "thing" }>;
 // Avoid subscribing to member output or transcripts when browsing rooms.
 const fields = ["status", "cwd", "createdAt"] as const;
 const Created = createContext(0);
+const roomFolds = plugin("tswy.sidebar").pageSlot<boolean>("room-folds", {
+	initial: false,
+	stored: { version: 1, schema: bool() },
+});
 function RoomTime() {
 	const at = useContext(Created);
+	const { locale } = useMessages(messages);
 	return at > 0 ? (
-		<span title={`创建于 ${new Date(at).toLocaleString("zh-CN")}`}>
+		<span title={new Date(at).toLocaleString(locale)}>
 			<TimeAgo at={at as EpochMs} className={s.time} />
 		</span>
 	) : null;
@@ -56,6 +67,7 @@ function NestedCard({ row, bulk }: { row: Row; bulk: ReturnType<typeof useRoomBu
 	return found ? <Card row={found} bulk={bulk} /> : null;
 }
 function Card({ row, bulk }: { row: Row; bulk: ReturnType<typeof useRoomBulk> }) {
+	const { t } = useMessages(messages);
 	const { model, status: states } = bulk;
 	const checked = bulk.ids?.has(row.thing);
 	const local = row.workspace !== (model.rootPath[0] ?? model.root);
@@ -79,15 +91,17 @@ function Card({ row, bulk }: { row: Row; bulk: ReturnType<typeof useRoomBulk> })
 		};
 	}, [states, row.thing, data?.status]);
 
-	const status = running
-		? "运行中"
-		: data?.status === "done"
-			? "已结束"
-			: data
-				? "待开始"
-				: hold.kind === "loading"
-					? "加载中…"
-					: "不可用";
+	const status = t(
+		running
+			? "roomRunning"
+			: data?.status === "done"
+				? "roomDone"
+				: data
+					? "roomIdle"
+					: hold.kind === "loading"
+						? "loading"
+						: "unavailable",
+	);
 	return (
 		<SideNavigation.Item>
 			<div
@@ -101,7 +115,7 @@ function Card({ row, bulk }: { row: Row; bulk: ReturnType<typeof useRoomBulk> })
 					<input
 						className={b.box}
 						type="checkbox"
-						aria-label={`选择 ${row.name}`}
+						aria-label={row.name}
 						checked={!!checked}
 						readOnly
 						disabled={bulk.busy}
@@ -131,25 +145,23 @@ function Card({ row, bulk }: { row: Row; bulk: ReturnType<typeof useRoomBulk> })
 					className={`${cards.details} ${s.meta}`}
 					aria-label={`${row.name}，${status}`}
 				>
-					<span className={cards.project} title={folder || status}>
-						{folder ? (
-							<>
-								<FolderIcon />
-								<span>{folder.split("/").filter(Boolean).at(-1) || "/"}</span>
-							</>
-						) : (
-							<span>{status}</span>
-						)}
+					<span data-room-state={data?.status || "unavailable"} className={s.state}>
+						{status}
 					</span>
-					{bulk.pinned.includes(row.thing) && !bulk.showing && <span>置顶</span>}
-					{running && <span className={cards.dot} />}
-					{folder && data?.status !== "done" && <span>{status}</span>}
+					{folder && (
+						<span className={cards.project} title={folder}>
+							<FolderIcon />
+							<span>{folder.split("/").filter(Boolean).at(-1) || "/"}</span>
+						</span>
+					)}
 				</a>
 			</div>
 		</SideNavigation.Item>
 	);
 }
 export function RoomsPanel({ model }: { model: RailModel }) {
+	const { t, locale } = useMessages(messages);
+	const { t: bulkText } = useMessages(bulkMessages);
 	const hold = useWorkspace(PI_WORKSPACE, ["info", "makes"]);
 	const root = model.rootPath[0] ?? model.root;
 	const path = useMemo(() => [root], [root]);
@@ -208,6 +220,8 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 	list.sort((a, b) => b.thing.localeCompare(a.thing));
 	const bulk = useRoomBulk(roomModel, list, editing);
 	const rows = bulk.rows;
+	const [pinsClosed, foldPins] = usePageSlot(roomFolds, `${root}:pinned`);
+	const [roomsClosed, foldRooms] = usePageSlot(roomFolds, `${root}:recent`);
 	if (hold.kind === "failed") return <ErrorLine text={hold.error} />;
 	if (hold.kind !== "ready") return null;
 	const { info, makes } = hold.held.data;
@@ -222,7 +236,10 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 			make(
 				info.workspace,
 				RoomKind,
-				{ name: name.trim() || `协作 ${new Date().toLocaleString("zh-CN").replaceAll("/", "-")}`, input: {} },
+				{
+					name: name.trim() || `${t("rooms")} ${new Date().toLocaleString(locale).replaceAll("/", "-")}`,
+					input: {},
+				},
 				ctx,
 			),
 		);
@@ -230,39 +247,64 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 		cancel();
 		links.open({ kind: "thing", workspace: info.workspace, thing: result.value.thing });
 	}
+	// Pinning is personal. Preserve the same stable newest-first order within each group as Shift selection.
+	const pinned = bulk.showing ? [] : rows.filter((r) => bulk.pinned.includes(r.thing));
+	const rest = pinned.length ? rows.slice(pinned.length) : rows;
+	const controls = !bulk.showing && !bulk.active && mayMake(makes, RoomKind) && (
+		<button
+			type="button"
+			ref={add}
+			className={s.icon}
+			title={t("newRoom")}
+			aria-label={t("newRoom")}
+			aria-expanded={editing}
+			disabled={action.pending}
+			onClick={() => (editing ? cancel() : setEditing(true))}
+		>
+			<AddIcon />
+		</button>
+	);
+	function group(kind: "pinned" | "rooms" | "archived", items: Row[], first: boolean) {
+		const pins = kind === "pinned";
+		const label = t(pins ? "pinned" : bulk.showing ? "archived" : pinned.length ? "otherRooms" : "allRooms");
+		// Selection always exposes every row covered by select-all, including rooms in a folded group.
+		const foldable = !bulk.active && !bulk.showing && items.length > 0;
+		const open = !foldable || !(pins ? pinsClosed : roomsClosed);
+		return (
+			<section className={cards.group} data-room-group={kind} key={kind}>
+				<SectionHead
+					kind={kind}
+					label={label}
+					count={all.kind === "ready" ? items.length : undefined}
+					open={open}
+					toggle={foldable ? () => (pins ? foldPins(!pinsClosed) : foldRooms(!roomsClosed)) : undefined}
+				>
+					{first && controls}
+				</SectionHead>
+				{open && all.kind === "ready" && items.length > 0 && (
+					<SideNavigation.Root aria-label={label}>
+						<SideNavigation.List>
+							{items.map((row) => (
+								<RoomCard row={row} key={row.thing} bulk={bulk} />
+							))}
+						</SideNavigation.List>
+					</SideNavigation.Root>
+				)}
+			</section>
+		);
+	}
 	return (
-		<div className={cards.threads} data-sidebar-rooms="">
-			<section className={cards.group}>
-				<div className={s.head}>
-					<h3>{bulk.showing ? "已归档" : "全部协作室"}</h3>
-					{all.kind === "ready" && <span>{rows.length}</span>}
-					{!bulk.active && !editing && rows.length > 0 && (
-						<button
-							className={s.multi}
-							type="button"
-							aria-label="多选协作室"
-							title="多选协作室（⌘ / Ctrl 点击，Shift 连选）"
-							onClick={bulk.enter}
-						>
-							多选
-						</button>
-					)}
-					{!bulk.showing && !bulk.active && mayMake(makes, RoomKind) && (
-						<button
-							type="button"
-							ref={add}
-							className={s.icon}
-							title="新建协作室"
-							aria-label="新建协作室"
-							aria-expanded={editing}
-							disabled={action.pending}
-							onClick={() => (editing ? cancel() : setEditing(true))}
-						>
-							<AddIcon />
-						</button>
-					)}
-				</div>
-				{bulk.bar}
+		<div className={cards.panel} data-sidebar-rooms="">
+			{!bulk.active && !editing && rows.length > 0 && (
+				<SectionAction
+					icon="select"
+					label={t("selectShort")}
+					title={bulkText("selectRooms")}
+					onClick={bulk.enter}
+				/>
+			)}
+			<div className={cards.threads} data-sidebar-scroll="">
+				{bulk.showing && bulk.archiveLink}
 				{editing && (
 					<>
 						<form
@@ -274,8 +316,8 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 						>
 							<input
 								ref={input}
-								aria-label="新协作室名称"
-								placeholder="协作室名称（可选）"
+								aria-label={t("roomName")}
+								placeholder={t("roomName")}
 								value={name}
 								disabled={action.pending}
 								onChange={(e) => setName(e.target.value)}
@@ -290,8 +332,8 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 							<button
 								type="submit"
 								className={s.icon}
-								aria-label="确认新建"
-								title="确认新建"
+								aria-label={t("confirmRoom")}
+								title={t("confirmRoom")}
 								disabled={action.pending}
 							>
 								<CheckIcon />
@@ -299,8 +341,8 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 							<button
 								type="button"
 								className={s.icon}
-								aria-label="取消新建"
-								title="取消"
+								aria-label={t("cancel")}
+								title={t("cancel")}
 								onClick={cancel}
 								disabled={action.pending}
 							>
@@ -310,20 +352,15 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 						<ErrorLine text={action.error} />
 					</>
 				)}
+
+				{pinned.length > 0 && group("pinned", pinned, true)}
+				{(rest.length > 0 || !pinned.length) && group(bulk.showing ? "archived" : "rooms", rest, !pinned.length)}
 				{all.kind === "failed" ? (
 					<ErrorLine text={all.error} />
 				) : all.kind === "loading" ? (
-					<div className={cards.note}>加载中…</div>
-				) : rows.length === 0 ? (
-					<div className={cards.note}>还没有协作室</div>
+					<div className={cards.note}>{t("loading")}</div>
 				) : (
-					<SideNavigation.Root aria-label="协作室列表">
-						<SideNavigation.List>
-							{rows.map((row) => (
-								<RoomCard row={row} key={row.thing} bulk={bulk} />
-							))}
-						</SideNavigation.List>
-					</SideNavigation.Root>
+					!rows.length && <div className={cards.note}>{t("noRooms")}</div>
 				)}
 				{nested.kind === "ready" && nested.moreAfter && (
 					<button
@@ -332,11 +369,12 @@ export function RoomsPanel({ model }: { model: RailModel }) {
 						disabled={action.pending}
 						onClick={() => void action.run((ctx) => nested.more(ctx))}
 					>
-						加载更多协作室
+						{t("more")}
 					</button>
 				)}
-				{bulk.archiveLink}
-			</section>
+				{!bulk.showing && bulk.archiveLink}
+			</div>
+			{bulk.bar}
 		</div>
 	);
 }

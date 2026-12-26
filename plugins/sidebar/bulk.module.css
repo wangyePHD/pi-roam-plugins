@@ -1,11 +1,11 @@
 .box {
 	margin: 0;
-	accent-color: var(--semantic-color-icon-information, #397bdd);
+	accent-color: var(--sidebar-accent);
 	display: grid;
 	place-items: center;
 	position: absolute;
-	left: 0.42rem;
-	top: 0.48rem;
+	left: 9px;
+	top: 7px;
 	z-index: 3;
 	padding: 0;
 	width: 1.18rem;
@@ -25,7 +25,7 @@
 	user-select: none;
 }
 [data-bulk-selected] {
-	outline: 1px solid var(--semantic-color-icon-information, #397bdd);
+	outline: 1px solid color-mix(in srgb, var(--sidebar-accent) 45%, transparent);
 	outline-offset: -1px;
 }
 .group,
@@ -37,11 +37,13 @@
 	border: none;
 	border-radius: 6px;
 	padding: 0.35rem 0.45rem;
-	background: var(--semantic-color-background-fill-secondary, rgba(128, 128, 128, 0.13));
+	background: var(--sidebar-hover);
 }
 .group {
 	display: flex;
 	justify-content: space-between;
+	color: var(--sidebar-accent);
+	background: none;
 	font-size: 0.75rem;
 }
 .bar,
@@ -56,23 +58,24 @@
 	width: 100%;
 }
 .bar {
-	position: sticky;
-	bottom: 0.4rem;
+	flex: none;
+	max-block-size: min(50%, 18rem);
+	box-sizing: border-box;
+	overflow-y: auto;
 	z-index: 6;
-	padding: 0.55rem;
+	padding: 8px 3px 3px;
 	font-size: 0.8rem;
-	border: 1px solid var(--semantic-color-border-secondary, #8886);
-	border-radius: 12px;
-	background: var(--semantic-color-background-canvas, Canvas);
-	box-shadow: 0 3px 15px #0002;
+	border-block-start: 1px solid var(--sidebar-divider);
 }
 .bar strong {
 	margin-inline-end: auto;
+	color: var(--sidebar-accent);
 }
 .bar button:hover,
 .group:hover,
 .bar select:hover {
-	background: rgba(128, 128, 128, 0.25);
+	background: var(--sidebar-active);
+	color: var(--sidebar-accent);
 }
 .bar select {
 	max-width: 100%;
@@ -83,4 +86,10 @@
 	overflow: auto;
 	max-height: 10rem;
 	color: var(--semantic-color-text-warning, inherit);
+}
+
+@media (pointer: coarse) {
+	[data-bulk-active]:has([data-logo-button]) .box {
+		top: 14px;
+	}
 }

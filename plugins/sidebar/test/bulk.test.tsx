@@ -70,6 +70,32 @@ it("selects ranges and groups without navigating, protects running sessions, wri
 			waitFor(() => assert.equal(document.querySelectorAll("[data-bulk-selected]").length, n));
 		await waitFor(() => assert.ok(card("Live")));
 		const url = page.history.url;
+		assert.deepEqual(
+			Array.from(
+				document.querySelectorAll<HTMLElement>("[data-sidebar-group]"),
+				(node) => node.dataset.sidebarGroup,
+			).slice(0, 2),
+			["working", "inbox"],
+		);
+		const inbox = () => document.querySelector<HTMLElement>("[data-sidebar-head=inbox] button")!;
+		await page.user.click(inbox());
+		assert.equal(inbox().getAttribute("aria-expanded"), "false");
+		assert.equal(card("Beta"), null);
+		assert.ok(card("Live"));
+		await page.user.click(page.screen.getByRole("tab", { name: "Projects" }));
+		await page.user.keyboard("{ArrowLeft}");
+		await waitFor(() => assert.equal(inbox()?.getAttribute("aria-expanded"), "false"));
+		assert.equal(document.querySelectorAll("[data-coding-browse]").length, 1);
+		await page.user.click(inbox());
+		await page.user.click(await page.screen.findByRole("button", { name: "Select sessions" }));
+		await waitFor(() => assert.ok(bar()));
+		assert.ok(!bar().closest("[data-sidebar-scroll]"), "bulk commands have their own space below the scrolling list");
+		await page.user.click(card("Beta"));
+		await count(1);
+		await page.user.keyboard("{Escape}");
+		await waitFor(() => assert.ok(!bar()));
+		assert.equal(page.history.url, url);
+
 		fireEvent.click(card("Alpha").querySelector("a")!, { metaKey: true });
 		await count(1);
 		fireEvent.click(card("Gamma"), { shiftKey: true });

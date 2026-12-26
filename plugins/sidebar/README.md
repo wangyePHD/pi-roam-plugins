@@ -2,22 +2,20 @@
 
 My own sidebar for Pi Roam's coding app, replacing the coding plugin's `RailView`:
 
-- **Search**: one button at the top that opens a global search panel (sessions, places, things, files and message
-  full text). It is not the command menu: commands keep their own ⌘K palette.
-- **New**: asks whether to start a session (the start screen) or a project (the project make form).
-- **Sessions / Projects**: two views. Sessions is a flat list of every session, newest activity first; Projects keeps
-  the coding app's own body sections (Pinned and Places), without Pi's own things at its foot.
-- **Global**: a button beside the views opens Pi's own things (Session defaults, Skills, Prompt templates, model
-  providers…) as a second-level panel of the rail, with Back or Escape to return. Rows are the coding app's own rows.
-- **No plugin settings in the rail**: header sections other plugins contribute (such as Conversation Toolkit's
-  settings entry) are not drawn; plugin settings live in the person's settings page.
-- **Look**: the Projects view draws every project as a rounded card on the canvas surface, with a larger colour tile, a
-  larger bold name and its sessions inside it. Sessions start directly under the project name, the chosen session
-  carries a soft accent wash and start bar, and the view buttons are underlined tabs. The Projects list hides things at
-  every level (a project's Session defaults and inherited group included), whatever the native things setting; Pi's
-  own things stay in the Global panel. While a session runs, its row carries a travelling blue trace and its project's
-  card an amber one (a steady ring under reduced motion). This stays true with Framelift installed: inside this rail
-  only, its chat-bubble session rows and 12px step are overridden; Framelift is not modified.
+- **Quick actions**: global search, New (session or project), and the optional Memory entry share one row. Search
+  looks through sessions, places, things, files and message text; commands stay in the command palette.
+- **Sessions**: pinned, working and inbox groups precede snoozed, settled and archived. Titles stay visible as a
+  long group scrolls, with counts for loaded rows (`+` when that feed has more). Fold a group by clicking its title.
+  Drag between groups, or use Select beside the tabs for batch actions. The action bar gets its own space below
+  the list and above the optional to-do dock. Personal folds persist on the device.
+- **Projects**: the coding app still supplies Pinned and Places. Fold pins independently, or use Collapse beside
+  the tabs to close only open top-level places, without changing inner folds. Indentation guides show the tree;
+  a blue trace marks a working session and an amber one its project (steady colours under reduced motion).
+  Things at all levels stay out of the tree. Global (the gear) opens Pi’s own things; Back or Escape returns.
+- **Rooms**: pinned and other rooms have independent folds and an archive view. Select temporarily reveals the
+  folded rooms so that every loaded room included in Select all is visible. No member output is requested.
+- **Keyboard & layout**: Left/Right or Home/End on a tab switches views. Narrow rails keep accessible command
+  names when labels shrink to icons. No theme or Framelift files are modified.
 
 Turn off T3 Thread and Threads when this plugin is on: they replace the same `RailView`.
 

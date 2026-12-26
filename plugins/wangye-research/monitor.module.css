@@ -279,3 +279,94 @@
 	font-size: 11px;
 	color: var(--dim);
 }
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+}
+.box .filters button {
+	background: transparent;
+	color: var(--dim);
+	padding: 4px 6px;
+}
+.box .filters button[aria-pressed="true"] {
+	background: color-mix(in srgb, #318cf4 15%, var(--paper));
+	color: color-mix(in srgb, #318cf4 65%, var(--ink));
+}
+.quality {
+	max-height: 440px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	border-radius: 10px;
+	border: 1px solid var(--line);
+}
+.quality table {
+	width: 100%;
+	border-spacing: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	text-align: right;
+	color: var(--ink);
+}
+.quality th,
+.quality td {
+	padding: 6px 7px;
+	vertical-align: top;
+	text-align: right;
+	white-space: nowrap;
+}
+.quality th:first-child,
+.quality td[colspan] {
+	text-align: left;
+	white-space: normal;
+}
+.quality thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	font-size: 11px;
+	color: var(--dim);
+	background: var(--paper);
+	border-bottom: 1px solid var(--line);
+}
+.quality tbody th {
+	width: 100%;
+	font-weight: 600;
+}
+.quality tbody td[colspan] {
+	padding-top: 0;
+	border-bottom: 1px solid var(--line);
+}
+.quality tbody b,
+.qualityLine strong {
+	color: var(--fg);
+}
+.quality tbody small {
+	display: block;
+	color: var(--dim);
+	font-size: 10px;
+}
+.qualityLine {
+	display: flex;
+	align-items: center;
+	gap: 3px 10px;
+	flex-wrap: wrap;
+	font-size: 11px;
+	color: var(--dim);
+}
+.qualityLine span {
+	white-space: nowrap;
+}
+@container (max-width: 385px) {
+	.quality table {
+		font-size: 11px;
+	}
+	.quality th,
+	.quality td {
+		padding: 6px 4px;
+	}
+	.qualityLine {
+		gap: 3px 6px;
+	}
+}

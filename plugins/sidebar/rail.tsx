@@ -1,13 +1,8 @@
-// The sidebar: a full-width Search button that opens this plugin's global search panel, a New button that asks
-// whether to start a session or a project, and below them two buttons: Sessions (left, shown first) and Projects
-// (right), with a Global button beside them. Sessions is this plugin's flat list of every session, newest activity
-// first; Projects keeps the coding app's own body sections (Pinned and Places) with places and sessions only (no
-// things at any level: no project Session defaults or inherited things); Global opens Pi's own things (Session
-// defaults, Skills, Prompt templates…) as a second-level panel of the rail.
-// Only header actions explicitly marked after-new-* appear below New. Other plugin settings stay in Settings.
+// The rail keeps Pi's Projects tree and menus. Its other two views share the same navigation and tools.
+// Header actions explicitly marked after-new-* are opt-in. Other plugin settings stay in Settings.
 
 import { Button, Heading, Menu } from "@earendil-works/elanor-react";
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { bool, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
 	AddIcon,
 	ChatBubbleIcon,
@@ -18,6 +13,8 @@ import {
 	useLinks,
 	useMessages,
 	useMessageText,
+	usePageSlot,
+	plugin as webPlugin,
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { type ComponentType, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -30,17 +27,20 @@ import { QuickSend } from "./quick-send.tsx";
 import styles from "./rail.module.css";
 import { RoomsPanel } from "./rooms-panel.tsx";
 import { SearchPanel } from "./search-panel.tsx";
+import { SectionAction, SectionHead, ToolSlot } from "./section-head.tsx";
 import { SessionsList } from "./sessions-list.tsx";
 import { ProjectCounts, useUnreadRail } from "./unread.tsx";
 
 type View = "sessions" | "projects" | "rooms" | "global";
 type Browse = Exclude<View, "global">;
+const views = ["sessions", "projects", "rooms"] as const;
 
 /** One rail over the coding app's model. */
 export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 	const { t } = useMessages(messages);
 	const text = useMessageText();
 	const global = useGlobalTitle();
+	const [tools, setTools] = useState<HTMLDivElement | null>(null);
 	const [view, setView] = useState<View>("sessions");
 	// Where Back returns to: the view the Global panel was opened from.
 	const [browse, setBrowse] = useState<Browse>("sessions");
@@ -63,7 +63,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 	useLayoutEffect(() => {
 		const node = rail.current;
 		const viewport = node?.closest<HTMLElement>("[data-coding-rail-scroll]");
-		if (!docked || !node || !viewport) return;
+		if (!node || !viewport) return;
 		const place = (height: number) => {
 			node.style.blockSize = `${height}px`;
 			node.style.minBlockSize = `${height}px`;
@@ -77,7 +77,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 			node.style.removeProperty("block-size");
 			node.style.removeProperty("min-block-size");
 		};
-	}, [docked]);
+	}, []);
 	const { root, sections } = model;
 	// Limits portals into the rail foot, not the Projects list. Keep its single subscription mounted across tabs.
 	const Limits = sections.find(({ part, slot }) => slot === "body" && part === "local.limits.rings")?.component;
@@ -117,6 +117,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 				<Button
 					className={styles.action}
 					data-sidebar-search=""
+					title={t("searchLabel")}
 					hierarchy="tertiary"
 					iconStart={<SearchIcon />}
 					aria-label={t("searchLabel")}
@@ -130,6 +131,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 							<Button
 								className={styles.action}
 								data-coding-new=""
+								title={t("new")}
 								hierarchy="tertiary"
 								iconStart={<AddIcon />}
 								aria-label={t("new")}
@@ -155,7 +157,9 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 				</Menu.Root>
 				{sections.map(({ slot, part, component: Section }) =>
 					slot === "header" && /\.after-new-[^.]+$/.test(part) ? (
-						<Section key={part} model={model} root={root} />
+						<div key={part} className={styles.extra} data-sidebar-utility={part}>
+							<Section model={model} root={root} />
+						</div>
 					) : null,
 				)}
 			</div>
@@ -177,37 +181,38 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 			) : (
 				<div className={styles.top}>
 					<div aria-label={t("rail")} className={styles.tabs} role="tablist">
-						<button
-							aria-selected={view === "sessions"}
-							className={view === "sessions" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-							data-sidebar-tab="sessions"
-							onClick={() => setView("sessions")}
-							role="tab"
-							type="button"
-						>
-							{t("sessions")}
-						</button>
-						<button
-							aria-selected={view === "projects"}
-							className={view === "projects" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-							data-sidebar-tab="projects"
-							onClick={() => setView("projects")}
-							role="tab"
-							type="button"
-						>
-							{t("projects")}
-						</button>
-						<button
-							aria-selected={view === "rooms"}
-							className={view === "rooms" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
-							data-sidebar-tab="rooms"
-							onClick={() => setView("rooms")}
-							role="tab"
-							type="button"
-						>
-							协作室
-						</button>
+						{views.map((name, i) => (
+							<button
+								key={name}
+								aria-selected={view === name}
+								title={t(name)}
+								className={styles.tab}
+								role="tab"
+								type="button"
+								data-sidebar-tab={name}
+								tabIndex={view === name ? 0 : -1}
+								onClick={() => setView(name)}
+								onKeyDown={(event) => {
+									const key = event.key;
+									const next = new Map([
+										["Home", 0],
+										["End", views.length - 1],
+										["ArrowLeft", (i + views.length - 1) % views.length],
+										["ArrowRight", (i + 1) % views.length],
+									]).get(key);
+									if (next === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+									event.preventDefault();
+									event.currentTarget.parentElement
+										?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+										[next]?.focus();
+									setView(views[next]!);
+								}}
+							>
+								<span>{t(name)}</span>
+							</button>
+						))}
 					</div>
+					<div ref={setTools} className={styles.tools} />
 					<button
 						aria-label={global}
 						className={styles.globalButton}
@@ -221,30 +226,34 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 					</button>
 				</div>
 			)}
-			<div className={styles.browse} data-coding-browse="">
-				{view === "global" ? (
-					<GlobalPanel model={model} />
-				) : view === "sessions" ? (
-					<SessionsList model={model} root={root} />
-				) : view === "rooms" ? (
-					<RoomsPanel model={model} />
-				) : (
-					<ProjectCounts root={root}>
-						{sections.map(({ part, slot, title, component: Section }) =>
-							slot !== "body" || bottom(part) || part === "local.limits.rings" ? null : (
-								<section className={styles.section} data-coding-section={part} key={part}>
-									{title === undefined ? null : (
-										<Heading className={styles.sectionTitle} level={3} size={6}>
-											{text(title)}
-										</Heading>
-									)}
-									<Section model={tree} root={root} />
-								</section>
-							),
-						)}
-					</ProjectCounts>
-				)}
-			</div>
+			<ToolSlot.Provider value={tools}>
+				<div className={styles.browse} data-coding-browse="" key={view}>
+					{view === "global" ? (
+						<GlobalPanel model={model} />
+					) : view === "sessions" ? (
+						<SessionsList model={model} root={root} />
+					) : view === "rooms" ? (
+						<RoomsPanel model={model} />
+					) : (
+						<ProjectCounts root={root}>
+							{sections.map(({ part, slot, title, component: Section }) =>
+								slot !== "body" || bottom(part) || part === "local.limits.rings" ? null : (
+									<section className={styles.section} data-coding-section={part} key={part}>
+										{title === undefined ? null : (
+											<Heading className={styles.sectionTitle} level={3} size={6}>
+												{text(title)}
+											</Heading>
+										)}
+										{part === "pi.coding.pinned-section" && <PinnedHead root={root} />}
+										{part === "pi.coding.places" && <ProjectHead model={tree} />}
+										<Section model={tree} root={root} />
+									</section>
+								),
+							)}
+						</ProjectCounts>
+					)}
+				</div>
+			</ToolSlot.Provider>
 			{docked && <Bottom model={model} />}
 			<QuickSend rail={rail} root={root} />
 			{view !== "global" && view !== "rooms" && !making && !searching && (
@@ -254,6 +263,78 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 			{searching ? <SearchPanel workspace={root} onClose={() => setSearching(false)} /> : null}
 		</nav>
 	);
+}
+
+// Keep the native section mounted even when folded. Pi uses its pin list to suppress duplicates in Places.
+const foldedPins = webPlugin("tswy.sidebar").pageSlot<boolean>("folded-project-pins", {
+	initial: false,
+	stored: { version: 1, schema: bool() },
+});
+function PinnedHead({ root }: { root: WorkspaceId }) {
+	const { t } = useMessages(messages);
+	const [closed, fold] = usePageSlot(foldedPins, root);
+	return <SectionHead kind="pinned" label={t("pinned")} open={!closed} toggle={() => fold(!closed)} />;
+}
+
+// Use only the root level already held by Places. No nested tree scan, extra child subscriptions, or
+// simulated clicks. Folding top-level projects leaves the person's inner disclosures untouched.
+function ProjectHead({ model }: { model: RailModel }) {
+	const { t } = useMessages(messages);
+	const answer = model.source.useLevel(model.root, model.rootPath);
+	const opened = useRef(new Set<WorkspaceId>()).current;
+	const [any, setAny] = useState(false);
+	const register = useCallback(
+		(workspace: WorkspaceId) => {
+			opened.add(workspace);
+			setAny(true);
+			return () => {
+				opened.delete(workspace);
+				setAny(opened.size > 0);
+			};
+		},
+		[opened],
+	);
+	if (answer.kind !== "ready" || !answer.value.children) return null;
+	const { places, sessions } = model.level(answer.value);
+	const folders = places.filter((row) => model.folds(row));
+	if (!places.length && !sessions.length) return null;
+	return (
+		<SectionHead
+			kind="projects"
+			label={t(sessions.length ? "places" : "projects")}
+			count={sessions.length ? undefined : places.length}
+		>
+			{folders.map((row) => (
+				<TrackOpen key={row.workspace} workspace={row.workspace} model={model} register={register} />
+			))}
+			{folders.length > 0 && (
+				<SectionAction
+					icon="collapse"
+					disabled={!any}
+					label={t("collapse")}
+					title={t("collapseProjects")}
+					onClick={() => {
+						for (const workspace of [...opened]) model.toggle(workspace, false);
+					}}
+				/>
+			)}
+		</SectionHead>
+	);
+}
+
+// Explicitly folding a closed project would suppress Pi's automatic reveal next time its path opens.
+function TrackOpen({
+	model,
+	workspace,
+	register,
+}: {
+	model: RailModel;
+	workspace: WorkspaceId;
+	register: (id: WorkspaceId) => () => void;
+}) {
+	const open = model.state.useOpening(workspace) !== "folded";
+	useLayoutEffect(() => (open ? register(workspace) : undefined), [open, register, workspace]);
+	return null;
 }
 
 // Opt in with a body part named <plugin>.bottom-<name>. Other rails can render it as an ordinary section.

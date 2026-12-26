@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -15,7 +15,7 @@ import {
 	TEST_MODEL_PROVIDER,
 	testModelProvider,
 } from "@earendil-works/pi-roam/v1/testing";
-import { appearance } from "../plugin.ts";
+import { appearance, pin } from "../plugin.ts";
 
 const shots = join(import.meta.dirname, "..", "docs", "screenshots");
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,15 +24,11 @@ it("draws the Projects panel with a fuller tree", { skip: BROWSER_SKIP }, async 
 	await mkdir(shots, { recursive: true });
 	const dir = await mkdtemp(join(tmpdir(), "tswy-sidebar-projects-"));
 	t.after(() => rm(dir, { recursive: true, force: true }));
-	const root = join(dir, "sidebar");
-	await cp(join(import.meta.dirname, ".."), root, {
-		recursive: true,
-		filter: (s) =>
-			!s.endsWith("node_modules") && !s.endsWith("/test") && !s.endsWith("/.git") && !s.endsWith("/docs"),
-	});
+	// Load the sibling Agent Room contract from the same tree as the sidebar, not an isolated sidebar copy.
+	const root = join(import.meta.dirname, "..");
 	const page = await openPage(
 		{
-			plugins: [TEST_MODEL_PROVIDER, root],
+			plugins: [TEST_MODEL_PROVIDER, root, join(root, "..", "agent-room")],
 			viewport: { width: 1280, height: 900, phone: false },
 			as: owner,
 			allowWarnings: "test provider",
@@ -236,6 +232,25 @@ it("draws the Projects panel with a fuller tree", { skip: BROWSER_SKIP }, async 
 	assert.notEqual(running.lineColor, running.cardColor);
 	assert.equal(running.restingLine, "none");
 	assert.equal(running.restingCard, "none");
+	// The native Pinned section stays mounted while folded; its session must not reappear in Places.
+	await client.root(async (c) => {
+		const marks = await c.get(MyMarks, {});
+		await marks.set({ workspace: opened.session, row: opened.session, mark: pin.name, value: true }, c);
+	}, ctx);
+	await b.wait(`!!document.querySelector('[data-coding-pinned-item="${opened.session}"]')`);
+	await b.click("[data-sidebar-head=pinned] button");
+	await b.wait(`document.querySelector('[data-coding-pinned]').getBoundingClientRect().height===0`);
+	assert.equal(
+		await b.evaluate(
+			`document.querySelectorAll('[data-coding-places] [data-coding-row="${opened.session}"]').length`,
+		),
+		0,
+	);
+	await b.click("[data-sidebar-head=pinned] button");
+	await b.wait(`document.querySelector('[data-coding-pinned]').getBoundingClientRect().height>0`);
+	await b.click("[data-sidebar-action=collapse]");
+	await b.wait(`!document.querySelector('[data-coding-fold][aria-expanded=true]')`);
+	assert.equal(await b.evaluate(`document.querySelectorAll('[data-coding-browse]').length`), 1);
 	assert.deepEqual(server.errors, []);
 	assert.deepEqual(b.errors, []);
 });

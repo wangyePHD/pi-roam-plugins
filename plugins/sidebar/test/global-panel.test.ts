@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -26,15 +26,11 @@ it(
 		await mkdir(shots, { recursive: true });
 		const dir = await mkdtemp(join(tmpdir(), "tswy-sidebar-global-"));
 		t.after(() => rm(dir, { recursive: true, force: true }));
-		const root = join(dir, "sidebar");
-		await cp(join(import.meta.dirname, ".."), root, {
-			recursive: true,
-			filter: (s) =>
-				!s.endsWith("node_modules") && !s.endsWith("/test") && !s.endsWith("/.git") && !s.endsWith("/docs"),
-		});
+		// Load the sibling Agent Room contract from the same tree as the sidebar, not an isolated sidebar copy.
+		const root = join(import.meta.dirname, "..");
 		const page = await openPage(
 			{
-				plugins: [TEST_MODEL_PROVIDER, root],
+				plugins: [TEST_MODEL_PROVIDER, root, join(root, "..", "agent-room")],
 				viewport: { width: 1280, height: 900, phone: false },
 				as: owner,
 				allowWarnings: "test provider",

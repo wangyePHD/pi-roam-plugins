@@ -1,61 +1,16 @@
-.head,
 .create {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
-	min-block-size: 2rem;
-	padding-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
+	padding-inline: 9px 4px;
 	color: var(--semantic-color-text-secondary);
-}
-.head h3 {
-	font: inherit;
-	font-weight: 550;
-	font-size: 0.8rem;
-	margin: 0;
-	margin-inline-end: auto;
-}
-.head span {
-	font-size: 0.75rem;
-	font-variant-numeric: tabular-nums;
-}
-.icon {
-	display: grid;
-	place-items: center;
-	flex: none;
-	padding: 0;
-	background: none;
-	border: none;
-	inline-size: 1.55rem;
-	block-size: 1.55rem;
-	color: inherit;
-	cursor: pointer;
-	border-radius: var(--semantic-dimension-radius-small);
-}
-.icon:hover,
-.icon[aria-expanded="true"] {
-	background: var(--semantic-color-background-fill-ghost-neutral-hover);
-	color: var(--semantic-color-text-primary);
-}
-.icon svg {
-	inline-size: 1rem;
-	block-size: 1rem;
-}
-.create {
-	border: 1px solid var(--semantic-color-border-secondary);
+	border: 1px solid var(--sidebar-divider);
 	background: var(--semantic-color-background-canvas);
-	border-radius: var(--semantic-dimension-radius-medium);
-	margin-block: 0.28rem 0.2rem;
-	gap: 0.15rem;
+	border-radius: 10px;
+	gap: 2px;
 	min-block-size: 2.5rem;
 }
-.create:focus-within,
-.card:has([data-active]),
-.card:has([aria-current="page"]) {
-	border-color: color-mix(
-		in srgb,
-		var(--semantic-color-icon-information, #3987ef) 50%,
-		var(--semantic-color-border-secondary)
-	);
+.create:focus-within {
+	border-color: var(--sidebar-accent);
 }
 .create input {
 	font: inherit;
@@ -66,8 +21,26 @@
 	background: none;
 	outline: none;
 }
-.card :has(> [data-coding-thing]) {
-	background: transparent;
+.icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	padding: 0;
+	background: none;
+	border: none;
+	inline-size: 28px;
+	block-size: 28px;
+	color: var(--sidebar-accent);
+	cursor: pointer;
+	border-radius: 7px;
+}
+.icon:hover,
+.icon[aria-expanded="true"] {
+	background: var(--sidebar-hover);
+}
+.icon svg {
+	inline-size: 17px;
+	block-size: 17px;
 }
 .meta {
 	white-space: nowrap;
@@ -75,45 +48,61 @@
 	cursor: pointer;
 }
 .meta svg {
-	inline-size: 0.85rem;
-	block-size: 0.85rem;
+	inline-size: 14px;
+	block-size: 14px;
 	flex: none;
+}
+.state {
+	color: var(--sidebar-muted);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.state::before {
+	content: "";
+	box-sizing: border-box;
+	width: 6px;
+	height: 6px;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+}
+.state[data-room-state="running"] {
+	color: var(--sidebar-blue);
+}
+.state[data-room-state="done"] {
+	color: var(--sidebar-green);
+}
+.state:is([data-room-state="running"], [data-room-state="done"])::before {
+	background: currentColor;
+}
+.state + span {
+	margin-inline-start: 6px;
 }
 .avatar {
 	text-decoration: none;
 	pointer-events: auto;
 }
 .time {
-	color: var(--semantic-color-text-secondary);
-	font-size: 0.74rem;
+	color: var(--sidebar-muted);
+	font-size: 11.5px;
 	font-variant-numeric: tabular-nums;
 }
-.multi,
 .archives {
 	font: inherit;
-	font-size: 0.76rem;
+	font-size: 12.5px;
 	color: var(--semantic-color-text-secondary);
-	padding: 0.22rem 0.32rem;
+	padding: 8px;
 	background: none;
 	border: 0;
-	border-radius: 5px;
+	border-radius: 7px;
 	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 7px;
 }
-.multi:hover,
 .archives:hover {
-	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	background: var(--sidebar-hover);
 	color: var(--semantic-color-text-primary);
-}
-.archives {
-	margin-block: 0.4rem;
-	text-align: start;
-	padding-inline: var(--rail-row-start, 0.5rem);
-}
-.bulk {
-	position: sticky;
-	top: 0;
-	bottom: auto;
-	margin-bottom: 0.25rem;
 }
 .bulk .danger {
 	color: var(--semantic-color-text-negative);
@@ -121,4 +110,10 @@
 .card[data-bulk-active] a,
 .card[data-bulk-active] button {
 	pointer-events: none;
+}
+@media (pointer: coarse) {
+	.icon {
+		width: 40px;
+		height: 40px;
+	}
 }

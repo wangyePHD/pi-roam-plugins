@@ -1,10 +1,22 @@
-/* The rail on the coding app's grid: the search and New rows, the body sections below. Elanor's tokens only. */
+/* All tints are local to this rail. Utility row, views, list and dock each have one job. */
 
 .rail {
 	display: flex;
 	flex-direction: column;
 	flex: 1 0 auto;
-	gap: var(--semantic-dimension-space-gap-small);
+	container: tswy-rail / inline-size;
+	--sidebar-accent: light-dark(#6445cd, #b6a2ff);
+	--sidebar-green: light-dark(#187754, #66d9af);
+	--sidebar-blue: light-dark(#246ccc, #80bafb);
+	--sidebar-muted: color-mix(
+		in srgb,
+		var(--semantic-color-text-secondary) 86%,
+		var(--semantic-color-background-canvas)
+	);
+	--sidebar-hover: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
+	--sidebar-active: color-mix(in srgb, var(--sidebar-accent) 10%, transparent);
+	--sidebar-divider: color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
+	gap: 6px;
 	block-size: 100%;
 	min-block-size: 100%;
 	min-inline-size: 0;
@@ -35,59 +47,96 @@
 	grid-template-columns: minmax(0, 1fr) fit-content(40%);
 }
 
-.actions {
+/* Search, New and the optional memory entry share one line. Unknown contributions keep their own row. */
+.rail[data-coding-rail] .actions {
 	display: flex;
-	flex-direction: column;
-	gap: 0;
-	/* Neutral fills on hover and press, as the rows, not the brand's tint. */
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	flex: none;
 	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
 	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
 }
-
-/* Search and New fill the rail's width and start where the rows' names do. */
-.actions .action {
-	inline-size: 100%;
+.actions .action,
+.extra[data-sidebar-utility="wangye.memory.after-new-memory"] > button {
+	box-sizing: border-box;
 	justify-content: flex-start;
-	gap: var(--semantic-dimension-space-control-gap-large);
+	gap: 6px;
 	min-inline-size: 0;
-	padding-inline-start: var(--rail-row-start);
-	padding-inline-end: var(--rail-row-end);
+	padding: 0 8px;
+	block-size: 33px;
+	border-radius: 9px;
+	font-size: 13px;
 	color: var(--semantic-color-text-secondary);
+	white-space: nowrap;
 }
-
-.actions .action svg {
-	color: var(--semantic-color-icon-secondary);
+.actions .action[data-sidebar-search] {
+	flex: 1 1 76px;
+	background: color-mix(
+		in srgb,
+		var(--semantic-color-background-surface, var(--semantic-color-background-canvas)) 66%,
+		transparent
+	);
+	box-shadow: inset 0 0 0 1px var(--sidebar-divider);
 }
-
-.label {
+.actions .action[data-coding-new] {
+	flex: none;
+	font-weight: 560;
+	color: var(--sidebar-accent);
+}
+.rail .actions .action svg {
+	color: currentColor;
+}
+.actions .action:hover,
+.actions .action[aria-expanded="true"] {
+	background: var(--sidebar-hover);
+}
+.extra {
+	flex: 1 0 100%;
+	min-width: 0;
+}
+.extra:empty {
+	display: none;
+}
+.extra[data-sidebar-utility="wangye.memory.after-new-memory"] {
+	flex: none;
+}
+.extra[data-sidebar-utility="wangye.memory.after-new-memory"] > button > svg:last-child {
+	display: none;
+}
+.label,
+.tab > span {
 	display: block;
 	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
-
-/* The view row: the two view buttons over a hairline, and the Global button beside them. */
 .top {
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
 	min-inline-size: 0;
-	min-block-size: 2.5rem;
-	margin-inline: var(--rail-row-start, 0.5rem) var(--rail-row-end, 0.5rem);
-	border-block-end: 1px solid
-		color-mix(in srgb, var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.25)) 55%, transparent);
+	flex: none;
+	min-block-size: 39px;
+	padding-inline: 8px 2px;
+	border-block-end: 1px solid var(--sidebar-divider);
 }
-
-/* The two view buttons as underlined tabs: the chosen one carries the line. */
+.tools {
+	flex: none;
+	display: flex;
+	align-items: center;
+}
+.tools:empty {
+	display: none;
+}
 .tabs {
 	display: flex;
 	flex: 1 1 auto;
 	align-self: stretch;
-	gap: 1.1rem;
+	gap: clamp(10px, 6cqi, 22px);
 	min-inline-size: 0;
 }
-
 .tab {
 	position: relative;
 	display: inline-flex;
@@ -96,32 +145,92 @@
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: var(--semantic-color-text-secondary, rgba(128, 128, 128, 0.95));
+	color: var(--semantic-color-text-secondary);
 	font: inherit;
-	font-size: 0.875rem;
-	font-weight: 550;
+	font-size: 13.5px;
+	font-weight: 540;
 	white-space: nowrap;
 	cursor: pointer;
-	transition: color var(--semantic-transition-feedback, 120ms ease);
 }
-
 .tab:hover {
-	color: var(--semantic-color-text-primary, inherit);
+	color: var(--semantic-color-text-primary);
 }
-
-.tabActive,
-.tabActive:hover {
-	color: var(--semantic-color-text-primary, inherit);
+.rail:lang(en) .tabs {
+	gap: 10px;
 }
-
-.tabActive::after {
+.rail:lang(en) .tab {
+	font-size: 12.5px;
+}
+.rail:lang(en) .tools span {
+	display: none;
+}
+.tab[aria-selected="true"] {
+	color: var(--sidebar-accent);
+	font-weight: 650;
+}
+.tab[aria-selected="true"]::after {
 	content: "";
 	position: absolute;
 	inset-inline: 0;
 	inset-block-end: -1px;
-	block-size: 2px;
-	border-radius: 2px;
-	background: var(--semantic-color-text-primary, currentColor);
+	block-size: 2.5px;
+	border-radius: 4px;
+	background: linear-gradient(100deg, #8263ee, #558cfa);
+}
+@container tswy-rail (width < 264px) {
+	.tools span {
+		display: none;
+	}
+	.tabs {
+		gap: 10px;
+	}
+	.tab {
+		font-size: 13px;
+	}
+	.actions .action[data-sidebar-search] {
+		flex-basis: 30px;
+	}
+	.actions .action[data-coding-new] {
+		padding-inline: 6px;
+	}
+	.extra[data-sidebar-utility="wangye.memory.after-new-memory"] > button {
+		padding-inline: 4px;
+		font-size: 12px;
+	}
+}
+@container tswy-rail (width < 230px) {
+	.tabs {
+		gap: 8px;
+	}
+	.top {
+		padding-inline: 4px 0;
+		gap: 0;
+	}
+	.top .globalButton {
+		inline-size: 27px;
+	}
+	.rail:lang(en) .tabs {
+		gap: 5px;
+	}
+	.rail:lang(en) .tab {
+		font-size: 11.5px;
+	}
+
+	.actions [data-coding-new] .label {
+		display: none;
+	}
+	.tab {
+		font-size: 12px;
+	}
+}
+@media (pointer: coarse) {
+	.actions .action,
+	.extra[data-sidebar-utility="wangye.memory.after-new-memory"] > button {
+		min-block-size: 42px;
+	}
+	.top {
+		min-block-size: 44px;
+	}
 }
 
 /* The Global button: a quiet square at the row's end, its icon only; the label is its tooltip and accessible name. */
@@ -223,12 +332,14 @@
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
+	padding-block-end: 8px;
+	scroll-padding-block: 42px 8px;
 }
 
 .section {
 	display: flex;
 	flex-direction: column;
-	gap: var(--semantic-dimension-space-gap-x-small);
+	gap: 1px;
 }
 
 .section:empty {
@@ -243,13 +354,6 @@
 	min-inline-size: 11rem;
 }
 
-/*
- * The Projects tree and the Global panel, drawn by the coding app's own rows and found by their data attributes. Each
- * project is a card of its own, like the sessions of the other view: a canvas surface, a hairline and a rounded corner
- * hold the project's tile and name with its quiet session rows and things below it. A session starts under its
- * project's name; the chosen one keeps a soft accent wash. If those attributes change one day, the rows simply look
- * as the coding app draws them.
- */
 @property --tswy-sidebar-run-angle {
 	syntax: "<angle>";
 	initial-value: 0deg;
@@ -284,7 +388,7 @@
 .rail [data-coding-item-of="place"] > :first-child {
 	grid-template-columns: var(--sidebar-project-tile) minmax(0, 1fr) fit-content(40%);
 	column-gap: var(--sidebar-project-gap);
-	min-block-size: 2.6rem;
+	min-block-size: 2.5rem;
 }
 
 .rail [data-coding-item-of="place"] > :first-child > [data-coding-fold] .leadIcon {
@@ -293,64 +397,78 @@
 }
 
 .rail [data-coding-item-of="place"] > :first-child [data-coding-row-name] {
-	font-size: 0.9rem;
+	font-size: 14px;
 	font-weight: 600;
 	letter-spacing: -0.01em;
 }
 
-/* A project card: the root's places only, so a place nested in another stays a quiet row inside its parent's card. */
+/* Indentation and a fine guide carry the group, not a box around every project. */
 .rail[data-coding-rail] [data-coding-places] > [data-coding-level] > ul {
-	gap: 0.55rem;
+	gap: 3px;
 }
-
 .rail[data-coding-rail] [data-coding-places] > [data-coding-level] > ul > [data-coding-item-of="place"] {
 	position: relative;
-	margin-block: 0;
-	padding: 0.3rem 0.28rem 0.38rem;
-	border: 1px solid var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28));
-	border-radius: var(--semantic-dimension-radius-large, 0.625rem);
-	background: var(--semantic-color-background-canvas, transparent);
-	transition: border-color var(--semantic-transition-feedback, 120ms ease);
+	margin: 0;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 11px;
 }
-
-.rail[data-coding-rail] [data-coding-places] > [data-coding-level] > ul > [data-coding-item-of="place"]:hover {
-	border-color: color-mix(
-		in srgb,
-		var(--semantic-color-text-primary) 18%,
-		var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28))
+.rail [data-coding-item-of="place"] > :first-child:has([aria-expanded="true"]) + div {
+	position: relative;
+	margin-block-end: 5px;
+}
+.rail [data-coding-item-of="place"] > :first-child:has([aria-expanded="true"]) + div::before {
+	content: "";
+	position: absolute;
+	inset-block: 2px 6px;
+	inset-inline-start: calc(
+		var(--rail-row-start, 8px) +
+		var(--sidebar-project-tile) *
+		0.5 +
+		(var(--rail-depth, 1) - 1) *
+		var(--rail-step)
 	);
+	width: 1px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 15%, transparent);
+	pointer-events: none;
 }
-
+/* Only enhance a real native pin group. If it disappears or its markup changes, leave the native tree alone. */
+.section[data-coding-section="pi.coding.pinned-section"] {
+	&:has(> [data-sidebar-head]:only-child),
+	&:not(:has([data-coding-pinned-label])) > [data-sidebar-head],
+	&:has(> [data-sidebar-head]) [data-coding-pinned-label],
+	&:has(> [data-sidebar-head] button[aria-expanded="false"]) > [data-coding-pinned]:has([data-coding-pinned-label]) {
+		display: none;
+	}
+}
+.rail [data-coding-archive] {
+	border-block-start: 1px solid var(--sidebar-divider);
+	padding-block-start: 7px;
+	margin-block-start: 8px;
+}
+.rail [data-coding-session-time] {
+	font-size: 11.5px;
+	font-weight: 420;
+	color: var(--sidebar-muted);
+	font-variant-numeric: tabular-nums;
+}
+.rail[data-coding-rail] :is([data-coding-item], [data-coding-pinned-item]) > :first-child {
+	border-radius: 8px;
+}
 .rail[data-coding-rail]
-	[data-coding-places]
-	> [data-coding-level]
-	> ul
-	> [data-coding-item-of="place"]:has([aria-current="page"]) {
-	border-color: color-mix(
-		in srgb,
-		var(--semantic-color-icon-information, #3987ef) 42%,
-		var(--semantic-color-border-secondary, rgba(128, 128, 128, 0.28))
-	);
+	:is([data-coding-item], [data-coding-pinned-item])
+	> :first-child:not([data-coding-inert]):hover {
+	background: var(--sidebar-hover);
 }
-
-/* Rows inside stay on the native line; their hover is quieter than a full-rail fill and the chosen session carries an
- * accent wash and a short bar at its start. The Projects tree hides things, so a session has no chevron column and
- * starts directly under its project's name. */
-.rail [data-coding-item-of="session"] > :first-child,
-.rail [data-coding-item-of="place"] > :first-child {
-	border-radius: var(--semantic-dimension-radius-small, 0.375rem);
-	transition: background-color var(--semantic-transition-feedback, 120ms ease);
+.rail[data-coding-rail]
+	:is([data-coding-item], [data-coding-pinned-item])
+	> :first-child:has(> a[aria-current="page"]) {
+	background: var(--sidebar-active);
+	box-shadow: inset 2px 0 var(--sidebar-accent);
 }
-
-.rail [data-coding-item-of="session"] > :first-child:not([data-coding-inert]):hover,
-.rail [data-coding-item-of="place"] > :first-child:not([data-coding-inert]):hover {
-	background: color-mix(in srgb, var(--semantic-color-text-primary) 5%, transparent);
-}
-
-.rail [data-coding-item-of="session"] > :first-child:has(> a[aria-current="page"]),
-.rail [data-coding-item-of="session"] > :first-child:has(> a[data-active]) {
-	background: color-mix(in srgb, var(--semantic-color-icon-information, #3987ef) 13%, transparent);
-	box-shadow: inset 2px 0 0 var(--semantic-color-icon-information, #3987ef);
+.rail[data-coding-rail] a[aria-current="page"] [data-coding-row-name] {
+	color: var(--sidebar-accent);
+	font-weight: 610;
 }
 
 /*

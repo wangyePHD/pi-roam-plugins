@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import s from "./monitor.module.css";
 import type { Block } from "./types.ts";
 export const isMonitor = (path: string) =>
-	/^\.monitor\/(summary\.tsv|gpu\.tsv|live\.log|events\.log|runs\.tsv)$/.test(path);
+	/^\.monitor\/(quality\.tsv|progress\.tsv|summary\.tsv|gpu\.tsv|live\.log|events\.log|runs\.tsv)$/.test(path);
 const pct = (n: number) => `${Math.max(0, Math.min(100, Number.isFinite(n) ? n : 0))}%`;
 function Bar({ n }: { n: number }) {
 	return (
@@ -22,37 +22,61 @@ function eventType(text: string) {
 function Activity({ rows }: { rows: string[] }) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [snapshot, freeze] = useState<string[] | null>(null);
-	const visible = snapshot ?? rows;
+	const [filter, setFilter] = useState("全部");
+	const match = (row: string) => {
+		const [, , , duration, where] = row.split("\t");
+		const result = where?.startsWith("GPU ");
+		return filter === "全部" || (filter === "逐题" ? result : !result && duration !== "汇总" && duration !== "采样");
+	};
+	const visible = (snapshot ?? rows).filter(match).reverse();
 	const last = (a: string[]) => Number(a.at(-1)?.split("\t")[0] ?? 0);
-	const unseen = Math.max(0, last(rows) - last(visible));
-	const end = last(rows);
+	const unseen = snapshot ? rows.filter((row) => match(row) && Number(row.split("\t")[0]) > last(snapshot)).length : 0;
+	const end = last(rows.filter(match));
 	useLayoutEffect(() => {
 		const box = ref.current;
-		if (box && !snapshot && end > 0) box.scrollTop = box.scrollHeight;
+		if (box && !snapshot && end > 0) box.scrollTop = 0;
 	}, [snapshot, end]);
 	if (!rows.length) return null;
 	return (
 		<>
 			<div className={s.historyHead}>
-				<span>操作记录 · {visible.length} 条</span>
+				<div className={s.filters}>
+					{["全部", "智能体", "逐题"].map((name) => (
+						<button
+							type="button"
+							key={name}
+							aria-pressed={filter === name}
+							onClick={() => {
+								setFilter(name);
+								freeze(null);
+							}}
+						>
+							{name}
+						</button>
+					))}
+				</div>
 				<button type="button" data-c={snapshot ? "blue" : "mint"} onClick={() => freeze(snapshot ? null : rows)}>
-					{snapshot ? `${unseen ? `新增 ${unseen} 条 · ` : ""}回到最新 ↓` : "● 跟随最新"}
+					{snapshot ? `${unseen ? `新增 ${unseen} 条 · ` : ""}回到最新 ↑` : "● 跟随最新"}
 				</button>
 			</div>
 			<section
 				ref={ref}
 				className={s.history}
-				aria-label="实时动态历史，向上滚动查看之前的操作"
+				aria-label="实时动态，最新在上，向下滚动查看历史记录"
 				onScroll={(e) => {
-					const el = e.currentTarget;
-					const bottom = el.scrollHeight - el.clientHeight - el.scrollTop < 5;
-					if (bottom && snapshot) freeze(null);
-					else if (!bottom && !snapshot) freeze(rows);
+					const atTop = e.currentTarget.scrollTop < 5;
+					if (atTop && snapshot) freeze(null);
+					else if (!atTop && !snapshot) freeze(rows);
 				}}
 			>
+				{!visible.length && <div className={s.empty}>暂无此类记录</div>}
 				{visible.map((row) => {
 					const [id, when, flag, duration, where, desc, detail] = row.split("\t");
-					const [color, name] = eventType(`${flag} ${desc}`);
+					const [color, name] = where?.startsWith("GPU ")
+						? ["mint", "已写入"]
+						: duration === "汇总"
+							? ["blue", "汇总"]
+							: eventType(`${flag} ${desc}`);
 					return (
 						<div key={id} data-c={color} className={s.record}>
 							<div className={s.meta}>
@@ -62,7 +86,7 @@ function Activity({ rows }: { rows: string[] }) {
 								<span>{duration}</span>
 							</div>
 							<div className={s.description}>
-								<b>{desc}</b>
+								<b>{where?.startsWith("GPU ") ? desc?.replace(/已写入$/, "") : desc}</b>
 								{detail && <span>{detail}</span>}
 							</div>
 						</div>
@@ -74,6 +98,138 @@ function Activity({ rows }: { rows: string[] }) {
 }
 
 export function monitor(path: string, b: Block) {
+	if (b.kind === "table" && path.endsWith("quality.tsv") && b.columns.length === 15) {
+		return (
+			<>
+				<div className={s.quality}>
+					<table aria-label="相对全量重算的准确率和速度对照">
+						<thead>
+							<tr>
+								<th>轮次 · 措施</th>
+								<th>准确率</th>
+								<th>P95</th>
+								<th>加速</th>
+							</tr>
+						</thead>
+						{b.rows.map(
+							([
+								id,
+								strategy,
+								decision,
+								count,
+								acc,
+								delta,
+								lost,
+								gained,
+								invalid,
+								empty,
+								timeout,
+								same,
+								latency,
+								speed,
+								check,
+							]) => {
+								const baseline = check === "基线";
+								const pending = check === "待核验";
+								const c =
+									check === "逐题一致"
+										? "mint"
+										: baseline
+											? "blue"
+											: check === "未达标" || check === "准确率下降"
+												? "red"
+												: "gold";
+								const change = Number(delta);
+								return (
+									<tbody key={id} data-c={c}>
+										<tr>
+											<th scope="row">
+												#{id} {strategy}
+											</th>
+											<td>
+												<b>{acc}</b>
+												<small>{count}</small>
+											</td>
+											<td>{latency}</td>
+											<td>{speed}</td>
+										</tr>
+										<tr>
+											<td colSpan={4}>
+												<div className={s.qualityLine}>
+													<span className={s.tag}>{check}</span>
+													{!baseline && <span>{decision}</span>}
+													{!pending && !baseline && (
+														<>
+															<strong>
+																{change > 0 ? "+" : ""}
+																{change.toFixed(2)} 个百分点
+															</strong>
+															<span>
+																对→错 {lost} · 错→对 {gained}
+															</span>
+															<span>输出一致 {same}</span>
+														</>
+													)}
+													{!pending && (
+														<span>
+															无效 {invalid} · 空答 {empty} · 超时 {timeout}
+														</span>
+													)}
+												</div>
+											</td>
+										</tr>
+									</tbody>
+								);
+							},
+						)}
+					</table>
+				</div>
+				<div className={s.foot}>
+					与基线逐题比较。输出一致要求文本和生成 token
+					均相同。准确率下降会单独标红；即使总分不变，也标记由对变错的题目。
+				</div>
+			</>
+		);
+	}
+	if (b.kind === "table" && path.endsWith("progress.tsv") && b.rows[0]?.length === 8) {
+		const [stage, count, total, clock, note, pilot, cards, trial] = b.rows[0];
+		const n = (100 * Number(count)) / Number(total);
+		return (
+			<div className={s.live} data-c={String(note).includes("未新增") ? "gold" : "mint"}>
+				<div className={s.top}>
+					<b>
+						{stage} · {count} / {total} 题
+					</b>
+					<b className={s.tag}>{n.toFixed(1)}%</b>
+				</div>
+				<div style={{ margin: "10px 0" }}>
+					<Bar n={n} />
+				</div>
+				<div className={s.detail}>
+					{clock} · {note}
+				</div>
+				<div className={s.gpus} style={{ margin: "10px 0" }}>
+					{String(cards)
+						.split(" | ")
+						.map((card) => {
+							const [gpu, num, qid] = card.split(" · ");
+							return (
+								<div key={gpu} className={s.record} data-c="blue">
+									<b>
+										{gpu} · {num}
+									</b>
+									<div className={s.detail}>最近写入 · 视频 / 题号　{qid}</div>
+								</div>
+							);
+						})}
+				</div>
+				<div className={s.detail} title={String(trial)}>
+					{pilot}
+				</div>
+			</div>
+		);
+	}
+
 	if (b.kind === "table" && path.endsWith("summary.tsv") && b.rows[0])
 		return (
 			<div className={s.kpis}>
@@ -92,7 +248,7 @@ export function monitor(path: string, b: Block) {
 									</span>
 								</>
 							) : (
-								<span>{Number(v) ? "已记录" : "等待首轮"}</span>
+								<span>{Number(v) ? "已记录" : "尚未汇总"}</span>
 							)}
 						</div>
 					);
@@ -177,7 +333,9 @@ export function monitor(path: string, b: Block) {
 					const action = /^(最近操作|执行中)/.test(line);
 					return action ? (
 						<div key={line} className={s.action} data-c={eventType(line)[0]}>
-							<span className={s.tag}>{kind}</span>
+							<span className={s.tag}>
+								{kind === "执行中" && desc?.includes("GPU 评测") ? "GPU 实测" : kind}
+							</span>
 							<b>{desc}</b> {more.join(" ")}
 						</div>
 					) : (

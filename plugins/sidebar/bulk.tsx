@@ -15,6 +15,7 @@ import {
 import styles from "./bulk.module.css";
 import { bulkMessages } from "./bulk-messages.ts";
 import { messages } from "./messages.ts";
+import { SectionAction } from "./section-head.tsx";
 import type { Entry, useThreads } from "./threads-data.ts";
 import type { Group } from "./triage.ts";
 export { bulkMessages };
@@ -180,6 +181,7 @@ function useSelectionState({ model, groups, archived, place, archive, feeds }: I
 	}
 	return {
 		active,
+		enter: () => select(new Set()),
 		loading,
 		pickGroup,
 		selection,
@@ -247,6 +249,13 @@ export function useBulkRow(id: WorkspaceId) {
 			/>
 		) : null,
 	};
+}
+export function BulkEntry() {
+	const { active, enter, rows } = useContext(Bulk)!;
+	const { t } = useMessages(messages);
+	const { t: label } = useMessages(bulkMessages);
+	if (active || !rows.size) return null;
+	return <SectionAction icon="select" label={t("selectShort")} title={label("select")} onClick={enter} />;
 }
 export function BulkGroup({ group }: { group: Section }) {
 	const { active, byGroup, selection, toggle, busy, pickGroup } = useContext(Bulk)!;

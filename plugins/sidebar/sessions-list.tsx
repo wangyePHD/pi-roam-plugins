@@ -1,7 +1,7 @@
 import { Children, MainClock, SessionLogo, TreeToggle, useAgentTree } from "./agents.tsx";
-import { BulkBar, BulkGroup, BulkProvider, useBulkRow } from "./bulk.tsx";
+import { BulkBar, BulkEntry, BulkGroup, BulkProvider, useBulkRow } from "./bulk.tsx";
 // The Sessions view below the two buttons: T3 Thread's triage, under this plugin's own names. Sessions are grouped
-// by what they need from the person, newest activity first: Pinned and Inbox at the top; Working, Snoozed, Settled
+// by what they need from the person, newest activity first: Pinned, Working and Inbox at the top; Snoozed, Settled
 // and Archived below. A row draws through the coding app's own `RailRowView` (native look, pin, rename, move, share,
 // archive), with the project, "Waiting for you", the snooze time and the quick Snooze / Settle / Wake / Undo
 // actions under it.
@@ -11,7 +11,6 @@ import { type ArchivedRow, bool, type Context, type WorkspaceId } from "@earendi
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	CheckIcon,
-	ChevronRightIcon,
 	ErrorLine,
 	UndoIcon,
 	useAction,
@@ -37,6 +36,7 @@ import {
 import { ProjectGlyph, useProjectLooks } from "./appearance.tsx";
 import { avatarOf } from "./avatars.ts";
 import { messages } from "./messages.ts";
+import { SectionHead } from "./section-head.tsx";
 import styles from "./sessions-list.module.css";
 import { Snooze } from "./snooze.tsx";
 import { type Change, type Entry, screen, useThreads } from "./threads-data.ts";
@@ -239,19 +239,25 @@ export function SessionsList({ root, model }: { readonly root: WorkspaceId; read
 	const names = useTargetNames({ workspaces: [...new Set(parents)] }).workspaces;
 	if (feeds.inbox.kind === "unavailable") return <p className={styles.note}>{t("unavailable")}</p>;
 
+	// Retain empty drop targets during a drag. Otherwise don't make an empty Working group
+	// compete with the inbox, or hide a failure or a page the person can still fetch.
+	const show = (group: Group) => {
+		const page = feeds[group];
+		return (
+			!!source ||
+			(group !== "pinned" && group !== "working") ||
+			!!groups[group].length ||
+			!!unreadCounts[group] ||
+			page.kind === "failed" ||
+			(page.kind === "ready" && page.moreAfter)
+		);
+	};
 	function list(group: Group) {
+		if (!show(group)) return null;
 		const items = groups[group];
 		const page = feeds[group];
-		if (
-			source === null &&
-			group === "pinned" &&
-			!items.length &&
-			page.kind !== "failed" &&
-			!(page.kind === "ready" && page.moreAfter)
-		)
-			return null;
 		return (
-			<Section unread={unreadCounts[group]} count={items.length} group={group} page={page} root={root}>
+			<Section key={group} unread={unreadCounts[group]} count={items.length} group={group} page={page} root={root}>
 				{items.map((entry) => (
 					<Thread
 						change={change}
@@ -276,31 +282,34 @@ export function SessionsList({ root, model }: { readonly root: WorkspaceId; read
 			model={model}
 		>
 			<Drag.Provider value={{ source, start, accept, drop, opened, over, hover }}>
-				<div className={styles.threads} data-sidebar-sessions="">
-					<ErrorLine text={move.error} />
-					{[...errors].map((error) => error && <ErrorLine key={error} text={error} />)}
-					{list("pinned")}
-					{list("inbox")}
-					{list("working")}
-					{feeds.manual.kind === "ready" && feeds.manual.moreAfter && (
-						<button
-							className={styles.more}
-							type="button"
-							onClick={() => {
-								if (feeds.manual.kind === "ready") void move.run(feeds.manual.more);
-							}}
-						>
-							{t("more")}
-						</button>
-					)}
-					<div className={styles.bottom}>
-						{list("snoozed")}
-						{list("settled")}
-						<Section count={archived.length} group="archived" page={archive} root={root}>
-							{archived.map((row) => (
-								<Restore key={row.workspace} row={row} />
-							))}
-						</Section>
+				<BulkEntry />
+				<div className={styles.panel} data-sidebar-sessions="">
+					<div className={styles.threads} data-sidebar-scroll="">
+						<ErrorLine text={move.error} />
+						{[...errors].map((error) => error && <ErrorLine key={error} text={error} />)}
+						{list("pinned")}
+						{list("working")}
+						{list("inbox")}
+						{feeds.manual.kind === "ready" && feeds.manual.moreAfter && (
+							<button
+								className={styles.more}
+								type="button"
+								onClick={() => {
+									if (feeds.manual.kind === "ready") void move.run(feeds.manual.more);
+								}}
+							>
+								{t("more")}
+							</button>
+						)}
+						<div className={styles.bottom}>
+							{list("snoozed")}
+							{list("settled")}
+							<Section count={archived.length} group="archived" page={archive} root={root}>
+								{archived.map((row) => (
+									<Restore key={row.workspace} row={row} />
+								))}
+							</Section>
+						</div>
 					</div>
 					<BulkBar />
 				</div>
@@ -326,7 +335,7 @@ function Section({
 }) {
 	const { t } = useMessages(messages);
 	const [collapsed, setCollapsed] = usePageSlot(
-		group === "pinned" || group === "working" ? startsOpen : startsClosed,
+		group === "pinned" || group === "working" || group === "inbox" ? startsOpen : startsClosed,
 		`${root}:${group}`,
 	);
 	const action = useAction();
@@ -350,7 +359,7 @@ function Section({
 			setCollapsed(false);
 		}
 	}, [opened, group, setCollapsed]);
-	const open = group === "inbox" || !collapsed;
+	const open = !collapsed;
 	return (
 		<fieldset
 			aria-label={t(group)}
@@ -373,23 +382,15 @@ function Section({
 				drag.start(null);
 			}}
 		>
-			{(!count || drag?.source) && group === "inbox" && <div className={styles.heading}>{t(group)}</div>}
-			{group !== "inbox" && (
-				<button
-					aria-expanded={open}
-					className={styles.heading}
-					onClick={() => setCollapsed(!collapsed)}
-					type="button"
-				>
-					{t(group)}
-					{!open && unread > 0 ? (
-						<UnreadCount count={unread} />
-					) : (
-						<span>{count || more ? `${count}${more ? "+" : ""}` : ""}</span>
-					)}
-					<ChevronRightIcon />
-				</button>
-			)}
+			<SectionHead
+				kind={group}
+				label={t(group)}
+				count={count || page.kind === "ready" ? count : undefined}
+				more={more}
+				open={open}
+				toggle={() => setCollapsed(!collapsed)}
+				badge={!open && unread > 0 ? <UnreadCount count={unread} /> : null}
+			/>
 			<BulkGroup group={group} />
 			{open && (
 				<>
@@ -398,7 +399,7 @@ function Section({
 							<SideNavigation.List>{children}</SideNavigation.List>
 						</SideNavigation.Root>
 					)}
-					{group !== "inbox" && !count && !more && page.kind === "ready" && (
+					{!count && !more && page.kind === "ready" && !drag?.source && (
 						<div className={styles.note}>{t("empty")}</div>
 					)}
 					{more && (

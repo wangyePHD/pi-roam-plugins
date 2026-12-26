@@ -29,6 +29,7 @@ it("selects rooms without navigation, confirms removal and protects running room
 	const removed: string[] = [];
 	const page = await pageStandIns(
 		{
+			language: "zh-Hans",
 			tree: {
 				workspace: pi,
 				name: "Root",
@@ -78,6 +79,21 @@ it("selects rooms without navigation, confirms removal and protects running room
 		const rail = within(selector("[data-sidebar-rooms]"));
 		const press = async (name: string) =>
 			page.user.click(await rail.findByRole("button", { name }, { timeout: 1500 }));
+		// Selecting from the toolbar exposes folded rooms; leaving selection restores the personal folds.
+		await page.user.click(await page.screen.findByRole("button", { name: "多选协作室" }));
+		await page.user.click(selector("[data-sidebar-room=c] input"));
+		await press("置顶");
+		await waitFor(() => assert.ok(selector("[data-room-group=pinned] [data-sidebar-room=c]")));
+		assert.ok(selector("[data-room-group=rooms] [data-sidebar-room=b] [data-room-state=running]"));
+		assert.ok(selector("[data-room-group=rooms] [data-sidebar-room=a] [data-room-state=done]"));
+		await page.user.click(selector("[data-room-group=pinned] [data-sidebar-head] button"));
+		assert.equal(selector("[data-sidebar-room=c]"), null);
+		await page.user.click(await page.screen.findByRole("button", { name: "多选协作室" }));
+		await waitFor(() => assert.ok(selector("[data-sidebar-room=c] input")));
+		await press("退出多选");
+		await waitFor(() => assert.equal(selector("[data-sidebar-room=c]"), null));
+		await page.user.click(selector("[data-room-group=pinned] [data-sidebar-head] button"));
+		await waitFor(() => assert.ok(selector("[data-sidebar-room=c] a")));
 		fireEvent.click(selector("[data-sidebar-room=c] a"), { metaKey: true });
 		fireEvent.click(selector("[data-sidebar-room=a]"), { shiftKey: true });
 		await waitFor(() => assert.equal(document.querySelectorAll("[data-bulk-selected]").length, 3));

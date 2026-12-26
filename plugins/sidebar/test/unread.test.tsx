@@ -133,6 +133,16 @@ it("renders live unread marks in both rails, counts folded descendants and keeps
 					?.parentElement?.querySelector('[data-session-mark="unread"]'),
 			),
 		);
+		// Collapse only the top level. Reopening it should preserve the deeper expansion.
+		await click('[data-sidebar-action="collapse"]');
+		await waitFor(() =>
+			assert.equal(document.querySelector('[data-coding-fold="outer"]')?.getAttribute("aria-expanded"), "false"),
+		);
+		assert.equal(document.querySelector('[data-coding-fold="inner"]'), null);
+		await click('[data-coding-fold="outer"]');
+		await waitFor(() =>
+			assert.equal(document.querySelector('[data-coding-fold="inner"]')?.getAttribute("aria-expanded"), "true"),
+		);
 		assert.deepEqual(page.errors, []);
 	} finally {
 		await page.close(ctx);
