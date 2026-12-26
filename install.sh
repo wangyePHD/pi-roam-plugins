@@ -4,7 +4,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 PI_ROAM_BIN="${PI_ROAM_BIN:-pi-roam}"
 WITH_EXTERNAL=0
-[ "${1:-}" = "--with-external" ] && WITH_EXTERNAL=1
+WITH_MEMORY=0
+for arg in "$@"; do
+  case "$arg" in
+    --with-external) WITH_EXTERNAL=1 ;;
+    --with-memory) WITH_MEMORY=1 ;;
+    *) echo "Usage: ./install.sh [--with-memory] [--with-external]" >&2; exit 2 ;;
+  esac
+done
 
 if [ "$PI_ROAM_BIN" = pi-roam ] && ! command -v pi-roam >/dev/null 2>&1; then
   (cd "$ROOT/plugins/agent-room" && npm ci --ignore-scripts)
@@ -16,8 +23,8 @@ if ! command -v "$PI_ROAM_BIN" >/dev/null 2>&1; then
   exit 1
 fi
 
-for dir in "$ROOT"/plugins/*; do
-  [ -f "$dir/plugin.json" ] || continue
+install_plugin() {
+  local dir="$1"
   echo "== $(basename "$dir")"
   if [ -f "$dir/package.json" ] && ! { [ "${bootstrapped:-0}" = 1 ] && [ "$dir" = "$ROOT/plugins/agent-room" ]; }; then
     if [ -f "$dir/package-lock.json" ]; then
@@ -27,7 +34,17 @@ for dir in "$ROOT"/plugins/*; do
     fi
   fi
   "$PI_ROAM_BIN" plugin install --yes "$dir"
+}
+
+for dir in "$ROOT"/plugins/*; do
+  [ -f "$dir/plugin.json" ] || continue
+  case "$(basename "$dir")" in
+    wangye-pi-bridge) continue ;; # requires wangye.research
+    wangye-memory) [ "$WITH_MEMORY" = 1 ] || continue ;;
+  esac
+  install_plugin "$dir"
 done
+install_plugin "$ROOT/plugins/wangye-pi-bridge"
 
 "$PI_ROAM_BIN" plugin off tswy.auto-title tswy.fast-sessions
 
@@ -41,4 +58,4 @@ if [ "$WITH_EXTERNAL" = 1 ] && [ -f "$ROOT/external-sources.txt" ]; then
 fi
 
 "$PI_ROAM_BIN" apply
-echo "Done. Refresh Pi Roam."
+echo "Done. Refresh Pi Roam. Pi CLI and pi-autoresearch require separate setup: see plugins/wangye-pi-bridge/README.md."

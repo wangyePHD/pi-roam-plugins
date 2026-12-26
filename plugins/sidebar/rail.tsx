@@ -4,8 +4,7 @@
 // first; Projects keeps the coding app's own body sections (Pinned and Places) with places and sessions only (no
 // things at any level: no project Session defaults or inherited things); Global opens Pi's own things (Session
 // defaults, Skills, Prompt templates…) as a second-level panel of the rail.
-// Header sections other plugins contribute (such as Conversation Toolkit's settings entry) are not drawn: plugin
-// settings live in the person's settings page.
+// Only header actions explicitly marked after-new-* appear below New. Other plugin settings stay in Settings.
 
 import { Button, Heading, Menu } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -151,6 +150,11 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 						</Menu.Positioner>
 					</Menu.Portal>
 				</Menu.Root>
+				{sections.map(({ slot, part, component: Section }) =>
+					slot === "header" && /\.after-new-[^.]+$/.test(part) ? (
+						<Section key={part} model={model} root={root} />
+					) : null,
+				)}
 			</div>
 			{view === "global" ? (
 				<div className={styles.panelHead} data-sidebar-global-head="">

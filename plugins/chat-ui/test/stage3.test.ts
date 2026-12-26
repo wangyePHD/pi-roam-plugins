@@ -36,7 +36,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const shots = join(import.meta.dirname, "..", "docs", "screenshots");
 
 it(
-	"stage 3: action hover/focus, fused native composer, send/focus state and quote without changing the sidebar",
+	"stage 3: action hover/focus, detached native composer, send/focus state and quote without changing the sidebar",
 	{ skip: BROWSER_SKIP },
 	async (t) => {
 		const dir = await mkdtemp(join(tmpdir(), "tswy-chat-ui-stage3-"));
@@ -129,9 +129,9 @@ it(
 		assert.equal(initial.buttons.length >= 2, true, "native Copy and Quote remain");
 		for (const button of initial.buttons)
 			assert.ok(Math.abs(button.w - 28) < 0.6 && Math.abs(button.h - 28) < 0.6, "action hit target is 28px");
-		// Native field + footer meet with no visible seam.
+		// Native field + footer are separated by a small gap.
 		assert.ok(
-			Math.abs(initial.footerBox.y - (initial.fieldBox.y + initial.fieldBox.height)) <= 0.8,
+			Math.abs(initial.footerBox.y - (initial.fieldBox.y + initial.fieldBox.height) - 4) <= 0.8,
 			`field/footer seam ${JSON.stringify({ fieldBox: initial.fieldBox, footerBox: initial.footerBox })}`,
 		);
 		assert.ok(
@@ -139,12 +139,12 @@ it(
 				Math.abs(initial.footerBox.width - initial.fieldBox.width) < 0.6,
 			"one shell width",
 		);
-		assert.equal(initial.field.radius, "18px 18px 0px 0px");
-		assert.equal(initial.footer.radius, "0px 0px 18px 18px");
-		assert.equal(initial.field.borderBottom, "0px");
+		assert.equal(initial.field.radius, "19px");
+		assert.equal(initial.footer.radius, "0px");
+		assert.equal(initial.field.borderBottom, "1px");
 		assert.equal(initial.footer.borderTop, "0px");
 		assert.notEqual(initial.field.bg, "rgba(0, 0, 0, 0)");
-		assert.equal(initial.field.bg, initial.footer.bg);
+		assert.equal(initial.footer.bg, "rgba(0, 0, 0, 0)");
 		assert.equal(initial.prompt.fontSize, "15px");
 		assert.ok(Math.abs(parseFloat(initial.prompt.lineHeight) - 23.7) < 0.1, initial.prompt.lineHeight);
 		assert.ok(
@@ -188,7 +188,7 @@ it(
 		);
 		console.log("STAGE3_ACTIVE", JSON.stringify(active));
 		assert.equal(active.sendDisabled, false);
-		assert.equal(active.fieldBorder, active.footerBorder, "focus border covers the fused shell");
+		assert.notEqual(active.fieldBorder, active.footerBorder, "focus belongs to the field only");
 		assert.notEqual(active.fieldBorder, initial.field.borderColor.split(" ")[0], "focus visibly changes the border");
 		assert.equal(active.send.radius, "50%");
 		assert.notEqual(active.send.bg, initial.send.bg, "enabled send has its distinct filled look");
@@ -268,7 +268,7 @@ it(
 );
 
 it(
-	"stage 3: the fused composer grows with a long draft, caps its height and keeps the send control inside",
+	"stage 3: the composer grows with a long draft, caps its height and keeps the send control inside",
 	{ skip: BROWSER_SKIP },
 	async (t) => {
 		const dir = await mkdtemp(join(tmpdir(), "tswy-chat-ui-growth-"));

@@ -107,8 +107,8 @@ it(
 		assert.notEqual(light.md, dark.md);
 		assert.notEqual(light.bubbleBg, dark.bubbleBg);
 		assert.notEqual(light.codeBg, dark.codeBg);
-		assert.equal(light.radius, "20px 20px 6px");
-		assert.equal(dark.radius, "20px 20px 6px");
+		assert.equal(light.radius, "17px");
+		assert.equal(dark.radius, "17px");
 		assert.deepEqual(server.errors, []);
 	},
 );

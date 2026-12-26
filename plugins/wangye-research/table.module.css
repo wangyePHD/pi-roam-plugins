@@ -1,0 +1,124 @@
+.grid {
+	--ink: var(--semantic-color-text-primary);
+	--muted: var(--semantic-color-text-secondary);
+	--line: color-mix(in srgb, var(--ink) 14%, transparent);
+	--wash: color-mix(in srgb, var(--ink) 6%, var(--semantic-color-background-canvas));
+	color: var(--ink);
+	font-size: 13px;
+	line-height: 1.5;
+	font-variant-numeric: tabular-nums;
+	min-width: 0;
+	max-width: 100%;
+}
+.tools,
+.footer,
+.group {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.tools,
+.footer {
+	justify-content: space-between;
+}
+.footer,
+.group {
+	font-size: 12px;
+	color: var(--muted);
+}
+.grid button,
+.tools input {
+	font: inherit;
+	color: inherit;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: var(--semantic-color-background-canvas);
+	padding: 4px 9px;
+	min-height: 29px;
+}
+.grid button {
+	cursor: pointer;
+}
+.grid button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.grid button:enabled:hover {
+	color: var(--ink);
+	background: var(--wash);
+}
+.grid :is(input, button):focus-visible {
+	outline: 2px solid var(--muted);
+	outline-offset: -2px;
+}
+.tools input {
+	flex: 1 1 120px;
+	min-width: 0;
+	max-width: 100%;
+}
+.tools input::placeholder {
+	color: var(--muted);
+}
+.scroller {
+	overflow: auto;
+	max-height: min(65vh, 540px);
+	margin: 10px 0;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+}
+.grid table {
+	width: 100%;
+	border-spacing: 0;
+	text-align: left;
+}
+.grid th {
+	position: sticky;
+	top: 0;
+	background: var(--wash);
+	padding: 0;
+	border-bottom: 1px solid var(--line);
+}
+.grid th button {
+	width: 100%;
+	text-align: left;
+	white-space: nowrap;
+	border: none;
+	background: transparent;
+	padding: 8px 12px;
+}
+.grid th span {
+	color: var(--muted);
+	font-weight: normal;
+}
+.grid th button:enabled:hover,
+.grid th:not([aria-sort="none"]) {
+	background: color-mix(in srgb, var(--ink) 11%, var(--semantic-color-background-canvas));
+}
+.grid td {
+	max-width: 32ch;
+	min-width: 5ch;
+	overflow-wrap: break-word;
+	white-space: pre-wrap;
+	padding: 7px 12px;
+	vertical-align: top;
+}
+.grid td.numeric {
+	text-align: right;
+	white-space: nowrap;
+	max-width: none;
+}
+.grid tbody tr + tr td {
+	border-top: 1px solid var(--line);
+}
+.grid tbody tr:nth-child(even) {
+	background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+}
+.grid tbody tr:hover {
+	background: var(--wash);
+}
+.empty {
+	color: var(--semantic-color-text-secondary);
+	padding: 18px;
+	text-align: center;
+}

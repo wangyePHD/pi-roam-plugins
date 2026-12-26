@@ -1,0 +1,7 @@
+{
+	"name": "wangye.pi-bridge",
+	"title": "Pi CLI Bridge",
+	"version": "1.0.0",
+	"description": "在隔离的工作副本中运行 Pi CLI 和 AutoResearch",
+	"requires": ["pi.harness", "pi.sessions", "pi.environments", "wangye.research"]
+}

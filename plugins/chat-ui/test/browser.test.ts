@@ -167,7 +167,7 @@ it(
 		assert.ok(Math.abs(m.markdown.w - 840) < 1, `content measure ${m.markdown.w}`);
 		assert.equal(m.mdStyle.fontSize, "15px");
 		assert.ok(Math.abs(parseFloat(m.mdStyle.lineHeight) - 25.2) < 0.1, m.mdStyle.lineHeight);
-		assert.equal(m.bubbleStyle.borderRadius, "20px 20px 6px");
+		assert.equal(m.bubbleStyle.borderRadius, "17px");
 		assert.ok(
 			m.toEnd.x >= m.markdown.right + 8,
 			`to-end in gutter ${JSON.stringify({ toEnd: m.toEnd, markdown: m.markdown })}`,

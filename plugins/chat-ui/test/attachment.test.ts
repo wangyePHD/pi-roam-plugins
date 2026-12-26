@@ -107,7 +107,7 @@ it("stage 2: a real uploaded image attachment chip stays inside its bubble", { s
 	);
 	assert.ok(info.chip!.w > 0 && info.chip!.h > 0);
 	assert.ok(info.bubble.w <= info.width * 0.781);
-	assert.equal(info.bubble.radius, "20px 20px 6px");
+	assert.equal(info.bubble.radius, "17px");
 	assert.equal(info.bodyOverflow, 0);
 	await b.screenshot(join(import.meta.dirname, "..", "docs", "screenshots", "stage2-image-attachment.png"));
 	assert.deepEqual(server.errors, []);

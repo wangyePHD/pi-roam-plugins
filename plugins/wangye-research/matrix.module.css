@@ -1,0 +1,27 @@
+.plot {
+	min-width: 0;
+	max-width: 100%;
+	overflow: auto;
+	color: var(--semantic-color-text-primary);
+	background: var(--semantic-color-background-canvas);
+	font-variant-numeric: tabular-nums;
+}
+.plot svg {
+	display: block;
+	margin: auto;
+	height: auto;
+}
+.fit {
+	width: 100%;
+	min-width: 320px;
+	max-width: 660px;
+}
+.cell:hover rect {
+	stroke: var(--semantic-color-text-primary);
+	stroke-width: 2;
+}
+.empty {
+	padding: 24px 0;
+	text-align: center;
+	color: var(--semantic-color-text-secondary);
+}

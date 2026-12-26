@@ -1,0 +1,7 @@
+{
+	"name": "wangye.research",
+	"title": "科研看板",
+	"version": "1.0.0",
+	"description": "当前会话的独立科研分屏，交互图表、实验进度与论文图。",
+	"requires": ["pi.harness", "pi.sessions", "pi.transcript", "pi.files", "pi.environments"]
+}

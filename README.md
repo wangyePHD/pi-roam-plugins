@@ -2,10 +2,13 @@
 
 Public monorepo of my self-developed Pi Roam plugins and the list of third-party plugin sources I install.
 
-## Plugins
+## Plugins (16)
 
 | Directory | Plugin | Purpose |
 |---|---|---|
+| [`plugins/wangye-research`](plugins/wangye-research/) | `wangye.research` | Research board for metrics, charts, files and experiment progress |
+| [`plugins/wangye-pi-bridge`](plugins/wangye-pi-bridge/) | `wangye.pi-bridge` | Pi CLI RPC bridge. Research mode uses the **original [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) extension**; requires `wangye.research` |
+| [`plugins/wangye-memory`](plugins/wangye-memory/) | `wangye.memory` | Memory 4.0: local retrieval, feedback, conflict review and token budgets (personal, opt-in) |
 | `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
 | `plugins/topbar-polish` | `tswy.topbar-polish` | Top bar styling |
 | `plugins/sidebar` | `tswy.sidebar` | Custom sidebar |
@@ -43,7 +46,9 @@ cd pi-roam-plugins
 ./install.sh
 ```
 
-`install.sh` installs dependencies in each plugin (`npm ci` when a lockfile exists), then registers each plugin folder with `pi-roam plugin install --yes` and applies the changes.
+By default the installer skips the account-specific memory plugin. `install.sh` installs dependencies in each selected plugin (`npm ci` when a lockfile exists), then registers each plugin folder with `pi-roam plugin install --yes` and applies the changes.
+
+It registers `wangye.research` before `wangye.pi-bridge`. **The installer does not install or authenticate Pi CLI or AutoResearch**, even with `--with-external`. See the [Bridge migration guide](plugins/wangye-pi-bridge/README.md#新电脑配置) below before running experiments.
 
 To also install the third-party plugin sources listed in `external-sources.txt`:
 
@@ -56,3 +61,27 @@ The external sources are pinned to the revisions used on the source machine. The
 Keep the checkout in place: the sidebar imports the adjacent Agent Room contract. For later updates in the same checkout, run `git pull --ff-only` and rerun the same installer. Do not register a second copy if a plugin is already installed from another folder.
 
 Plugins only: room history, credentials, local settings and CLI installations are not copied. Install and sign into the coding CLIs you intend to use (e.g. `pi` or `codex`) separately.
+
+
+## 换机：Pi CLI Bridge 与 AutoResearch
+
+`wangye.pi-bridge` 是 Roam 和独立 Pi Coding Agent 之间的桥接器，不是 AutoResearch 的复刻。`cli` 模式运行普通任务；`research` 模式显式加载 [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) 的原版扩展及技能，由原版负责实验循环。`wangye.research` 是 Roam 科研看板，两个模式都要求这个插件已安装并启用。**只装看板不会安装实验引擎。**
+
+在实际运行 Bridge 的机器上配置，当前验证环境是 Apple Silicon macOS，固定使用 `/opt/homebrew/bin/pi`。新机可以按以下顺序操作：
+
+1. 安装 Git、Node.js ≥ 26.15.1、npm 和 Pi Roam，启动 Roam。克隆本仓库，执行上方 `./install.sh`（如需恢复个人记忆，先看下节）。
+2. 另装匹配的 Pi CLI 和用户级扩展。已有 CLI 时先看 `pi --version`，不要盲目覆盖其他版本。
+
+   ```sh
+   npm install -g @earendil-works/pi-coding-agent@1.7.0
+   /opt/homebrew/bin/pi --version
+   /opt/homebrew/bin/pi install npm:pi-autoresearch@2.4.0
+   ```
+
+3. 在新机终端用 `pi auth login <provider>` 登录自己的模型供应商，再用 `pi auth check --provider <provider> --no-refresh` 检查（将 `<provider>` 换成实际 ID）。Roam 的登录不会自动传给 CLI。
+4. 在 Roam 主会话发送「只调用 `pi_cli`，参数 `{"op":"probe"}`，不要启动任务」。应返回 `rpc`、`autoresearch`、`skill` 为 `true`，`modelCalled` 为 `false`。这不验证模型付费权限。
+5. 首次实验前确认 Git 提交身份、干净的可信仓库、评测命令和预算。仅复制已提交 HEAD，不自动合回；Git 副本不是安全沙箱。详见 [路径检查、排障及使用示例](plugins/wangye-pi-bridge/README.md)。
+
+## 换机：个人记忆（可选）
+
+`wangye.memory` 仅面向原作者的单人环境，Git 同步限定为指定账号和私有仓库。公开仓库只有源码与合成测试，不包含记忆数据。原作者换机时先按 [Memory README](plugins/wangye-memory/README.md#同步和换机) 恢复私有事件仓库，再在首次安装时使用 `./install.sh --with-memory`，也可以组合 `./install.sh --with-memory --with-external`。其他用户请保持默认，不要直接启用个人同步。记忆反馈、替代关系、预算、模型授权和实验工作副本均不随本仓库迁移。

@@ -45,6 +45,7 @@
 }
 
 .head {
+	flex: none;
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
@@ -106,13 +107,22 @@
 	white-space: nowrap;
 }
 
+/* Only the rows scroll. Keep the fold control outside the scrollport and
+ * let short lists take their natural height above the composer. */
 .tree {
 	display: flex;
 	flex-direction: column;
 	min-inline-size: 0;
+	min-block-size: 0;
+	max-block-size: min(26dvh, 16rem);
+	overflow-y: auto;
+	overflow-x: hidden;
+	overscroll-behavior-y: contain;
+	scrollbar-width: thin;
 }
 
 .item {
+	flex: none;
 	position: relative;
 	min-inline-size: 0;
 }

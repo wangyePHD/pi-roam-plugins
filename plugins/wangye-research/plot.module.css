@@ -1,0 +1,62 @@
+.plot {
+	color: var(--semantic-color-text-primary);
+	background: var(--semantic-color-background-canvas);
+	font-size: 12px;
+	min-width: 0;
+}
+.legend,
+.tools {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.plot button {
+	display: inline-flex;
+	gap: 5px;
+	align-items: center;
+	color: inherit;
+	cursor: pointer;
+	background: transparent;
+	font: inherit;
+	border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+	border-radius: 7px;
+	padding: 4px 8px;
+	overflow-wrap: anywhere;
+	max-width: 100%;
+}
+.legend button {
+	border-color: transparent;
+}
+.legend svg {
+	flex: none;
+}
+.plot button:hover:not(:disabled) {
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.legend button[aria-pressed="false"] {
+	opacity: 0.54;
+	text-decoration: line-through;
+}
+.plot button:disabled {
+	opacity: 0.43;
+	cursor: default;
+}
+.chart {
+	width: 100%;
+	display: block;
+	height: auto;
+	cursor: crosshair;
+	color: var(--semantic-color-text-secondary);
+}
+.readout {
+	font-variant-numeric: tabular-nums;
+	color: var(--semantic-color-text-secondary);
+	overflow-wrap: anywhere;
+	margin: 4px 0 9px;
+	line-height: 1.6;
+}
+.tools input {
+	width: 100%;
+	margin: 4px 0;
+}

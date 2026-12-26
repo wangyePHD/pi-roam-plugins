@@ -1,0 +1,7 @@
+{
+	"name": "wangye.memory",
+	"version": "4.0.0",
+	"title": "分层记忆",
+	"description": "个人偏好、项目知识与会话记忆，本地混合检索、预算与质量管理。",
+	"requires": ["pi.harness", "pi.sessions", "pi.coding", "pi.environments"]
+}

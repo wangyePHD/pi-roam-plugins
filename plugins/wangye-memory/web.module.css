@@ -1,0 +1,104 @@
+.memory {
+	--line: var(--semantic-color-border-secondary, #8885);
+	--soft: color-mix(in srgb, currentColor 6%, transparent);
+	margin: auto;
+	padding: 0;
+	width: min(620px, 94vw);
+	max-height: 88dvh;
+	background: var(--semantic-color-background-canvas, Canvas);
+	color: var(--semantic-color-text-primary, CanvasText);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	box-shadow: 0 20px 80px #0003;
+	font: inherit;
+	font-size: 14px;
+}
+.memory::backdrop {
+	background: #10182866;
+}
+.memory header,
+.memory .row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.memory header {
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--line);
+}
+.memory fieldset {
+	padding: 14px 18px;
+	border: none;
+	margin: 0;
+	min-width: 0;
+	display: grid;
+	gap: 12px;
+}
+.memory :is(input, button, select, textarea) {
+	border: 1px solid var(--line);
+	background: transparent;
+	border-radius: 8px;
+	padding: 6px 10px;
+	font: inherit;
+	color: inherit;
+	min-width: 0;
+}
+.memory :is(button, select) {
+	cursor: pointer;
+	font-size: 13px;
+}
+.memory button:hover,
+.memory button[aria-pressed="true"] {
+	background: var(--soft);
+}
+.memory button[aria-pressed="true"] {
+	border-color: currentColor;
+}
+.memory button.primary {
+	background: #126c61;
+	color: white;
+	border-color: transparent;
+}
+.memory button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.memory textarea {
+	width: 100%;
+	box-sizing: border-box;
+	resize: vertical;
+}
+.memory article {
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+}
+.memory small {
+	font-size: 12px;
+	opacity: 0.72;
+	overflow-wrap: anywhere;
+}
+.memory .grow {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.memory .body {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	line-height: 1.6;
+	user-select: text;
+}
+.memory .list {
+	overflow: auto;
+	max-height: 45dvh;
+	display: grid;
+	gap: 8px;
+	grid-template-columns: minmax(0, 1fr);
+}
