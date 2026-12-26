@@ -159,6 +159,7 @@ it(
 		assert.deepEqual(initial.send.w, 30);
 		assert.equal(initial.send.disabled, true);
 		assert.equal(initial.attach.w, 30);
+		await checkSlider(b);
 		// Keyboard focus on an existing action reveals the row too, without a pointer hover.
 		await b.evaluate("document.querySelector('[data-transcript-answer-foot] button').focus()");
 		await b.wait(
@@ -191,6 +192,24 @@ it(
 		assert.notEqual(active.fieldBorder, active.footerBorder, "focus belongs to the field only");
 		assert.notEqual(active.fieldBorder, initial.field.borderColor.split(" ")[0], "focus visibly changes the border");
 		assert.equal(active.send.radius, "50%");
+		assert.equal(
+			await b.evaluate(`getComputedStyle(document.querySelector('[data-composer-send]'),'::before').content`),
+			"none",
+			"no second button surface",
+		);
+		for (const kind of ["context", "cache", "cost"]) {
+			await b.click(`[data-figure="${kind}"]`);
+			const popup = `document.querySelector('[data-figure-detail="${kind}"]')`;
+			await b.wait(`!!${popup}?.querySelector('[data-figure-headline]')`);
+			assert.ok(
+				await b.evaluate(
+					`(() => {const d=${popup};return d.scrollWidth<=d.clientWidth+1 && d.querySelectorAll('dl dd').length>=2 && parseFloat(getComputedStyle(d.querySelector('header > :first-child')).fontSize)<=14})()`,
+				),
+				`${kind} popover preserves the labels and values without clipping`,
+			);
+			await b.click("[data-message]");
+			await b.wait(`!${popup}`);
+		}
 		assert.notEqual(active.send.bg, initial.send.bg, "enabled send has its distinct filled look");
 		assert.notEqual(active.send.bg, "rgba(0, 0, 0, 0)");
 		// Hover the answer's action row: the row appears without moving layout; the native Quote still works.
@@ -359,3 +378,48 @@ it(
 		assert.deepEqual(server.errors, []);
 	},
 );
+
+// Drag through more than one level: only release should change the native picker's saved value.
+async function checkSlider(b: Awaited<ReturnType<typeof openPage>>["browser"]) {
+	const slider = "[data-tswy-scale] input";
+	const picker = "[data-composer-footer] [data-providers-thinking]";
+	const field = `document.querySelector('${slider}')`;
+	const label = `document.querySelector('${picker}')`;
+	await b.wait(`${field}?.getAttribute('aria-valuetext')==='medium'`);
+	const r = await b.box(slider);
+	const y = r.y + r.height / 2;
+	for (const sel of [
+		"[data-composer-footer] [data-providers-name]",
+		`${picker} > span`,
+		'[data-figure="context"] [data-figure-value]',
+	]) {
+		const box = await b.box(sel);
+		assert.ok(Math.abs(box.y + box.height / 2 - y) < 1, `footer row is centred: ${sel}`);
+	}
+	const dispatch = (type: string, x: number) =>
+		b.call("Input.dispatchMouseEvent", {
+			type,
+			x,
+			y,
+			button: "left",
+			buttons: type === "mouseReleased" ? 0 : 1,
+			clickCount: 1,
+		});
+	await dispatch("mousePressed", r.x + r.width / 2);
+	await dispatch("mouseMoved", r.x + 6);
+	await b.wait(`${label}.dataset.tswyPreview==='off'`);
+	await dispatch("mouseMoved", r.x + r.width - 5);
+	await b.wait(`${label}.dataset.tswyPreview==='max'`);
+	assert.equal((await b.box(slider)).x, r.x);
+	assert.match(await b.evaluate<string>(`${label}.textContent`), /medium/);
+	await dispatch("mouseReleased", r.x + r.width - 5);
+	await b.wait(`${label}.innerText==='max' && !${label}.dataset.tswyPreview`);
+	await b.evaluate(`${field}.focus()`);
+	for (const type of ["keyDown", "keyUp"])
+		await b.call("Input.dispatchKeyEvent", { type, key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+	await b.wait(`${label}.innerText==='xhigh' && !${label}.dataset.tswyPreview`);
+	await b.click(picker);
+	await b.wait(`!!document.querySelector('[data-providers-level="medium"]')`);
+	await b.click('[data-providers-level="medium"]');
+	await b.wait(`${field}.getAttribute('aria-valuetext')==='medium' && ${label}.dataset.tswyLevel==='🤔'`);
+}

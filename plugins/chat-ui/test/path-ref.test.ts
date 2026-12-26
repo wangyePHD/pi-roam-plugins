@@ -91,12 +91,12 @@ it("file path in an answer is a blue inline link, without the filled chip box", 
 		label: Record<string, string>;
 		visibleLabel: string;
 		linkColor: string;
-		codeBg: string;
+		code: Record<string, string>;
 		text: string;
 		composerChip: boolean;
 	}>(`(() => {
 		const outer=document.querySelector('[data-transcript-markdown] [data-mention-open="pi.files.file"]'), chip=outer.querySelector('[data-chip-kind="mention"]'), label=chip.querySelector('[data-file-chip="name"]'), icon=chip.firstElementChild, cs=e=>getComputedStyle(e), read=e=>{const c=cs(e);return{display:c.display,color:c.color,bg:c.backgroundColor,border:c.borderTopWidth,borderBottom:c.borderBottomWidth,radius:c.borderRadius,shadow:c.boxShadow,padding:c.padding,fontSize:c.fontSize,fontFamily:c.fontFamily,lineHeight:c.lineHeight,cursor:c.cursor,decoration:c.textDecorationLine,decorationColor:c.textDecorationColor}};
-		return {tag:outer.tagName,outer:read(outer),chip:read(chip),icon:cs(icon).display,label:read(label),visibleLabel:label.innerText.trim(),linkColor:cs(document.querySelector('[data-transcript-markdown] a')).color,codeBg:cs(document.querySelector('[data-transcript-markdown] p code')).backgroundColor,text:outer.innerText,composerChip:!!document.querySelector('[data-composer] [data-chip-kind]')};
+		return {tag:outer.tagName,outer:read(outer),chip:read(chip),icon:cs(icon).display,label:read(label),visibleLabel:label.innerText.trim(),linkColor:cs(document.querySelector('[data-transcript-markdown] a')).color,code:read(document.querySelector('[data-transcript-markdown] p code')),text:outer.innerText,composerChip:!!document.querySelector('[data-composer] [data-chip-kind]')};
 	})()`);
 	assert.equal(info.tag, "BUTTON");
 	assert.equal(info.outer.display, "inline-block");
@@ -118,7 +118,9 @@ it("file path in an answer is a blue inline link, without the filled chip box", 
 	assert.ok(Math.abs(parseFloat(info.label.lineHeight) - 25.2) < 0.1, info.label.lineHeight);
 	assert.equal(info.visibleLabel, shot);
 	assert.ok(info.text.includes(`@${shot}`), "native accessible and copy text remains in the DOM");
-	assert.notEqual(info.codeBg, "rgba(0, 0, 0, 0)", "ordinary inline code keeps its subtle background");
+	assert.equal(info.code.bg, "rgba(0, 0, 0, 0)", "ordinary inline code uses ink instead of a filled pill");
+	assert.equal(info.code.border, "0px");
+	assert.notEqual(info.code.color, info.linkColor, "code remains visually distinct from a file link");
 	await b.screenshot(join(import.meta.dirname, "..", "docs", "screenshots", "stage5-file-links.png"));
 	assert.deepEqual(server.errors, []);
 });

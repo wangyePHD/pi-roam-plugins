@@ -634,29 +634,36 @@
 	color: var(--semantic-color-text-primary);
 }
 
+/* Elanor and Framelift paint a second square on ::before. The native button itself is the only surface. */
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-composer-field]
-	:is([data-composer-send], [data-composer-stop]) {
-	color: var(--semantic-color-icon-on-inverse-fill, var(--semantic-color-text-on-primary-fill));
-	background: var(--semantic-color-background-fill-inverse, var(--semantic-color-text-primary));
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-composer-field]
-	[data-composer-send]:not(:disabled):not([data-disabled]):is(:hover, :focus-visible),
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-composer-field]
-	[data-composer-stop]:is(:hover, :focus-visible) {
-	background: var(--semantic-color-background-fill-inverse-hover, var(--semantic-color-text-primary));
-	color: var(--semantic-color-icon-on-inverse-fill, var(--semantic-color-text-on-primary-fill));
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-composer-field]
-	[data-composer-send]:is(:disabled, [data-disabled]) {
-	color: var(--semantic-color-icon-secondary);
-	background: color-mix(in srgb, var(--semantic-color-text-secondary) 14%, transparent);
-	opacity: 1;
+	[data-icon-button]:is([data-composer-send], [data-composer-stop]) {
+	/* biome-ignore lint/correctness/noUnknownProperty: reset Framelift’s global superellipse on supporting browsers. */
+	corner-shape: round;
+	border-radius: 50%;
+	&::before {
+		content: none;
+	}
+	&:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+		color: var(--semantic-color-background-canvas);
+		background: var(--semantic-color-text-primary);
+		&:hover {
+			background: color-mix(
+				in srgb,
+				var(--semantic-color-text-primary) 86%,
+				var(--semantic-color-background-canvas)
+			);
+		}
+	}
+	&:focus-visible {
+		outline: 2px solid var(--semantic-color-focus-halo, Highlight);
+		outline-offset: 2px;
+	}
+	&:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+		color: var(--semantic-color-icon-secondary);
+		background: color-mix(in srgb, var(--semantic-color-text-secondary) 14%, transparent);
+		opacity: 1;
+	}
 }
 
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
@@ -1105,7 +1112,7 @@
 		background: color-mix(in srgb, var(--semantic-color-text-primary) 5%, var(--semantic-color-background-canvas));
 		padding: 10px 16px;
 		line-height: 1.52;
-		& > :first-child > div > p {
+		& > :first-child > div > :where(p) {
 			text-wrap: pretty;
 		}
 	}

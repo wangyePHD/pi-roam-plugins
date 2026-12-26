@@ -79,6 +79,8 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 		};
 	}, [docked]);
 	const { root, sections } = model;
+	// Limits portals into the rail foot, not the Projects list. Keep its single subscription mounted across tabs.
+	const Limits = sections.find(({ part, slot }) => slot === "body" && part === "local.limits.rings")?.component;
 	const links = useLinks();
 	const [searching, setSearching] = useState(false);
 	const [making, setMaking] = useState(false);
@@ -110,6 +112,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 				closeGlobal();
 			}}
 		>
+			{Limits && <Limits model={tree} root={root} />}
 			<div className={styles.actions} data-coding-rail-actions="">
 				<Button
 					className={styles.action}
@@ -228,7 +231,7 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 				) : (
 					<ProjectCounts root={root}>
 						{sections.map(({ part, slot, title, component: Section }) =>
-							slot !== "body" || bottom(part) ? null : (
+							slot !== "body" || bottom(part) || part === "local.limits.rings" ? null : (
 								<section className={styles.section} data-coding-section={part} key={part}>
 									{title === undefined ? null : (
 										<Heading className={styles.sectionTitle} level={3} size={6}>

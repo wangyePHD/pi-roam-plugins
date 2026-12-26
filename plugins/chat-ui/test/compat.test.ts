@@ -89,10 +89,17 @@ it(
 				bubble: string;
 				bubbleBg: string;
 				codeBg: string;
+				canvas: string;
 				radius: string;
 				background: string;
 			}>(
-				`(() => {const c=s=>getComputedStyle(document.querySelector(s));return {md:c('[data-transcript-markdown]').color,bubble:c('[data-transcript-user] > :first-child').color,bubbleBg:c('[data-transcript-user] > :first-child').backgroundColor,codeBg:c('[data-code-snippet]').backgroundColor,radius:c('[data-transcript-user] > :first-child').borderRadius,background:getComputedStyle(document.querySelector('[data-pane-body][data-pane="transcript"]')).backgroundColor}})()`,
+				`(() => {const c=s=>getComputedStyle(document.querySelector(s));
+				const probe=document.createElement('span');
+				probe.style.backgroundColor='var(--semantic-color-background-canvas)';
+				document.querySelector('[data-code-snippet]').append(probe);
+				const canvas=getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				return {md:c('[data-transcript-markdown]').color,bubble:c('[data-transcript-user] > :first-child').color,bubbleBg:c('[data-transcript-user] > :first-child').backgroundColor,codeBg:c('[data-code-snippet]').backgroundColor,canvas,radius:c('[data-transcript-user] > :first-child').borderRadius,background:getComputedStyle(document.querySelector('[data-pane-body][data-pane="transcript"]')).backgroundColor}})()`,
 			);
 		const light = await read();
 		await b.screenshot(join(import.meta.dirname, "..", "docs", "screenshots", "stage2-installed-theme-light.png"));
@@ -106,7 +113,10 @@ it(
 		console.log("COMPAT_THEME", JSON.stringify({ light, dark }));
 		assert.notEqual(light.md, dark.md);
 		assert.notEqual(light.bubbleBg, dark.bubbleBg);
-		assert.notEqual(light.codeBg, dark.codeBg);
+		// A translucent code tint is composited over a theme-dependent canvas.
+		assert.notEqual(light.codeBg, "rgba(0, 0, 0, 0)");
+		assert.notEqual(dark.codeBg, "rgba(0, 0, 0, 0)");
+		assert.notEqual(light.canvas, dark.canvas);
 		assert.equal(light.radius, "17px");
 		assert.equal(dark.radius, "17px");
 		assert.deepEqual(server.errors, []);
