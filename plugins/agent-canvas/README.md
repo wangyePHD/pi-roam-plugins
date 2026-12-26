@@ -14,10 +14,14 @@
   narrow ones (close button or Escape). Its **Open subagent conversation** button — or double-clicking a subagent node
   — opens the native `SubagentPane` through `useOpenConversation`; hosts without that opener fall back to a
   `SheetFrame` with the native `Transcript`.
-- While a subagent inspector is open, a bounded summary (first task input, latest visible assistant reply text and
-  latest visible tool call with its status) is read through the official `AgentConversation.entries` method (16 oldest
-  and 32 newest entries, once per selection / run state, never per second and never for unselected nodes). Hidden
-  thinking parts are ignored; a refused, failed or empty read silently hides the summary.
+- Every active node shows a task title and a latest-reply digest, read through the official
+  `AgentConversation.entries` method in bounded windows (6 oldest and 20 newest entries), queued two nodes at a time
+  once when a node appears and once more when its run settles; never on a clock tick, never for archived nodes and
+  never while the canvas is hidden. Hidden thinking parts are ignored; a refused, failed or empty read silently hides
+  that node's digest, and the inspector reuses the same digest without another read.
+- Running nodes carry Agent Room-style live signals: a ticker whose text slides when the step or tool changes, a
+  scanning progress bar, a pulsing status dot, a quiet accent edge, and travelling dots on the connector to Main;
+  reduced-motion users get steady states without animation.
 - The canvas zooms with the wheel or trackpad and with its toolbar, pans by dragging empty space, and fits or resets
   to 100%. Its view is saved per session in a stored page slot. Narrow and phone layouts show the same nodes as a
   vertical tree list.

@@ -20,6 +20,13 @@ export type ConversationSummary = {
 	readonly tool?: { readonly name: string; readonly status: ToolStatus };
 };
 
+/** What a node knows of its transcript digest: loading, ready, or quietly absent. */
+export type NodeDigest = {
+	readonly version: string;
+	readonly status: "loading" | "ready" | "hidden";
+	readonly summary?: ConversationSummary;
+};
+
 type Part = {
 	readonly type?: unknown;
 	readonly text?: unknown;
@@ -135,4 +142,79 @@ export function summarizeEntries(
 
 export function summaryEmpty(summary: ConversationSummary): boolean {
 	return summary.task === undefined && summary.reply === undefined && summary.tool === undefined;
+}
+
+/** Markdown-ish prose lines from text, without fences, code samples, bullets or links. */
+function proseLines(text: string): string[] {
+	return text
+		.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, "\n")
+		.split(/\r?\n/)
+		.map((raw) =>
+			raw
+				.trim()
+				.replace(/^(?:#+|[-*+]\s+|\d+[.)、]\s+)/, "")
+				.replace(/!?\[([^\]\n]+)\]\([^()\n]*\)/g, "$1")
+				.replace(/[`*_~]/g, "")
+				.replace(/\s+/g, " ")
+				.trim(),
+		)
+		.filter((line) => line !== "");
+}
+
+function briefClip(text: string, max: number): string | undefined {
+	const flat = text.replace(/\s+/g, " ").trim();
+	if (flat === "") return undefined;
+	return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+}
+
+const taskBoilerplate =
+	/^(?:在本机完成|中文报告|先读|先阅读|不要|不得|不操作|不修改|不热应用|不安装|主代理|只修改|验证(?:\s|\b)|注意时间|尽量|优先|使用本地依赖|本地依赖|离线|开发模板|Node=|Pi runtime|运行时路径|实际\s|依赖\s|版本\s|npm\b|pnpm\b|npx\b|node\b|tsc\b|biome\b|plugin\s+check\b|https?:\/\/|~?\/|其余细节|具体细节|详细要求|输出格式|要求如下|独立插件可复制)/i;
+
+/** The task as a short headline: the first concrete clause, not boilerplate constraints or setup notes. */
+export function taskDigest(text: string): string | undefined {
+	for (const line of proseLines(text)) {
+		for (const raw of line.split(/[。！？!?；;，,]/)) {
+			const clause = raw.trim();
+			if (clause === "") continue;
+			if (taskBoilerplate.test(clause)) continue;
+			if (/^(?:npm|pnpm|npx|node|tsc|biome|pi-roam|\.\/|git|cd |echo |\$\()/i.test(clause)) continue;
+			if (/^\d+(?:\.\d+)*/.test(clause) || /^[\d.\s()]+$/.test(clause)) continue;
+			if (/^[\w./-]+\.(?:json|ts|tsx|js|mjs|md|css)$/i.test(clause)) continue;
+			if (/(?:package\.json|package-lock|tsconfig|biome|npm install|--ignore-scripts|本地依赖)/i.test(clause))
+				continue;
+			let result = clause
+				.replace(/https?:\/\/\S+/g, " ")
+				.replace(/^(?:(?:请|请你|帮我|帮忙|麻烦)\s*)+/, "")
+				.replace(/^(?:(?:你的)?(?:任务|目标|职责|要求)|task|goal|objective)\s*[:：]\s*/i, "")
+				.replace(/[`'"]/g, "")
+				.replace(/[：:]\s*先读\s*$/i, "")
+				.replace(/\s+/g, " ")
+				.trim();
+			if (result.length < 2) continue;
+			const action = result.match(
+				/^(独立开发|开发|实现|修复|完善|重构|新增|编写|创建|迁移|分析|调研|审计|检查|优化|设计|测试|验证|排查|更新)\s+(.+)$/,
+			);
+			if (action !== null) {
+				let subject = (action[2] ?? "").split(/\s+/)[0]?.trim() ?? "";
+				if (subject === "") continue;
+				if (/^(?:~\/|\/)[\w./-]+$/.test(subject)) subject = subject.split("/").filter(Boolean).at(-1) ?? subject;
+				result = `${action[1] ?? "任务"} ${subject}`;
+			}
+			const clipped = briefClip(result, 54);
+			if (clipped !== undefined) return clipped;
+		}
+	}
+	return undefined;
+}
+
+/** The latest reply as one or two short lines of public prose, skipping planning chatter lines. */
+export function replyDigest(text: string): string | undefined {
+	const lines = proseLines(text);
+	for (const line of lines) {
+		if (/^(?:I (?:need|should|will)|Let me|我(?:先|将|需要|打算|计划))/i.test(line) && lines.length > 1) continue;
+		const sentence = line.split(/[。！？!?]/)[0]?.trim() ?? line;
+		const key = briefClip(sentence === "" ? line : sentence, 88);
+		if (key !== undefined) return key;
+	}
+	return undefined;
 }

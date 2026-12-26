@@ -1,10 +1,11 @@
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import type { RunState } from "@earendil-works/pi-roam/v1/sessions";
 import { CallSplitIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
 import styles from "./canvas.module.css";
 import { messages } from "./messages.ts";
 import { ModelMark } from "./model-mark.tsx";
+import { type NodeDigest, replyDigest, taskDigest } from "./summary.ts";
 
 export type AgentNodeData = {
 	readonly id: string;
@@ -160,6 +161,23 @@ const STATUS_MESSAGE = {
 	unknown: "starting",
 } as const;
 
+/** A slider-like ticker: a changed label slides up through a one-line window, as in Agent Room's progress line. */
+const ActivityTicker = memo(function ActivityTicker({ label }: { readonly label: string }) {
+	const last = useRef(label);
+	const previous = last.current;
+	useEffect(() => {
+		last.current = label;
+	}, [label]);
+	return (
+		<span aria-atomic="true" aria-live="polite" className={styles.tickerWindow} title={label}>
+			<span className={styles.tickerReel} key={label}>
+				{previous !== label ? <span aria-hidden="true">{previous}</span> : null}
+				<span>{label}</span>
+			</span>
+		</span>
+	);
+});
+
 export const AgentNode = memo(function AgentNode({
 	node,
 	x,
@@ -168,6 +186,7 @@ export const AgentNode = memo(function AgentNode({
 	selected,
 	hovered,
 	stacked,
+	digest,
 	onHover,
 	onActivate,
 	onOpenConversation,
@@ -180,6 +199,7 @@ export const AgentNode = memo(function AgentNode({
 	readonly selected: boolean;
 	readonly hovered: boolean;
 	readonly stacked: boolean;
+	readonly digest?: NodeDigest;
 	readonly onHover: (id: string | null) => void;
 	readonly onActivate: (node: AgentNodeData) => void;
 	readonly onOpenConversation: (node: AgentNodeData) => void;
@@ -187,14 +207,14 @@ export const AgentNode = memo(function AgentNode({
 	const { t } = useMessages(messages);
 	const status = statusKey(node.run, node.lastActivityAt);
 	const known = status !== "unknown";
+	const busy = node.run?.kind === "busy";
 	const label = t(STATUS_MESSAGE[status]);
 	const detail = statusDetail(node.run);
 	const thinkingLabel = node.thinking === undefined ? undefined : t(THINKING_MESSAGE[node.thinking]);
 	const modelLine = [node.modelWords ?? node.modelId, thinkingLabel].filter((part) => part !== undefined).join(" · ");
-	const work = node.run?.kind === "busy" ? node.run.work : undefined;
-	const elapsed =
-		node.run?.kind === "busy" && work !== undefined && now > 0 ? formatElapsed(now - work.startedAt) : undefined;
-	const relative = node.run?.kind === "busy" && now > 0 ? relativeOf(now, node.lastActivityAt) : undefined;
+	const work = busy ? node.run?.work : undefined;
+	const elapsed = busy && work !== undefined && now > 0 ? formatElapsed(now - work.startedAt) : undefined;
+	const relative = busy && now > 0 ? relativeOf(now, node.lastActivityAt) : undefined;
 	const relativeText =
 		relative === undefined
 			? undefined
@@ -220,7 +240,22 @@ export const AgentNode = memo(function AgentNode({
 	if (lastActivityLabel !== undefined) metaParts.push(t("lastActive", lastActivityLabel));
 	const meta = metaParts.join(" · ");
 
-	const lines: string[] = [node.kind === "main" ? t("main") : node.name];
+	const summary = digest?.status === "ready" ? digest.summary : undefined;
+	const taskTitle = summary?.task === undefined ? undefined : taskDigest(summary.task);
+	const reply = summary?.reply === undefined ? undefined : replyDigest(summary.reply);
+	const loadingDigest = digest?.status === "loading";
+	const activityLabel = !busy
+		? label
+		: work === undefined
+			? t("workingStep")
+			: work.step.kind === "tools"
+				? detail === undefined
+					? t("tools")
+					: `${t("tools")} · ${detail}`
+				: t(STEP_MESSAGE[work.step.kind]);
+	const nodeName = node.kind === "main" ? t("main") : node.name;
+
+	const lines: string[] = [nodeName];
 	if (modelLine !== "") {
 		const ids =
 			node.modelId === undefined
@@ -230,8 +265,11 @@ export const AgentNode = memo(function AgentNode({
 	}
 	if (node.provider !== undefined) lines.push(`${t("provider")}: ${node.provider}`);
 	if (known) lines.push(`${t("statusLabel")}: ${label}${elapsed === undefined ? "" : ` · ${elapsed}`}`);
-	if (node.run?.kind === "busy" && node.run.work?.step.kind === "tools") {
-		if (detail !== undefined) lines.push(`${t("currentTools")}: ${detail}`);
+	if (busy && detail !== undefined) lines.push(`${t("currentTools")}: ${detail}`);
+	if (taskTitle !== undefined) lines.push(`${t("summaryTask")}: ${summary?.task ?? taskTitle}`);
+	if (reply !== undefined) lines.push(`${t("summaryReply")}: ${summary?.reply ?? reply}`);
+	if (summary?.tool !== undefined) {
+		lines.push(`${t("summaryTool")}: ${summary.tool.name} · ${t(TOOL_STATUS_MESSAGE[summary.tool.status])}`);
 	}
 	if (work !== undefined && work.rounds > 0) lines.push(t("rounds", work.rounds));
 	if (startedLabel !== undefined) lines.push(`${t("roundStarted")}: ${formatClock(work?.startedAt ?? 0, true)}`);
@@ -255,13 +293,14 @@ export const AgentNode = memo(function AgentNode({
 	const style = stacked ? undefined : { transform: `translate3d(${x}px, ${y}px, 0)` };
 	return (
 		<button
-			aria-label={`${node.kind === "main" ? t("main") : node.name}${known ? ` · ${label}` : ""}${
+			aria-label={`${nodeName}${known ? ` · ${label}` : ""}${
 				thinkingLabel === undefined ? "" : ` · ${thinkingLabel}`
 			}${node.kind === "subagent" ? ` · ${t("hint")}` : ""}`}
 			aria-pressed={selected}
 			className={styles.node}
 			data-agent-kind={node.kind}
 			data-agent-node={node.id}
+			data-digest-state={digest?.status}
 			data-hovered={hovered || undefined}
 			data-run-kind={node.run?.kind}
 			data-selected={selected || undefined}
@@ -283,7 +322,7 @@ export const AgentNode = memo(function AgentNode({
 				<ModelMark model={node.model} />
 				<span className={styles.titleBlock}>
 					<span className={styles.nameRow}>
-						<span className={styles.nodeName}>{node.kind === "main" ? t("main") : node.name}</span>
+						<span className={styles.nodeName}>{nodeName}</span>
 						{node.forked ? (
 							<span
 								aria-label={t("forked")}
@@ -299,22 +338,56 @@ export const AgentNode = memo(function AgentNode({
 					{modelLine !== "" ? <span className={styles.modelWords}>{modelLine}</span> : null}
 				</span>
 			</span>
-			{known ? (
-				<span className={styles.statusLine}>
-					<span aria-hidden="true" className={styles.statusDot} data-status={status} />
-					<span className={styles.statusText} data-agent-status-label>
-						{label}
-					</span>
-					{elapsed !== undefined ? (
-						<span className={styles.elapsed} data-agent-elapsed>
-							{elapsed}
-						</span>
-					) : null}
+			{loadingDigest ? (
+				<span aria-hidden="true" className={styles.digestSkeleton} data-agent-digest="loading">
+					<i />
+					<i />
 				</span>
 			) : null}
-			{detail !== undefined ? (
+			{taskTitle !== undefined ? (
+				<span className={styles.taskTitle} data-agent-task="" title={summary?.task}>
+					{taskTitle}
+				</span>
+			) : null}
+			{known ? (
+				busy ? (
+					<span className={styles.activity} data-agent-activity={status}>
+						<span className={styles.activityLine}>
+							<span aria-hidden="true" className={styles.statusDot} data-status={status} />
+							<ActivityTicker label={activityLabel} />
+							{elapsed !== undefined ? (
+								<span className={styles.elapsed} data-agent-elapsed>
+									{elapsed}
+								</span>
+							) : null}
+						</span>
+						<span
+							aria-label={`${nodeName} · ${activityLabel}`}
+							aria-valuetext={activityLabel}
+							className={styles.scanTrack}
+							data-agent-scan=""
+							role="progressbar"
+						>
+							<i />
+						</span>
+					</span>
+				) : (
+					<span className={styles.statusLine}>
+						<span aria-hidden="true" className={styles.statusDot} data-status={status} />
+						<span className={styles.statusText} data-agent-status-label>
+							{label}
+						</span>
+					</span>
+				)
+			) : null}
+			{!busy && detail !== undefined ? (
 				<span className={styles.detail} data-agent-detail data-status={status} title={detail}>
 					{detail}
+				</span>
+			) : null}
+			{reply !== undefined ? (
+				<span className={styles.digest} data-agent-reply="" title={summary?.reply}>
+					{reply}
 				</span>
 			) : null}
 			{meta !== "" ? (
@@ -330,3 +403,10 @@ export const AgentNode = memo(function AgentNode({
 		</button>
 	);
 });
+
+const TOOL_STATUS_MESSAGE = {
+	done: "toolDone",
+	failed: "toolFailed",
+	running: "toolRunning",
+	unknown: "toolUnknown",
+} as const;

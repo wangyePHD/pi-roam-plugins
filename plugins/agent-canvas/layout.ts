@@ -2,10 +2,10 @@
 // order the caller gives (never by activity, so a status report never moves a node). Pure arithmetic: no DOM, easy to
 // test. All measures are world pixels; the view's zoom and pan live in the canvas.
 
-export const MAIN_W = 232;
-export const MAIN_H = 148;
-export const SUB_W = 240;
-export const SUB_H = 156;
+export const MAIN_W = 240;
+export const MAIN_H = 168;
+export const SUB_W = 252;
+export const SUB_H = 184;
 export const PAD = 36;
 export const COL_GAP = 112;
 export const ROW_GAP = 18;

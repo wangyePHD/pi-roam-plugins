@@ -20,7 +20,7 @@ import { waitFor } from "@testing-library/dom";
 import { AgentCanvas } from "../canvas.tsx";
 import { compareConversation, layoutAgents } from "../layout.ts";
 import { formatClock, formatElapsed, relativeOf, statusDetail, statusKey } from "../nodes.tsx";
-import { summarizeEntries, summaryEmpty } from "../summary.ts";
+import { replyDigest, summarizeEntries, summaryEmpty, taskDigest } from "../summary.ts";
 import web from "../web.tsx";
 
 const pi = ids.workspace("pi");
@@ -123,6 +123,21 @@ it("summarizes the first task, latest visible reply and latest tool status from 
 	} as unknown as EntryRecord;
 	assert.deepEqual(summarizeEntries([], [onlyCall], true), { tool: { name: "bash", status: "running" } });
 	assert.deepEqual(summarizeEntries([], [onlyCall], false), { tool: { name: "bash", status: "unknown" } });
+	assert.equal(taskDigest("请帮我实现画布进度特效。其余细节..."), "实现画布进度特效");
+	assert.equal(taskDigest("**任务：** 检查侧边栏渲染"), "检查侧边栏渲染");
+	assert.equal(taskDigest("```ts\nconst secret = 1;\n```\n修复节点标题"), "修复节点标题");
+	assert.equal(
+		taskDigest(
+			"在本机完成开发，中文报告。先读用户指定参考源码和现有实现。Pi runtime 路径见 /tmp/rt，开发模板 ~/Projects/pi-roam-sidebar (1.11.0 依赖，实际 1.10.0)，Node=node。不要安装第三方插件、不操作真实会话、不修改核心。只修改分配的文件。验证 tsc、biome、plugin check/测试。注意时间，优先可执行。独立开发 ~/Projects/pi-roam-auto-title，插件 tswy.auto-title。",
+		),
+		"独立开发 pi-roam-auto-title",
+	);
+	assert.equal(taskDigest("负责分支需求：先读 https://github.com/example/repo"), "负责分支需求");
+	assert.equal(
+		replyDigest("Let me inspect the file.\n已完成节点进度条，并补充了测试。"),
+		"已完成节点进度条，并补充了测试",
+	);
+	assert.equal(replyDigest("```\ncode only\n```"), undefined);
 	assert.equal(summaryEmpty(summarizeEntries([], [], false)), true);
 	const long = summarizeEntries(
 		[{ kind: "pi.user", model: [{ role: "user", content: "x".repeat(700) }] } as unknown as EntryRecord],
@@ -356,7 +371,10 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		for (const [id, status] of Object.entries(expected)) {
 			assert.equal(node(id)?.dataset.status, status, `node ${id}`);
 		}
-		assert.equal(node("3")?.querySelector("[data-agent-detail]")?.textContent, "edit, read");
+		assert.match(node("3")?.querySelector("[data-agent-activity]")?.textContent ?? "", /Using tools · edit, read/);
+		assert.ok(node("3")?.querySelector("[data-agent-scan][role='progressbar']"));
+		assert.ok(get('[data-agent-edge-motion="3"]'), "a running subagent's connector carries the travelling dots");
+		assert.equal(get('[data-agent-edge-motion="8"]'), null, "a settled subagent's connector does not");
 		assert.ok(node("3")?.querySelector("[data-agent-fork]"));
 		assert.equal(node("3")?.querySelector("[data-agent-location]")?.textContent, "m2 · /project");
 		assert.equal(node("2")?.querySelector("[data-agent-location]"), null);
@@ -408,7 +426,9 @@ it("renders live subagent states, updates without moving layout, folds archived 
 			moreAfter: false,
 		});
 		await waitFor(() => assert.equal(node("2")?.dataset.status, "tools"));
-		assert.equal(node("2")?.querySelector("[data-agent-detail]")?.textContent, "bash");
+		await waitFor(() =>
+			assert.match(node("2")?.querySelector("[data-agent-activity]")?.textContent ?? "", /Using tools · bash/),
+		);
 		assert.equal(node("3")?.style.transform, before3);
 		assert.equal(node("4")?.style.transform, before4);
 		// A new subagent joins after the existing ones; existing subagent positions stay put.
@@ -420,6 +440,27 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		assert.equal(node("3")?.style.transform, before3);
 		assert.equal(node("4")?.style.transform, before4);
 		assert.equal(get("[data-agent-count='done']")?.dataset.count, "2");
+
+		// Full task titles and latest-reply digests arrive for every active node through the bounded queue, each
+		// conversation read once per phase; the clock ticks and status updates never re-read them.
+		await waitFor(() =>
+			assert.equal(node("3")?.querySelector("[data-agent-task]")?.textContent, "Fix the failing tests"),
+		);
+		assert.equal(node("3")?.querySelector("[data-agent-reply]")?.textContent, "I fixed the tests.");
+		await waitFor(() =>
+			assert.equal(node("9")?.querySelector("[data-agent-task]")?.textContent, "Fix the failing tests"),
+		);
+		await waitFor(() =>
+			assert.equal(node("main")?.querySelector("[data-agent-task]")?.textContent, "Fix the failing tests"),
+		);
+		await waitFor(() =>
+			assert.equal(node("10")?.querySelector("[data-agent-task]")?.textContent, "Fix the failing tests"),
+		);
+		assert.ok(!(node("3")?.textContent ?? "").includes("hidden reasoning"));
+		await waitFor(() => assert.equal(entryReads, 20, "9 initial nodes plus the newcomer, two bounded pages each"));
+		const readsAfterDigest = entryReads;
+		await new Promise((resolve) => setTimeout(resolve, 1200));
+		assert.equal(entryReads, readsAfterDigest, "no transcript request is made on the one-second clock");
 
 		archived.set({ rows: [], moreAfter: false });
 		await new Promise((resolve) => setTimeout(resolve, 50));
@@ -450,7 +491,7 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		await waitFor(() => assert.equal(detail("task"), "Fix the failing tests"));
 		assert.equal(detail("reply"), "I fixed the tests.");
 		assert.equal(detail("tool"), "edit · Failed");
-		assert.equal(entryReads, 2, "opening one inspector reads its conversation once (first and recent pages)");
+		assert.equal(entryReads, readsAfterDigest, "opening the inspector reuses the loaded digest without another read");
 		assert.ok(!inspector.textContent?.includes("hidden reasoning"), "hidden thinking is never shown");
 		await page.user.click(get<HTMLButtonElement>("[data-agent-open-conversation]")!);
 		assert.equal(opened.length, 1);
@@ -472,7 +513,7 @@ it("renders live subagent states, updates without moving layout, folds archived 
 		assert.equal(detail("step"), "Thinking");
 		assert.equal(detail("rounds"), "2 rounds");
 		assert.equal(get("[data-agent-open-conversation]"), null);
-		assert.equal(entryReads, 2, "selecting the main node reads no transcript");
+		assert.equal(entryReads, readsAfterDigest, "selecting the main node reads no transcript");
 		assert.equal(node("main")?.dataset.selected, "true");
 		assert.match(get("[data-agent-canvas]")?.textContent ?? "", /Main selected/);
 		await page.user.click(get<HTMLButtonElement>("[data-agent-inspector-close]")!);

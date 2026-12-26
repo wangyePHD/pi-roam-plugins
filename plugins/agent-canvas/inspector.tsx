@@ -1,9 +1,5 @@
 import type { SessionId } from "@earendil-works/pi-roam/v1";
-import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
-import { AgentConversation } from "@earendil-works/pi-roam/v1/sessions";
-import type { EntryRecord } from "@earendil-works/pi-roam/v1/web";
-import { CloseIcon, OpenInNewIcon, useAction, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useRef, useState } from "react";
+import { CloseIcon, OpenInNewIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import styles from "./canvas.module.css";
 import { messages } from "./messages.ts";
 import { ModelMark } from "./model-mark.tsx";
@@ -16,7 +12,7 @@ import {
 	STEP_MESSAGE,
 	THINKING_MESSAGE,
 } from "./nodes.tsx";
-import { type ConversationSummary, summarizeEntries, summaryEmpty } from "./summary.ts";
+import type { NodeDigest } from "./summary.ts";
 
 type Row = { readonly key: string; readonly label: string; readonly value: string; readonly wrap?: boolean };
 
@@ -27,66 +23,13 @@ const TOOL_STATUS_MESSAGE = {
 	unknown: "toolUnknown",
 } as const;
 
-/**
- * Reads a tiny bounded window of the selected subagent's transcript (first inputs, newest entries) once, through the
- * official `AgentConversation.entries` method, only while this inspector is mounted. Visible text and tool names only:
- * hidden thinking parts are never read. A refused, failed or empty read simply shows nothing.
- */
-function TranscriptSummary({
-	session,
-	conversation,
-	running,
-}: {
-	readonly session: SessionId;
-	readonly conversation: ConversationKey;
-	readonly running: boolean;
-}) {
+/** The bounded digest already loaded for this node by the canvas: no second transcript read when the panel opens. */
+function SummarySection({ digest }: { readonly digest?: NodeDigest }) {
 	const { t } = useMessages(messages);
-	const hold = useHeld(AgentConversation, { session, conversation }, []);
-	const action = useAction(hold.kind === "ready" ? hold.held : undefined);
-	const runRef = useRef(action.run);
-	runRef.current = action.run;
-	const reader = hold.kind === "ready" ? hold.held.can.read : undefined;
-	const [state, setState] = useState<
-		| { readonly kind: "loading" }
-		| { readonly kind: "hidden" }
-		| { readonly kind: "ready"; readonly summary: ConversationSummary }
-	>({ kind: "loading" });
-	useEffect(() => {
-		if (reader === undefined) {
-			setState({ kind: "hidden" });
-			return;
-		}
-		let current = true;
-		setState({ kind: "loading" });
-		void runRef
-			.current(async (ctx) => {
-				const [first, recent] = await Promise.all([
-					reader.entries({ order: "ascending", limit: 16 }, ctx),
-					reader.entries({ order: "descending", limit: 32 }, ctx),
-				]);
-				return summarizeEntries(first.items as EntryRecord[], recent.items as EntryRecord[], running);
-			})
-			.then((answer) => {
-				if (!current) return;
-				if (answer.kind === "done" && answer.value !== undefined && !summaryEmpty(answer.value)) {
-					setState({ kind: "ready", summary: answer.value });
-				} else {
-					setState({ kind: "hidden" });
-				}
-			})
-			.catch(() => {
-				if (current) setState({ kind: "hidden" });
-			});
-		return () => {
-			current = false;
-		};
-	}, [reader, running]);
-
-	if (state.kind === "hidden") return null;
+	if (digest === undefined || digest.status === "hidden") return null;
+	const summary = digest.status === "ready" ? digest.summary : undefined;
 	const rows: Row[] = [];
-	if (state.kind === "ready") {
-		const { summary } = state;
+	if (summary !== undefined) {
 		if (summary.task !== undefined)
 			rows.push({ key: "task", label: t("summaryTask"), value: summary.task, wrap: true });
 		if (summary.reply !== undefined) {
@@ -100,47 +43,51 @@ function TranscriptSummary({
 			});
 		}
 	}
-	return (
-		<section aria-label={t("summaryTitle")} className={styles.summary} data-agent-summary="">
-			<h3 className={styles.sectionTitle}>{t("summaryTitle")}</h3>
-			{state.kind === "loading" ? (
+	if (digest.status === "loading") {
+		return (
+			<section aria-label={t("summaryTitle")} className={styles.summary} data-agent-summary="">
+				<h3 className={styles.sectionTitle}>{t("summaryTitle")}</h3>
 				<p className={styles.summaryLoading} data-agent-summary-loading="">
 					{t("summaryLoading")}
 				</p>
-			) : (
-				<dl className={styles.details}>
-					{rows.map((row) => (
-						<div className={styles.detailRow} data-detail={row.key} key={row.key}>
-							<dt className={styles.detailLabel}>{row.label}</dt>
-							<dd
-								className={
-									row.wrap === true ? `${styles.detailValue} ${styles.detailWrap}` : styles.detailValue
-								}
-								title={row.value}
-							>
-								{row.value}
-							</dd>
-						</div>
-					))}
-				</dl>
-			)}
+			</section>
+		);
+	}
+	if (rows.length === 0) return null;
+	return (
+		<section aria-label={t("summaryTitle")} className={styles.summary} data-agent-summary="">
+			<h3 className={styles.sectionTitle}>{t("summaryTitle")}</h3>
+			<dl className={styles.details}>
+				{rows.map((row) => (
+					<div className={styles.detailRow} data-detail={row.key} key={row.key}>
+						<dt className={styles.detailLabel}>{row.label}</dt>
+						<dd
+							className={row.wrap === true ? `${styles.detailValue} ${styles.detailWrap}` : styles.detailValue}
+							title={row.value}
+						>
+							{row.value}
+						</dd>
+					</div>
+				))}
+			</dl>
 		</section>
 	);
 }
 
 /**
  * The selected node's complete, read-only inspector. It sits beside or below the canvas (never over its controls),
- * closes with its button or Escape, and loads the transcript summary only for a subagent while mounted.
+ * closes with its button or Escape, and shows the digest the canvas already loaded for this node.
  */
 export function Inspector({
 	node,
 	now,
-	session,
+	digest,
 	onClose,
 	onOpenConversation,
 }: {
 	readonly node: AgentNodeData;
 	readonly now: number;
+	readonly digest?: NodeDigest;
 	readonly session: SessionId;
 	readonly onClose: () => void;
 	readonly onOpenConversation: (node: AgentNodeData) => void;
@@ -267,23 +214,17 @@ export function Inspector({
 						</div>
 					))}
 				</dl>
+				<SummarySection digest={digest} />
 				{node.kind === "subagent" ? (
-					<>
-						<TranscriptSummary
-							conversation={node.id as ConversationKey}
-							running={node.run?.kind === "busy"}
-							session={session}
-						/>
-						<button
-							className={styles.openConversation}
-							data-agent-open-conversation=""
-							onClick={() => onOpenConversation(node)}
-							type="button"
-						>
-							<OpenInNewIcon aria-hidden="true" />
-							<span>{t("openConversation")}</span>
-						</button>
-					</>
+					<button
+						className={styles.openConversation}
+						data-agent-open-conversation=""
+						onClick={() => onOpenConversation(node)}
+						type="button"
+					>
+						<OpenInNewIcon aria-hidden="true" />
+						<span>{t("openConversation")}</span>
+					</button>
 				) : null}
 			</div>
 		</aside>

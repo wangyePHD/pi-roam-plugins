@@ -1,5 +1,5 @@
 import { NO_TIME, type SessionId } from "@earendil-works/pi-roam/v1";
-import type { Location, ModelChoice } from "@earendil-works/pi-roam/v1/harness";
+import type { ConversationKey, Location, ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import type { ConversationSetting, SubagentRow } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	AddIcon,
@@ -29,6 +29,7 @@ import {
 import styles from "./canvas.module.css";
 import { Connectors } from "./connectors.tsx";
 import { ChildSheet } from "./details.tsx";
+import { DigestWorkers, digestSpec, useNodeDigests } from "./digests.tsx";
 import { Inspector } from "./inspector.tsx";
 import { compareConversation, layoutAgents } from "./layout.ts";
 import { messages } from "./messages.ts";
@@ -250,6 +251,22 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 		for (const row of archivedRows) map.set(row.conversation, row);
 		return map;
 	}, [activeRows, archivedRows]);
+
+	// Bounded digests for active nodes: first task, latest visible reply and tool, read once per node phase, queued two
+	// at a time while the canvas shows. The inspector reuses these summaries instead of reading again.
+	const digestSpecs = useMemo(
+		() =>
+			nodes
+				.map((node) => {
+					const conversation = node.id === "main" ? mainKey : (node.id as ConversationKey);
+					if (conversation === undefined) return "";
+					return digestSpec(node.id, conversation, node.run?.kind === "busy");
+				})
+				.filter((part) => part !== "")
+				.join("\u001e"),
+		[nodes, mainKey],
+	);
+	const { digests, workers: digestWorkers, onDone: onDigestDone } = useNodeDigests(digestSpecs, shown);
 
 	// One clock for the canvas, only while shown and something runs; idle nodes receive `now` as 0 and memo skips them.
 	const [now, setNow] = useState(() => Date.now());
@@ -545,6 +562,7 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 						<div className={styles.stackInner}>
 							{nodes.map((node) => (
 								<AgentNode
+									digest={digests.get(node.id)}
 									hovered={hovered === node.id}
 									key={node.id}
 									node={node}
@@ -586,6 +604,7 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 									if (box === undefined) return null;
 									return (
 										<AgentNode
+											digest={digests.get(node.id)}
 											hovered={hovered === node.id}
 											key={node.id}
 											node={node}
@@ -611,6 +630,7 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 				)}
 				{showInspector && selectedNode !== undefined ? (
 					<Inspector
+						digest={digests.get(selectedNode.id)}
 						key={selectedNode.id}
 						node={selectedNode}
 						now={selectedNode.run?.kind === "busy" ? now : 0}
@@ -720,6 +740,7 @@ export function AgentCanvas({ session }: { readonly session: SessionId }) {
 				</div>
 			</footer>
 
+			<DigestWorkers onDone={onDigestDone} requests={digestWorkers} session={session} />
 			{sheetChild !== null ? (
 				<ChildSheet child={sheetChild} close={() => setSheetChild(null)} session={session} />
 			) : null}

@@ -154,9 +154,25 @@
 	opacity: 1;
 }
 
+.edgeMotion {
+	fill: none;
+	stroke: var(--canvas-text);
+	stroke-linecap: round;
+	stroke-width: 2.2;
+	stroke-dasharray: 4 25;
+	opacity: 0.78;
+	pointer-events: none;
+}
+
 @keyframes edgeFlow {
 	to {
 		stroke-dashoffset: -18;
+	}
+}
+
+@keyframes edgeTravel {
+	to {
+		stroke-dashoffset: -58;
 	}
 }
 
@@ -169,9 +185,9 @@
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
+	gap: 0.26rem;
 	margin: 0;
-	padding: 0.58rem 0.7rem;
+	padding: 0.52rem 0.68rem;
 	overflow: hidden;
 	color: var(--canvas-text);
 	background: var(--canvas-surface);
@@ -189,13 +205,25 @@
 }
 
 .node[data-agent-kind="main"] {
-	inline-size: 232px;
-	block-size: 148px;
+	inline-size: 240px;
+	block-size: 168px;
 }
 
 .node[data-agent-kind="subagent"] {
-	inline-size: 240px;
-	block-size: 156px;
+	inline-size: 252px;
+	block-size: 184px;
+}
+
+/* A busy node keeps a quiet accent edge; motion lives in the ticker, scan bar and travelling connector dots. */
+.node[data-run-kind="busy"] {
+	border-color: color-mix(in srgb, var(--canvas-accent) 36%, var(--canvas-border));
+	background: color-mix(in srgb, var(--canvas-accent) 3%, var(--canvas-surface));
+}
+
+.node[data-selected] {
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--canvas-accent) 45%, transparent),
+		0 1px 2px color-mix(in srgb, var(--canvas-text) 7%, transparent);
 }
 
 .node:hover {
@@ -355,6 +383,194 @@
 	opacity: 0.92;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.taskTitle {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--canvas-text);
+	font-size: 0.75rem;
+	font-weight: 550;
+	line-height: 1.25;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.digest {
+	display: -webkit-box;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--canvas-muted);
+	font-size: 0.71rem;
+	line-height: 1.32;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.digestSkeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 0.28rem;
+	min-inline-size: 0;
+}
+
+.digestSkeleton i {
+	display: block;
+	overflow: hidden;
+	block-size: 0.55rem;
+	border-radius: 0.25rem;
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--canvas-text) 7%, transparent),
+		color-mix(in srgb, var(--canvas-text) 16%, transparent),
+		color-mix(in srgb, var(--canvas-text) 7%, transparent)
+	);
+	background-size: 200% 100%;
+}
+
+.digestSkeleton i:first-child {
+	inline-size: 68%;
+}
+
+.digestSkeleton i:last-child {
+	inline-size: 92%;
+}
+
+/* Agent Room's live signal: a ticker that slides when the step changes, a scanning bar, and a pulsing status dot. */
+.activity {
+	display: flex;
+	flex-direction: column;
+	gap: 0.18rem;
+	min-inline-size: 0;
+	color: var(--canvas-accent);
+}
+
+.activityLine {
+	display: flex;
+	align-items: center;
+	gap: 0.38rem;
+	min-inline-size: 0;
+	font-size: 0.76rem;
+}
+
+.activity .statusDot {
+	background: var(--canvas-accent);
+}
+
+.tickerWindow {
+	position: relative;
+	flex: 1;
+	min-inline-size: 0;
+	block-size: 1.15rem;
+	overflow: hidden;
+}
+
+.tickerReel {
+	display: block;
+}
+
+.tickerReel > span {
+	display: block;
+	block-size: 1.15rem;
+	overflow: hidden;
+	color: var(--canvas-accent);
+	font-weight: 500;
+	line-height: 1.15rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tickerReel > span[aria-hidden] {
+	display: none;
+}
+
+.activity .elapsed {
+	margin-inline-start: auto;
+}
+
+.scanTrack {
+	display: block;
+	overflow: hidden;
+	block-size: 3px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--canvas-accent) 15%, transparent);
+}
+
+.scanTrack i {
+	display: block;
+	block-size: 100%;
+	inline-size: 45%;
+	border-radius: inherit;
+	background: linear-gradient(
+		95deg,
+		transparent,
+		var(--canvas-accent) 45%,
+		color-mix(in srgb, var(--canvas-accent) 65%, var(--canvas-text)) 80%,
+		var(--canvas-accent)
+	);
+	transform: translateX(55%);
+}
+
+@keyframes scan {
+	from {
+		transform: translateX(-105%);
+	}
+	to {
+		transform: translateX(225%);
+	}
+}
+
+@keyframes tickerRise {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-1.15rem);
+	}
+}
+
+@keyframes statusPulse {
+	to {
+		opacity: 0.35;
+		transform: scale(0.85);
+	}
+}
+
+@keyframes skeletonSweep {
+	from {
+		background-position: 200% 0;
+	}
+	to {
+		background-position: -200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.scanTrack i {
+		animation: scan 1.85s cubic-bezier(0.38, 0.05, 0.5, 0.96) infinite;
+	}
+
+	.tickerReel:has(> span[aria-hidden]) {
+		animation: tickerRise 0.38s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+	}
+
+	.tickerReel > span[aria-hidden] {
+		display: block;
+		opacity: 0.65;
+	}
+
+	.node[data-run-kind="busy"] .statusDot {
+		animation: statusPulse 1.4s ease-in-out infinite alternate;
+	}
+
+	.digestSkeleton i {
+		animation: skeletonSweep 1.8s linear infinite;
+	}
+
+	.edgeMotion {
+		animation: edgeTravel 1.5s linear infinite;
+	}
 }
 
 .emptyNote {
@@ -945,8 +1161,15 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.edge[data-running],
-	.skeleton {
+	.skeleton,
+	.edgeMotion,
+	.scanTrack i,
+	.digestSkeleton i {
 		animation: none;
+	}
+
+	.edgeMotion {
+		opacity: 0;
 	}
 
 	.node {
