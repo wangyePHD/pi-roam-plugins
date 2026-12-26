@@ -1,6 +1,4 @@
-/* The live subagents widget above the composer, in the Pi CLI's monospace tree: a header line (fold chevron, the
- * spinning mark, "Subagents" and the counts) over one row per subagent (`├─ ⠋ name (model · thinking high) · ⟳ 2 ·
- * 12.0s`) with its step under it (`│     ⎿  thinking…`). Elanor's semantic tokens only. */
+/* A compact, clickable status line above the live monospace tree. */
 
 .bar {
 	display: flex;
@@ -56,30 +54,40 @@
 .toggle {
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
-	flex: none;
-	inline-size: 1.15rem;
-	block-size: 1.15rem;
-	padding: 0;
+	gap: 0.4rem;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	min-block-size: 1.6rem;
+	padding: 0.12rem 0.38rem;
 	border: 0;
-	border-radius: 4px;
-	background: none;
+	border-radius: 7px;
+	background: transparent;
 	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary, 500 12px / 1.5 system-ui);
+	font-variant-numeric: tabular-nums;
 	cursor: pointer;
 }
 
-.toggle svg {
+.agentsIcon {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	color: color-mix(in oklab, var(--semantic-color-text-primary) 32%, #8870f5);
+}
+
+.toggle > svg:last-child {
+	flex: none;
 	inline-size: 0.85rem;
 	block-size: 0.85rem;
 	transition: transform var(--semantic-transition-feedback, 120ms ease);
 }
 
-.toggle[aria-expanded="true"] svg {
+.toggle[aria-expanded="true"] > svg:last-child {
 	transform: rotate(90deg);
 }
 
 .toggle:hover {
-	background: var(--live-hover);
+	background: color-mix(in srgb, #8870f5 7%, transparent);
 	color: var(--semantic-color-text-primary);
 }
 
@@ -90,14 +98,14 @@
 
 .title {
 	flex: none;
-	color: var(--semantic-color-text-secondary);
+	color: var(--semantic-color-text-primary);
+	font-size: 0.8rem;
 	font-weight: 600;
-	transition: color var(--semantic-transition-feedback, 120ms ease);
 }
 
-/* Working subagents bring the title forward; at rest it steps back. */
-.title[data-state="running"] {
-	color: var(--semantic-color-text-primary);
+.toggle .meta [data-tone="done"] {
+	color: color-mix(in oklab, var(--semantic-color-text-primary) 43%, #00ab83);
+	font-weight: 550;
 }
 
 .meta {
@@ -253,10 +261,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.toggle svg,
+	.toggle > svg:last-child,
 	.row,
-	.archive,
-	.title {
+	.archive {
 		transition: none;
 	}
 }

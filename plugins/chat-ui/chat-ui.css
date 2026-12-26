@@ -341,15 +341,11 @@
 	[data-transcript-markdown]
 	:not(pre)
 	> code {
-	padding: 0.14em 0.4em;
-	border: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 48%, transparent);
-	border-radius: 5px;
-	background: color-mix(
-		in oklab,
-		var(--semantic-color-background-fill-secondary) 68%,
-		var(--semantic-color-background-canvas)
-	);
-	color: var(--semantic-color-text-code);
+	padding: 0 0.16em;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: color-mix(in oklab, var(--semantic-color-text-primary) 52%, #8754f5);
 	font-family: var(--semantic-font-family-code);
 	font-size: 13px;
 	font-weight: 450;
@@ -363,13 +359,10 @@
 	[data-code-snippet] {
 	max-inline-size: 100%;
 	min-inline-size: 0;
-	border: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 76%, transparent);
+	margin-block: 0.85em;
+	border: 1px solid color-mix(in srgb, #7387e8 20%, transparent);
 	border-radius: 14px;
-	background: color-mix(
-		in oklab,
-		var(--semantic-color-background-fill-secondary) 76%,
-		var(--semantic-color-background-canvas)
-	);
+	background: color-mix(in srgb, #789cff 5%, transparent);
 }
 
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
@@ -409,11 +402,11 @@
 	[data-transcript-markdown]
 	th {
 	padding-block: 9px 10px;
-	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-border-primary) 82%, transparent);
-	background: color-mix(in oklab, var(--semantic-color-background-fill-secondary) 42%, transparent);
-	color: var(--semantic-color-text-secondary);
-	font-size: 0.85em;
-	font-weight: 550;
+	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 18%, transparent);
+	background: transparent;
+	color: var(--semantic-color-text-primary);
+	font-size: 0.95em;
+	font-weight: 600;
 	letter-spacing: 0.015em;
 	text-align: start;
 	white-space: nowrap;
@@ -423,7 +416,7 @@
 	[data-transcript-answer]
 	[data-transcript-markdown]
 	td {
-	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-border-secondary) 72%, transparent);
+	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
 	color: color-mix(in oklab, var(--semantic-color-text-primary) 93%, var(--semantic-color-text-secondary));
 }
 
@@ -1148,5 +1141,148 @@
 		& time {
 			transition: opacity 100ms ease;
 		}
+	}
+}
+
+/* Finished activity: a small timeline mark, not a success indicator. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) [data-transcript] {
+	& [data-transcript-activity][data-value="done"]:where(:not(:has([data-transcript-working]))) {
+		column-gap: 8px;
+		color: color-mix(in oklab, var(--semantic-color-text-primary) 72%, #807dc9);
+		font-variant-numeric: tabular-nums;
+
+		&::after {
+			content: "";
+			order: -1;
+			flex: none;
+			inline-size: 14px;
+			block-size: 14px;
+			background: #8275dc;
+			clip-path: polygon(
+				0 46%,
+				23% 46%,
+				40% 7%,
+				61% 72%,
+				74% 46%,
+				100% 46%,
+				100% 57%,
+				81% 57%,
+				59% 98%,
+				39% 36%,
+				30% 57%,
+				0 57%
+			);
+		}
+
+		& > [aria-hidden="true"] {
+			color: var(--semantic-color-text-secondary);
+		}
+	}
+
+	/* Only successful control items. Leave requests, errors and file previews intact. */
+	& [data-control-item][data-status="done"] {
+		flex: 0 1 auto;
+		inline-size: fit-content;
+		max-inline-size: 100%;
+		padding-inline: 0 10px;
+		background: transparent;
+
+		&::after {
+			border: 0;
+		}
+
+		& > span:first-child {
+			color: color-mix(in oklab, var(--semantic-color-text-primary) 38%, #8475f5);
+			inline-size: 15px;
+			block-size: 15px;
+			margin-inline-end: 7px;
+		}
+
+		& > button {
+			font-weight: 550;
+		}
+
+		& > button + span {
+			margin-inline-start: 10px;
+			color: color-mix(in oklab, var(--semantic-color-text-primary) 45%, #00ab83);
+			font-weight: 500;
+		}
+
+		& > div:last-child button:not(:hover, :focus-visible) {
+			color: var(--semantic-color-text-secondary);
+		}
+	}
+}
+
+/* Uploaded attachments only: keep native chip, tooltip, copy and warning states. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	:is([data-transcript-user="own"], [data-composer-field])
+	[data-mention-type="pi.files.file"]:has(> [data-file-chip="place"]):not([data-mention-unavailable]) {
+	padding-inline: 2px;
+	gap: 4px;
+	border: none;
+	border-radius: 4px;
+	box-shadow: none;
+	background: transparent;
+	color: color-mix(in oklab, var(--semantic-color-text-primary) 45%, #8162ec);
+	font-size: 13px;
+	font-weight: 500;
+
+	&::after,
+	&::before {
+		border: none;
+		box-shadow: none;
+	}
+
+	& > [data-file-chip="place"] {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	& > [data-file-chip="place"] + [aria-hidden] {
+		display: none;
+	}
+
+	& > [aria-hidden]:first-child {
+		inline-size: 14px;
+		block-size: 14px;
+		color: inherit;
+		transform: rotate(40deg);
+		position: relative;
+	}
+
+	& > [aria-hidden]:first-child svg {
+		visibility: hidden;
+	}
+
+	& > [aria-hidden]:first-child::before,
+	& > [aria-hidden]:first-child::after {
+		content: "";
+		position: absolute;
+		border: 1.4px solid currentColor;
+	}
+
+	& > [aria-hidden]:first-child::before {
+		inset: 3px 2px 0;
+		border-top: 0;
+		border-radius: 0 0 6px 6px;
+	}
+
+	& > [aria-hidden]:first-child::after {
+		inset: 0 5px 3px 2px;
+		border-bottom: 0;
+		border-radius: 5px 5px 0 0;
+	}
+
+	& > [data-file-chip="name"] {
+		color: inherit;
+		font: inherit;
+	}
+
+	&:hover {
+		background: color-mix(in srgb, #8162ec 8%, transparent);
 	}
 }

@@ -1,4 +1,4 @@
-// The subagents above the composer, after the Pi CLI's live subagents widget: a header line with the spinning mark,
+// The subagents above the composer, after the Pi CLI's live subagents widget: a header line with a branch icon,
 // the name and the counts, then one tree row per subagent (branch, mark, name, model, rounds and elapsed time) with
 // the step it is on under it (`⎿  thinking…`, `⎿  calling read`). A press on a row opens its subagent's tab; Archive
 // shows on hover; the header folds the tree for a session and remembers it.
@@ -10,13 +10,13 @@ import {
 	CallSplitIcon,
 	ChevronRightIcon,
 	ErrorLine,
-	plugin as webPlugin,
 	useAction,
 	useMessages,
 	usePageSlot,
+	plugin as webPlugin,
 } from "@earendil-works/pi-roam/v1/web";
-import { type OpenConversation, useOpenConversation } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type SessionAgent, useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
+import { type OpenConversation, useOpenConversation } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./live.module.css";
 import { messages } from "./messages.ts";
@@ -105,6 +105,7 @@ function Live({
 
 	// The host docks this line over the transcript, with room for one line's height. A tree taller than that gets its
 	// own room: the transcript's end padding follows the bar's measured height, so its last rows scroll clear of it.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: remeasure immediately after folding, before paint.
 	useLayoutEffect(() => {
 		const element = bar.current;
 		if (!element) return;
@@ -143,13 +144,14 @@ function Live({
 	if (running > 0) parts.push({ text: t("running", running), tone: "running" });
 	if (failed > 0) parts.push({ text: t("failed", failed), tone: "failed" });
 	if (stopped > 0) parts.push({ text: t("stopped", stopped), tone: "stopped" });
-	if (running === 0 && done > 0) parts.push({ text: t("done", done, total), tone: "plain" });
+	if (running === 0 && done > 0) parts.push({ text: t("done", done, total), tone: done === total ? "done" : "plain" });
 	if (running === 0 && done === 0 && failed === 0 && stopped === 0 && starting > 0)
 		parts.push({ text: t("all", total), tone: "plain" });
 
 	function activity(row: SubagentRow, state: State) {
 		if (state === "failed" && row.run.kind === "failed") return t("failedReason", row.run.reason);
-		if (state === "stopped") return row.run.kind === "stopped" && row.run.reason ? t("stoppedReason", row.run.reason) : t("stoppedPlain");
+		if (state === "stopped")
+			return row.run.kind === "stopped" && row.run.reason ? t("stoppedReason", row.run.reason) : t("stoppedPlain");
 		if (state === "done") return t("completed");
 		if (state === "starting") return t("starting");
 		const work = row.run.kind === "busy" ? row.run.work : undefined;
@@ -177,30 +179,39 @@ function Live({
 			<div className={styles.head}>
 				<button
 					aria-expanded={!collapsed}
-					aria-label={t("fold")}
+					aria-label={`${t("fold")} · ${parts.map((part) => part.text).join(" · ")}`}
 					className={styles.toggle}
 					data-live-subagents-fold=""
 					onClick={() => setCollapsed(!collapsed)}
 					title={t("fold")}
 					type="button"
 				>
+					<svg
+						aria-hidden="true"
+						className={styles.agentsIcon}
+						viewBox="0 0 20 20"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.65"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					>
+						<circle cx="10" cy="4" r="2.4" />
+						<path d="M10 6.5V10M4 13.5V11a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v2.5" />
+						<circle cx="4" cy="16" r="2.4" />
+						<circle cx="16" cy="16" r="2.4" />
+					</svg>
+					<span className={styles.title}>{t("title")}</span>
+					<span className={styles.meta}>
+						{parts.map((part, i) => (
+							<span data-tone={part.tone} key={part.tone}>
+								{i > 0 ? " · " : ""}
+								{part.text}
+							</span>
+						))}
+					</span>
 					<ChevronRightIcon />
 				</button>
-				<span className={styles.mark} data-tone={running > 0 ? "running" : "plain"}>
-					{running > 0 ? FRAMES[frame % FRAMES.length] : "○"}
-				</span>
-				<span className={styles.title} data-state={running > 0 ? "running" : "resting"}>
-					{t("title")}
-				</span>
-				<span className={styles.meta}>
-					·{" "}
-					{parts.map((part, i) => (
-						<span data-tone={part.tone} key={part.tone + i}>
-							{i > 0 ? " · " : ""}
-							{part.text}
-						</span>
-					))}
-				</span>
 			</div>
 			{collapsed ? null : (
 				<div className={styles.tree} data-live-subagents-tree="">
@@ -217,7 +228,12 @@ function Live({
 								: `(${[row.model.model, row.model.thinking === "off" ? undefined : `thinking ${row.model.thinking}`].filter(Boolean).join(" · ")})`;
 						const detail = activity(row, state);
 						return (
-							<div className={styles.item} data-live-subagent={row.name} data-state={state} key={row.conversation}>
+							<div
+								className={styles.item}
+								data-live-subagent={row.name}
+								data-state={state}
+								key={row.conversation}
+							>
 								<button
 									aria-label={t("open", row.name)}
 									className={styles.row}
@@ -243,7 +259,11 @@ function Live({
 										aria-label={t("archive", row.name)}
 										className={styles.archive}
 										disabled={action.pending}
-										onClick={() => void action.run((ctx) => archiver.archiveAgent({ conversation: row.conversation, archived: true }, ctx))}
+										onClick={() =>
+											void action.run((ctx) =>
+												archiver.archiveAgent({ conversation: row.conversation, archived: true }, ctx),
+											)
+										}
 										title={t("archive", row.name)}
 										type="button"
 									>
