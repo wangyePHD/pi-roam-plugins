@@ -5,6 +5,8 @@ import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
 import { useAction, useHeld, useThing, useThings } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useEffect, useState } from "react";
 import { parseFeed } from "./feed.ts";
+import mon from "./monitor.module.css";
+import { isMonitor, monitor } from "./monitor.tsx";
 import s from "./panel.module.css";
 import type { Block, Feed, Media } from "./types.ts";
 import { validate } from "./validate.ts";
@@ -130,6 +132,22 @@ function FileContent({ session, folder, machine, block, draw }: Props & { folder
 		};
 	}, [files, folder, spec, paused, seq, overlap]);
 	if (!files) return <p>{hold.kind === "loading" ? "连接中…" : "文件访问不可用"}</p>;
+	if (block.kind === "feed" && isMonitor(block.path))
+		return (
+			<div className={mon.box}>
+				{failure && <p className={s.error}>{failure}</p>}
+				{value ? (monitor(block.path, value) ?? draw(value)) : "正在读取…"}
+				<div className={mon.controls}>
+					<span title={block.path}>{paused ? "已暂停" : stamp}</span>
+					<button type="button" onClick={() => pause(!paused)}>
+						{paused ? "继续" : "暂停"}
+					</button>
+					<button type="button" disabled={paused} onClick={() => refresh(seq + 1)}>
+						刷新
+					</button>
+				</div>
+			</div>
+		);
 	return (
 		<>
 			<div className={s.source}>

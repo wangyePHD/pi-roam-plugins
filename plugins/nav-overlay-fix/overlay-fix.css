@@ -8,3 +8,37 @@
 body:has([role="dialog"]:not([data-conversation-navigator] *)) [data-conversation-navigator] {
 	display: none !important;
 }
+
+/* Toolkit sets --nav-left to the transcript edge + 8px. Keep even the hit boxes
+ * and the 2.1x hover magnification inside the first 30px of the pane. */
+[data-conversation-navigator] > nav {
+	left: calc(var(--nav-left) - 6px);
+	width: 28px;
+	padding-inline: 0;
+	border: none;
+	background: transparent;
+}
+[data-conversation-navigator] > nav > button {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	left: 0;
+}
+[data-conversation-navigator] > nav > div:has(> a) {
+	width: 100%;
+}
+[data-conversation-navigator] > nav a {
+	width: 100%;
+	padding-left: 8px;
+}
+[data-conversation-navigator] > nav a > span {
+	width: 8px;
+	border-radius: 2px;
+}
+[data-conversation-navigator] > nav :is(button, a):focus-visible {
+	outline-offset: -2px;
+}
+body:has([data-conversation-navigator] > nav)
+	[data-transcript] [data-transcript-scroller] > [data-selectable] {
+	padding-left: max(36px, var(--tswy-chat-gutter, var(--transcript-column-padding, 0px)));
+}
