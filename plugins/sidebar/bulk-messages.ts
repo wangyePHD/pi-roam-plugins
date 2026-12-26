@@ -2,6 +2,7 @@ import { sidebarPlugin } from "./plugin.ts";
 
 const en = {
 	select: "Select sessions",
+	selectRooms: "Select rooms",
 	selected: "Selected",
 	all: "Select group",
 	clear: "Deselect group",
@@ -22,6 +23,7 @@ export const bulkMessages = sidebarPlugin.messages(
 		en,
 		"zh-Hans": {
 			select: "多选会话",
+			selectRooms: "多选协作室",
 			selected: "已选",
 			all: "本组全选",
 			clear: "取消本组选中",
@@ -39,6 +41,7 @@ export const bulkMessages = sidebarPlugin.messages(
 		},
 		"zh-Hant": {
 			select: "多選工作階段",
+			selectRooms: "多選協作室",
 			selected: "已選",
 			all: "本組全選",
 			clear: "取消本組選取",

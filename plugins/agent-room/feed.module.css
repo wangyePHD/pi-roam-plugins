@@ -1,0 +1,364 @@
+.feed {
+	position: relative;
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	color: var(--ar-text);
+	font-size: 14px;
+	line-height: 1.65;
+}
+
+.viewport {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--ar-line) transparent;
+}
+
+.content {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 21px;
+	width: 100%;
+	max-width: 780px;
+	min-height: 100%;
+	margin-inline: auto;
+	padding: 24px;
+	overflow-wrap: anywhere;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.question {
+	align-self: flex-end;
+	box-sizing: border-box;
+	max-width: 88%;
+	padding: 9px 14px;
+	border-radius: 15px;
+	background: color-mix(in srgb, var(--ar-accent) 8%, var(--ar-panel));
+	white-space: pre-wrap;
+}
+
+.question > div {
+	margin-bottom: 2px;
+	color: var(--ar-muted);
+	font-size: 12px;
+}
+
+.answer {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+
+.answer[data-unverified="true"] {
+	border-inline-start: 3px solid var(--ar-warn);
+	background: color-mix(in srgb, var(--ar-warn) 7%, transparent);
+	padding: 12px 14px;
+}
+.answer[data-unverified="true"] strong.failure {
+	color: var(--ar-warn);
+}
+
+.byline,
+.fold > summary,
+.working,
+.conclusion {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--ar-muted);
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.byline {
+	flex-wrap: wrap;
+	row-gap: 2px;
+}
+
+.byline b,
+.fold b {
+	color: var(--ar-text);
+	font-size: 13px;
+	font-weight: 580;
+}
+
+.byline time {
+	font-size: 11.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.conclusion {
+	gap: 3px;
+	color: var(--ar-accent);
+	font-weight: 550;
+}
+
+.working::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--ar-good);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.working::before {
+		animation: pulse 1.4s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes pulse {
+	to {
+		opacity: 0.35;
+	}
+}
+
+.failure {
+	color: var(--ar-bad);
+	white-space: pre-wrap;
+}
+
+.fold {
+	min-width: 0;
+	color: var(--ar-muted);
+	font-size: 13px;
+}
+
+.fold > summary {
+	width: fit-content;
+	max-width: 100%;
+	cursor: pointer;
+	list-style: none;
+	border-radius: 5px;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.fold > summary::-webkit-details-marker {
+	display: none;
+}
+
+.fold > summary:hover {
+	color: var(--ar-text);
+}
+
+.fold > summary > span,
+.fold svg {
+	flex-shrink: 0;
+}
+
+.fold > summary > svg:last-child {
+	margin-left: -4px;
+}
+
+.fold[open] > summary > svg:last-child {
+	transform: rotate(90deg);
+}
+
+.steps,
+.log {
+	margin: 7px 0 0 10px;
+	padding-inline-start: 16px;
+	border-inline-start: 1px solid var(--ar-line);
+	white-space: pre-wrap;
+}
+
+.step {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+}
+
+.step + .step {
+	margin-top: 6px;
+}
+
+.step > :first-child {
+	color: var(--ar-text);
+	font-weight: 500;
+}
+
+.step > :last-child {
+	flex: 1 1 180px;
+}
+
+.log {
+	margin-inline-start: 7px;
+	font:
+		12px / 1.6 ui-monospace,
+		SFMono-Regular,
+		Consolas,
+		monospace;
+}
+
+.prose {
+	--semantic-typography-prose-primary-font-family: var(--semantic-typography-ui-primary-font-family);
+	--semantic-typography-prose-secondary-font-family: var(--semantic-typography-ui-secondary-font-family);
+}
+
+.prose [data-text-context="prose"],
+.prose :is(p, li, ul, ol) {
+	color: inherit;
+	font: inherit;
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6) {
+	font-size: 15px;
+	font-weight: 610;
+	line-height: 1.5;
+	color: var(--ar-text);
+}
+
+.prose [data-text-context="prose"] > * + * {
+	margin-block-start: 0.65em;
+}
+
+.prose code {
+	font-size: 0.92em;
+}
+
+.prose :not(pre) > code {
+	background: var(--ar-hover);
+	color: var(--ar-text);
+	white-space: break-spaces;
+}
+
+.prose [data-code-snippet] {
+	max-width: 100%;
+	border: 1px solid var(--ar-line);
+	border-radius: 9px;
+	background: var(--ar-panel);
+}
+
+.empty {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	margin: auto;
+	color: var(--ar-muted);
+	font-size: 13px;
+}
+
+.jump {
+	position: absolute;
+	bottom: 12px;
+	left: 50%;
+	transform: translateX(-50%);
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--ar-line);
+	border-radius: 50%;
+	color: var(--ar-text);
+	background: var(--ar-panel);
+	cursor: pointer;
+}
+
+.jump:hover {
+	background: var(--ar-hover);
+}
+
+.jump:focus-visible,
+.fold > summary:focus-visible {
+	outline: 2px solid var(--ar-accent);
+	outline-offset: 3px;
+}
+.content [data-entry] {
+	scroll-margin-top: 24px;
+	border-radius: 6px;
+}
+.focus {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	flex: none;
+	min-width: 0;
+}
+.content:has(.focus) {
+	max-width: 940px;
+	gap: 12px;
+}
+.focus > .question {
+	align-self: stretch;
+	max-width: 100%;
+	border-radius: 0;
+	background: none;
+	padding: 0 0 0 13px;
+	border-left: 2px solid var(--ar-accent);
+	font-size: 14px;
+	max-height: 7em;
+	overflow: auto;
+}
+.dm,
+.history {
+	color: var(--ar-text);
+	flex: none;
+	min-width: 0;
+}
+.dm summary,
+.history > summary {
+	font-size: 12px;
+	color: var(--ar-muted);
+	cursor: pointer;
+}
+.history > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	list-style: none;
+	border-bottom: 1px solid var(--ar-line);
+	padding-block: 6px;
+}
+.history > summary::before {
+	content: "›";
+	font-size: 18px;
+}
+.history[open] > summary::before {
+	transform: rotate(90deg);
+}
+.history > summary > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	flex: 1;
+}
+:is(.history, .dm)[open] > :not(summary) {
+	margin-block: 12px;
+}
+/* Skip offscreen collapsed rows without shifting the focused turn. The
+   fallback height is the chevron's line box, padding and separator. */
+.history:not([open]) {
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto calc(18px * 1.65 + 13px);
+}
+.background {
+	color: var(--ar-muted);
+	font-size: 13px;
+	white-space: pre-wrap;
+}
+.background summary {
+	cursor: pointer;
+	user-select: none;
+}
+.dispatch {
+	border-inline-start: 3px solid var(--ar-accent);
+	padding: 11px 15px;
+	background: color-mix(in srgb, var(--ar-accent) 6%, var(--ar-panel));
+	border-radius: 4px 12px 12px 4px;
+	white-space: pre-wrap;
+}
+.dispatch b {
+	display: block;
+	color: var(--ar-muted);
+	font-size: 12px;
+	margin-bottom: 4px;
+}

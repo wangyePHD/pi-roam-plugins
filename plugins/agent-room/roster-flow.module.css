@@ -1,0 +1,78 @@
+.event {
+	--marker: var(--ar-muted);
+	position: relative;
+	display: grid;
+	grid-template-columns: 6px minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 3px 8px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 7px;
+	background: none;
+	color: var(--ar-muted);
+	font: inherit;
+	font-size: 12px;
+	text-align: left;
+	cursor: pointer;
+}
+.event:hover {
+	background: var(--ar-hover);
+}
+.event:focus-visible {
+	outline: 2px solid var(--ar-accent);
+	outline-offset: -2px;
+}
+.event::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--marker);
+}
+.event:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	left: 12.5px;
+	top: 23px;
+	height: calc(100% - 12px);
+	border-left: 1px solid var(--ar-line);
+}
+.event b {
+	font-weight: 550;
+	color: var(--ar-text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.event span,
+.event time {
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	color: var(--marker);
+}
+.event time {
+	color: var(--ar-muted);
+}
+.event small {
+	grid-column: 2 / -1;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	font-size: inherit;
+}
+.state[data-state="done"]::before,
+.event[data-state="done"]::before {
+	background: var(--ar-good);
+}
+.event[data-state="plan"] {
+	--marker: var(--ar-accent);
+}
+.event[data-state="failed"] {
+	--marker: var(--ar-bad);
+}
+.event[data-state="unverified"] {
+	--marker: var(--ar-warn);
+}

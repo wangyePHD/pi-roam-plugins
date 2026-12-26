@@ -1,6 +1,5 @@
-# 第三方插件源（非自研，按需安装；源码不复制到本仓库）
-git:github.com/Mayhopar/i-need-to-pi
-git:github.com/jerrywu001/pi-roam-plugins
-git:github.com/xingkaixin/pi-roam-plugins
-# Dan Bachelder 的 Threads（当前机器为本地目录源，已关闭以免与 sidebar 的 RailView 冲突）
-git:github.com/dbachelder/pi-roam-threads
+# Third-party sources pinned to the tested revisions; no third-party code vendored.
+git:github.com/Mayhopar/i-need-to-pi@4f41115194d0e711a3c29d7e5075cdded0a5538f
+git:github.com/dbachelder/pi-roam-threads@bbee93119c8c3b33988e88785dc562215fba2420
+git:github.com/jerrywu001/pi-roam-plugins@76a2d2b8866ce7dd06be300be500c906b7043cc6
+git:github.com/xingkaixin/pi-roam-plugins@aa079242a010a93fad95b2e970c3564f5c0ecff4

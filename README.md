@@ -6,6 +6,8 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 
 | Directory | Plugin | Purpose |
 |---|---|---|
+| `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
+| `plugins/topbar-polish` | `tswy.topbar-polish` | Top bar styling |
 | `plugins/sidebar` | `tswy.sidebar` | Custom sidebar |
 | `plugins/chat-ui` | `tswy.chat-ui` | Chat appearance |
 | `plugins/side-chat` | `tswy.side-chat` | Side chat |
@@ -29,14 +31,14 @@ Third-party plugin code is **not vendored here**; `external-sources.txt` lists i
 | `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded |
 | `jerrywu001/pi-roam-plugins` | `wuchao.conversation-nav` | loaded |
 | `xingkaixin/pi-roam-plugins` | `xingkaixin.appearance`, `xingkaixin.ime-fix`, `xingkaixin.intelligent-ui`, `xingkaixin.t3-thread` | first three loaded; `t3-thread` off |
-| `dbachelder/pi-roam-threads` | `dbachelder.threads` | installed from a local copy; off (it replaces `RailView` like `sidebar`) |
+| `dbachelder/pi-roam-threads` | `dbachelder.threads` | off (it replaces `RailView` like `sidebar`) |
 
 ## Install on a new machine
 
-Requirements: Pi Roam running, `pi-roam` CLI available, Node 26 and npm.
+Requirements: Pi Roam running (tested on 1.11.0), Node >=26.15.1 and npm. If `pi-roam` is not on PATH, the installer uses the CLI from the Agent Room lockfile.
 
 ```sh
-git clone git@github.com:wangyePHD/pi-roam-plugins.git
+git clone https://github.com/wangyePHD/pi-roam-plugins.git
 cd pi-roam-plugins
 ./install.sh
 ```
@@ -49,4 +51,8 @@ To also install the third-party plugin sources listed in `external-sources.txt`:
 ./install.sh --with-external
 ```
 
-To reinstall on the current machine without changing anything else, the local folders under `~/Projects/pi-roam-*` remain the development checkouts.
+The external sources are pinned to the revisions used on the source machine. The full installer turns off `dbachelder.threads` and `xingkaixin.t3-thread` to avoid UI conflicts. Both installation modes turn off `tswy.auto-title` and `tswy.fast-sessions`.
+
+Keep the checkout in place: the sidebar imports the adjacent Agent Room contract. For later updates in the same checkout, run `git pull --ff-only` and rerun the same installer. Do not register a second copy if a plugin is already installed from another folder.
+
+Plugins only: room history, credentials, local settings and CLI installations are not copied. Install and sign into the coding CLIs you intend to use (e.g. `pi` or `codex`) separately.

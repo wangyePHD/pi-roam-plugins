@@ -1,0 +1,79 @@
+.legacy,
+.toggle,
+.pop {
+	font-variant-numeric: tabular-nums;
+	font-size: 12px;
+	white-space: nowrap;
+}
+.toggle,
+.buttons button {
+	border: none;
+	border-radius: 5px;
+	background: none;
+	font: inherit;
+	color: var(--ar-muted);
+	padding: 4px 6px;
+	cursor: pointer;
+}
+.toggle:hover,
+.buttons button:enabled:hover {
+	background: var(--ar-hover);
+	color: var(--ar-text);
+}
+.buttons button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.pop {
+	position: absolute;
+	right: 12px;
+	top: 46px;
+	z-index: 5;
+	max-height: calc(100% - 60px);
+	overflow: auto;
+	padding: 14px 16px;
+	width: min(320px, calc(100% - 24px));
+	border: 1px solid var(--ar-line);
+	border-radius: 12px;
+	background: var(--ar-panel);
+	box-shadow: 0 8px 25px #0003;
+	line-height: 1.7;
+}
+.line {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+}
+.line strong,
+.line b {
+	font-weight: 540;
+	color: var(--ar-text);
+}
+.line b {
+	flex: 1;
+}
+.pop p {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin: 3px 0 10px;
+}
+.pop small {
+	display: block;
+	white-space: normal;
+	font-size: 11px;
+}
+.calls {
+	margin: 9px 0;
+	padding: 8px 0;
+	border-block: 1px solid var(--ar-line);
+}
+@container (max-width: 460px) {
+	.toggle {
+		font-size: 10px;
+		padding-inline: 2px;
+	}
+	.legacy {
+		display: none;
+	}
+}

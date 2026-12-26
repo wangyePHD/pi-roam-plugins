@@ -1,0 +1,108 @@
+.progress {
+	--signal: var(--ar-accent);
+	min-width: 0;
+	width: 100%;
+	margin-top: 2px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
+	color: var(--signal);
+	font-size: 11.5px;
+}
+.progress[data-activity="retry"] {
+	--signal: var(--ar-warn);
+}
+.line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.elapsed {
+	margin-left: auto;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	color: var(--ar-muted);
+}
+.window {
+	min-width: 0;
+	overflow: hidden;
+	height: 18px;
+	flex: 1;
+}
+.reel,
+.reel > span {
+	display: block;
+}
+.reel > span {
+	line-height: 18px;
+	height: 18px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.reel > span[aria-hidden] {
+	display: none;
+}
+.progress[data-compact="true"] {
+	width: calc(100% - 8px);
+	font-size: 11px;
+	gap: 4px;
+}
+.track,
+.mini {
+	display: block;
+	overflow: hidden;
+	border-radius: 8px;
+	height: 3px;
+	background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.mini {
+	margin-top: 5px;
+	height: 2px;
+	color: var(--ar-accent);
+}
+.track i,
+.mini i {
+	display: block;
+	height: 100%;
+	width: 45%;
+	border-radius: inherit;
+	background: linear-gradient(
+		95deg,
+		transparent,
+		currentColor 45%,
+		color-mix(in srgb, currentColor 65%, white) 80%,
+		currentColor
+	);
+	transform: translateX(55%);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.track i,
+	.mini i {
+		animation: scan 1.85s cubic-bezier(0.38, 0.05, 0.5, 0.96) infinite;
+	}
+	.reel:has(> span[aria-hidden]) {
+		animation: rise 0.38s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+	}
+	.reel > span[aria-hidden] {
+		display: block;
+		opacity: 0.65;
+	}
+}
+@keyframes scan {
+	from {
+		transform: translateX(-105%);
+	}
+	to {
+		transform: translateX(225%);
+	}
+}
+@keyframes rise {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-18px);
+	}
+}

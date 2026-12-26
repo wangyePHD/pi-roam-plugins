@@ -29,12 +29,12 @@ import { HoverPreview } from "./preview.tsx";
 import { NewProjectDialog } from "./project-dialog.tsx";
 import { QuickSend } from "./quick-send.tsx";
 import styles from "./rail.module.css";
+import { RoomsPanel } from "./rooms-panel.tsx";
 import { SearchPanel } from "./search-panel.tsx";
 import { SessionsList } from "./sessions-list.tsx";
-
 import { ProjectCounts, useUnreadRail } from "./unread.tsx";
 
-type View = "sessions" | "projects" | "global";
+type View = "sessions" | "projects" | "rooms" | "global";
 type Browse = Exclude<View, "global">;
 
 /** One rail over the coding app's model. */
@@ -190,6 +190,16 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 						>
 							{t("projects")}
 						</button>
+						<button
+							aria-selected={view === "rooms"}
+							className={view === "rooms" ? `${styles.tab} ${styles.tabActive}` : styles.tab}
+							data-sidebar-tab="rooms"
+							onClick={() => setView("rooms")}
+							role="tab"
+							type="button"
+						>
+							协作室
+						</button>
 					</div>
 					<button
 						aria-label={global}
@@ -209,6 +219,8 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 					<GlobalPanel model={model} />
 				) : view === "sessions" ? (
 					<SessionsList model={model} root={root} />
+				) : view === "rooms" ? (
+					<RoomsPanel model={model} />
 				) : (
 					<ProjectCounts root={root}>
 						{sections.map(({ part, slot, title, component: Section }) =>
@@ -228,7 +240,9 @@ export function SidebarRail({ model: native }: { readonly model: RailModel }) {
 			</div>
 			{docked && <Bottom model={model} />}
 			<QuickSend rail={rail} root={root} />
-			{view !== "global" && !making && !searching && <HoverPreview key={view} rail={rail} root={root} />}
+			{view !== "global" && view !== "rooms" && !making && !searching && (
+				<HoverPreview key={view} rail={rail} root={root} />
+			)}
 			{making ? <NewProjectDialog onClose={() => setMaking(false)} onMade={onMade} workspace={root} /> : null}
 			{searching ? <SearchPanel workspace={root} onClose={() => setSearching(false)} /> : null}
 		</nav>
