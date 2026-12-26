@@ -66,3 +66,7 @@ git config --get user.email
 ## 检查
 
 使用 Pi 自带 Node 26，确保同级有 `wangye-research` 源码（集成测试依赖）。在插件目录运行 `npm run check`、`npm test`。参见 `BRIDGE-NOTES.md` 的协议说明。
+
+### Codex 本机代理
+
+非 probe 模式下，Codex 或默认模型可使用无凭证的本机回环 HTTP(S) 代理。未设置代理环境变量时，macOS 上会尝试读取系统 HTTPS 代理。额外需要直连的内部主机名请在 Pi Roam 启动环境的 `NO_PROXY` 中配置，以逗号分隔。

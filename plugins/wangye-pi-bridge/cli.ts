@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { cliNetwork } from "./network.ts";
 import type { Event } from "./protocol.ts";
 import { Rpc } from "./rpc.ts";
 export type Port = Pick<Rpc, "request" | "close" | "pid">;
@@ -41,6 +42,7 @@ export function launch(o: Launch): Port {
 		GIT_TERMINAL_PROMPT: "0",
 	};
 	if (o.probe) env.PI_CODING_AGENT_DIR = join(o.work, "agent");
+	else Object.assign(env, cliNetwork(o.model));
 	return new Rpc({ bin: "/opt/homebrew/bin/pi", args, env, cwd: o.work, onEvent: o.onEvent, onExit: o.onExit });
 }
 export function record(o: unknown): Event {
