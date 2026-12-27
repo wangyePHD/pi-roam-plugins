@@ -1,0 +1,205 @@
+.quick {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 560;
+	border: 0;
+	cursor: pointer;
+	padding: 2px 5px;
+	min-height: 24px;
+	border-radius: 6px;
+	background: color-mix(in srgb, currentColor 6%, transparent);
+	color: var(--semantic-color-text-secondary);
+}
+.quick:hover,
+.quick:focus-visible {
+	color: var(--semantic-color-text-primary);
+	background: color-mix(in srgb, currentColor 12%, transparent);
+}
+/* Pi normally swaps row metadata for the ellipsis on hover. These are separate controls. */
+[data-coding-rail] span:has(> span > .quick) {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+}
+[data-coding-rail]
+	[data-coding-places]
+	[data-coding-item-of="place"]
+	> :first-child
+	span:has(> .quick[data-new-controller]) {
+	position: static;
+	inline-size: auto;
+	block-size: auto;
+	clip-path: none;
+	display: inline-flex;
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+}
+.dialog {
+	display: grid;
+	gap: 16px;
+	padding: 14px 18px 22px;
+	font: inherit;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+.dialog button,
+.dialog input,
+.switch {
+	color: inherit;
+	background: transparent;
+	cursor: pointer;
+	border-radius: 8px;
+	border: 1px solid var(--semantic-color-border-secondary);
+	font: inherit;
+	padding: 8px 12px;
+}
+.dialog input {
+	cursor: text;
+	min-width: 0;
+}
+.dialog .primary {
+	background: var(--semantic-color-text-primary);
+	color: var(--semantic-color-background-canvas);
+}
+.dialog button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+.hint {
+	font-size: 0.87rem;
+	line-height: 1.6;
+	color: var(--semantic-color-text-secondary);
+}
+.label,
+.existing {
+	display: grid;
+	gap: 7px;
+}
+.buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+.standalone {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	min-block-size: 0;
+	height: 100%;
+	flex: 1;
+	overflow: hidden;
+}
+
+.mount {
+	display: contents;
+}
+.standalone[hidden] {
+	display: none;
+}
+:is([data-pane-element], [data-coding-strip-body="transcript"], [data-pane-body]):has(
+		> .mount > .standalone:not([hidden])
+	)
+	> :not(.mount) {
+	display: none;
+}
+:is(
+		[data-pane-element]:not([data-pane-kept]),
+		[data-coding-strip-body="transcript"]:not([hidden]),
+		[data-pane-body][data-pane="transcript"]
+	):has(> .mount > .backBar) {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-height: 0;
+	overflow: hidden;
+}
+[data-pane-element]:not([data-pane-kept]):has(> .mount > .backBar) {
+	block-size: 100%;
+}
+.backBar {
+	position: relative;
+	z-index: 2;
+	order: -1;
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 48px;
+	padding: 6px clamp(12px, 2vw, 24px);
+	color: var(--semantic-color-text-secondary);
+	background: var(--semantic-color-background-canvas);
+	border-block-end: 1px solid var(--semantic-color-border-secondary);
+	font: 500 0.875rem / 1.45 var(--semantic-font-family-ui);
+}
+.switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 6px 13px;
+	color: var(--semantic-color-text-primary);
+	background: var(--semantic-color-background-canvas);
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: 10px;
+	font: 600 0.875rem / 1.35 var(--semantic-font-family-ui);
+}
+.backBar .switch {
+	color: var(--tswy-cli-link, light-dark(#344fae, #afc2ff));
+	border-color: color-mix(in srgb, currentColor 32%, transparent);
+	background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.switch svg {
+	width: 17px;
+	height: 17px;
+}
+.switch:hover {
+	background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.switch:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+.readOnly {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	padding: 18px;
+	gap: 10px;
+	color: var(--semantic-color-text-secondary);
+}
+@media (pointer: coarse) {
+	.backBar {
+		padding-block: 3px;
+	}
+	.switch {
+		min-height: 44px;
+	}
+}
+
+/* Clip the native dock to its own scrollport, not to the full Chat tab.
+   Otherwise a squeezed composer can float its invite button over Back. */
+:is([data-pane-element], [data-coding-strip-body="transcript"], [data-pane-body][data-pane="transcript"]):has(
+		> .mount > .backBar
+	)
+	> :not(.mount) {
+	isolation: isolate;
+	min-block-size: 0;
+}
+@media (max-height: 480px) {
+	:is([data-pane-element], [data-coding-strip-body="transcript"], [data-pane-body][data-pane="transcript"]):has(
+			> .mount > .backBar
+		)
+		> :not(.mount) {
+		overflow: auto;
+	}
+	.backBar {
+		min-height: 44px;
+		padding-block: 1px;
+	}
+}

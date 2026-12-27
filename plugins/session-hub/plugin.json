@@ -1,0 +1,7 @@
+{
+	"name": "wangye.session-hub",
+	"title": "Session Hub · 会话总控",
+	"version": "0.1.0",
+	"description": "在当前会话中调度同项目的已有会话，直接派发、实时任务卡片和可选智能总控。",
+	"requires": ["pi.sessions", "pi.coding", "pi.transcript", "pi.chrome", "pi.mentions"]
+}

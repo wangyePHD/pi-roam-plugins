@@ -1,0 +1,51 @@
+.picker {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	font-size: 0.85rem;
+}
+.picker [data-providers-model-trigger] {
+	display: inline-flex;
+	min-width: 0;
+	flex-shrink: 1;
+	font-weight: 550;
+	color: var(--accent);
+	background: var(--tint);
+	padding: 6px 9px;
+	min-height: 32px;
+	border-radius: 9px;
+}
+
+.picker [data-providers-thinking] {
+	font-size: 0.8rem;
+	color: var(--muted);
+	flex-shrink: 0;
+}
+.label {
+	flex: none;
+	color: var(--muted);
+	font-weight: 500;
+	margin-right: 3px;
+	font-size: 0.8rem;
+}
+@container (max-width: 360px) {
+	.label {
+		font-size: 0.75rem;
+	}
+	.picker {
+		gap: 1px;
+	}
+	.picker [data-providers-model-trigger] {
+		padding-inline: 6px;
+	}
+	.picker [data-providers-thinking] {
+		padding-inline: 4px;
+	}
+}
+
+button.cancel {
+	color: var(--bad);
+	font-size: 0.82rem;
+}
