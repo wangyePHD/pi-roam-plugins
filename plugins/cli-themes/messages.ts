@@ -8,7 +8,7 @@ const en = {
 	noneHint: "Selecting Off restores the colors of Pi Roam and Theme & fonts.",
 	dark: "Dark",
 	light: "Light",
-	note: "From ~/.pi/agent/themes. Choosing a theme overrides Pi Roam's colors everywhere, including the terminal.",
+	note: "Hover to preview. Select to apply to this Pi’s workspace and terminals. Off restores your original colours.",
 };
 
 export const catalogs = {
@@ -21,7 +21,7 @@ export const catalogs = {
 		noneHint: "选择关闭后恢复 Pi Roam 和「主题与字体」的配色。",
 		dark: "深色",
 		light: "浅色",
-		note: "来源：~/.pi/agent/themes。选中主题后会覆盖 Pi Roam 各处的配色，包括终端。",
+		note: "悬停预览，点击后应用到工作区和终端。关闭后恢复原有配色。",
 	},
 	"zh-Hant": {
 		title: "Pi CLI 主題",
@@ -31,7 +31,7 @@ export const catalogs = {
 		noneHint: "選擇關閉後恢復 Pi Roam 和「主題與字型」的配色。",
 		dark: "深色",
 		light: "淺色",
-		note: "來源：~/.pi/agent/themes。選取主題後會覆蓋 Pi Roam 各處的配色，包括終端機。",
+		note: "停留預覽，點選後套用至工作區與終端機。關閉後還原原有配色。",
 	},
 } satisfies Record<string, typeof en>;
 

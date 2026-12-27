@@ -1,0 +1,147 @@
+/* Optional integrations only. Every rule falls away when the preference is off. */
+:root[data-pi-cli-theme] {
+	& [data-frame][data-area="main"] {
+		--frame-radius: 4px;
+	}
+	& [data-frame][data-area="main"] [data-coding-sidebar],
+	& [data-coding-rail] {
+		--semantic-color-background-canvas: var(--tswy-cli-rail);
+		--semantic-color-text-secondary: var(--tswy-cli-muted);
+		--semantic-color-icon-secondary: var(--tswy-cli-muted);
+		--semantic-color-border-secondary: var(--tswy-cli-line);
+		background-color: var(--tswy-cli-rail);
+	}
+	& [data-coding-rail]:not(:focus-within) {
+		--tswy-cli-current: var(--tswy-cli-inactive);
+		--tswy-cli-selected: var(--tswy-cli-inactiveInk);
+		--tswy-cli-active-positive: var(--tswy-cli-inactive-positive);
+		--tswy-cli-active-negative: var(--tswy-cli-inactive-negative);
+		--tswy-cli-active-information: var(--tswy-cli-inactive-information);
+		--tswy-cli-active-warning: var(--tswy-cli-inactive-warning);
+	}
+	& [data-coding-rail] :is([data-sidebar-session], [data-sidebar-room]) {
+		border-radius: 5px;
+	}
+	& [data-coding-rail] {
+		--sidebar-accent: var(--tswy-cli-link);
+		--sidebar-muted: var(--tswy-cli-muted);
+		--sidebar-green: var(--semantic-color-text-positive);
+		--sidebar-blue: var(--semantic-color-text-information);
+		--sidebar-run-session: var(--tswy-cli-link);
+		--sidebar-run-project: var(--semantic-color-text-warning);
+		--sidebar-active: var(--tswy-cli-current);
+		--sidebar-hover: var(--tswy-cli-hover);
+		--sidebar-divider: color-mix(in srgb, var(--tswy-cli-line) 74%, transparent);
+	}
+	& [data-sidebar-tab][aria-selected="true"]::after {
+		background: var(--tswy-cli-marker);
+	}
+	& [data-sidebar-head="inbox"] {
+		--group-ink: var(--semantic-color-text-code-function);
+	}
+	& [data-sidebar-head="snoozed"] {
+		--group-ink: var(--semantic-color-text-warning);
+	}
+	& [data-sidebar-head="working"] {
+		--group-ink: var(--semantic-color-text-positive);
+	}
+	&
+		[data-coding-rail]
+		:is([data-sidebar-session], [data-sidebar-room]):is(:has(a[aria-current="page"]), [data-bulk-selected]),
+	& [data-coding-rail] :is([data-coding-item], [data-coding-pinned-item]) > :first-child:has([aria-current="page"]) {
+		--sidebar-accent: var(--tswy-cli-selected);
+		--sidebar-muted: var(--tswy-cli-selected);
+		--sidebar-run-session: var(--tswy-cli-active-information);
+		--sidebar-run-project: var(--tswy-cli-active-warning);
+		--sidebar-green: var(--tswy-cli-active-positive);
+		--sidebar-blue: var(--tswy-cli-active-information);
+		--semantic-color-text-positive: var(--tswy-cli-active-positive);
+		--semantic-color-text-negative: var(--tswy-cli-active-negative);
+		--semantic-color-text-information: var(--tswy-cli-active-information);
+		--semantic-color-text-warning: var(--tswy-cli-active-warning);
+		--semantic-color-icon-positive: var(--tswy-cli-active-positive);
+		--semantic-color-icon-negative: var(--tswy-cli-active-negative);
+		--semantic-color-icon-information: var(--tswy-cli-active-information);
+		--semantic-color-icon-warning: var(--tswy-cli-active-warning);
+
+		--semantic-color-text-primary: var(--tswy-cli-selected);
+		--semantic-color-text-secondary: var(--tswy-cli-selected);
+		background-color: var(--tswy-cli-current);
+		color: var(--tswy-cli-selected);
+	}
+	& [data-coding-rail] [data-sidebar-session]:has(a[aria-current="page"])::before {
+		background: var(--tswy-cli-active-information);
+	}
+	& [data-frame][data-area="main"] > header[data-top-bar="desktop"],
+	& [data-coding-app] [data-pane-tabs][data-top-band],
+	& [data-coding-strip] {
+		background-color: var(--tswy-cli-tabs);
+	}
+	& [data-coding-app] [data-pane-tabs] [data-pane-tab][data-active],
+	& [data-coding-chip][data-active] {
+		border-radius: 4px 4px 0 0;
+		background-color: var(--tswy-cli-editor);
+		color: var(--tswy-cli-text);
+		box-shadow: inset 0 2px var(--tswy-cli-marker);
+	}
+	& [data-composer] {
+		--tswy-composer-radius: 13px;
+		--tswy-composer-bg: var(--tswy-cli-field);
+		--tswy-composer-edge: var(--tswy-cli-line);
+		--tswy-composer-ring: var(--tswy-cli-focus);
+	}
+	& [data-composer-footer] [data-tswy-scale] {
+		--tswy-ink: var(--tswy-cli-link);
+	}
+	&
+		[data-composer-footer]
+		[data-tswy-balance]:not([data-tone="warning"], [data-tone="danger"], [data-tone="unknown"]) {
+		color: var(--semantic-color-text-positive);
+	}
+	& [data-composer-footer] [data-figure="context"] [role="meter"][data-semantic="neutral"] > span:first-child > span {
+		background: var(--tswy-cli-link);
+	}
+	& [data-transcript-user="own"] > :first-child {
+		background: color-mix(in srgb, var(--tswy-cli-link) 8%, var(--tswy-cli-editor));
+		border-color: transparent;
+		box-shadow: none;
+	}
+	& [data-transcript-answer] [data-transcript-markdown] :is(h1, h2, h3, h4, strong) {
+		color: var(--tswy-cli-heading);
+	}
+	& [data-transcript-answer] [data-transcript-markdown] :not(pre) > code {
+		color: var(--tswy-cli-inline);
+	}
+	& [data-transcript-answer] [data-transcript-markdown] [data-code-snippet] {
+		--semantic-color-background-fill-secondary: var(--tswy-cli-code);
+		background: var(--tswy-cli-code);
+		border-color: color-mix(in srgb, var(--tswy-cli-line) 66%, transparent);
+		border-radius: 9px;
+	}
+	& [data-transcript-answer] [data-code-snippet] pre > code {
+		font-family: var(--semantic-font-family-code, ui-monospace), monospace;
+		font-size: 13px;
+		line-height: 1.65;
+		font-weight: 400;
+	}
+	& [data-transcript-answer] [data-transcript-markdown] blockquote {
+		border-inline-start-color: var(--tswy-cli-marker);
+	}
+	& :is([data-transcript-markdown], [data-code-snippet], [data-vcs-diff]) ::selection {
+		background: var(--tswy-cli-selection);
+		color: var(--tswy-cli-selectionInk);
+	}
+	& [data-coding-view] [data-terminals-pane] {
+		--ghost-accent: var(--tswy-cli-focus);
+	}
+	& [data-conversation-navigator] {
+		--cn-bg: var(--tswy-cli-editor);
+		--cn-raised: var(--tswy-cli-field);
+		--cn-line: var(--tswy-cli-line);
+		--cn-text: var(--tswy-cli-text);
+		--cn-secondary: var(--tswy-cli-muted);
+		--cn-muted: var(--tswy-cli-muted);
+		--cn-active: var(--tswy-cli-link);
+		--cn-mark: var(--tswy-cli-link);
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "tswy.ghost-terminal",
+	"version": "0.1.0",
+	"title": "Ghost Terminal · 终端增强",
+	"description": "Pi Roam 原生 Ghostty 终端的标签、排版与双窗分屏。保留原生 PTY、Agent 及权限。",
+	"icon": "terminal",
+	"requires": ["pi.coding", "pi.terminals", "pi.transcript"]
+}

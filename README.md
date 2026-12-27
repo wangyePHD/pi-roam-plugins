@@ -2,7 +2,7 @@
 
 Public monorepo of my self-developed Pi Roam plugins and the list of third-party plugin sources I install.
 
-## Plugins (16)
+## Plugins (19)
 
 | Directory | Plugin | Purpose |
 |---|---|---|
@@ -20,7 +20,10 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 | `plugins/subagent-live` | `tswy.subagent-live` | Pi CLI-style live subagents tree above the composer |
 | `plugins/auto-title` | `tswy.auto-title` | Auto session title |
 | `plugins/fast-sessions` | `tswy.fast-sessions` | Session preload cache |
-| `plugins/cli-themes` | `tswy.pi-cli-themes` | Pi CLI themes |
+| [`plugins/cli-themes`](plugins/cli-themes/) | `tswy.pi-cli-themes` | Ten VS Code–inspired Pi CLI palettes with workbench, syntax and terminal colours and live preview |
+| [`plugins/ghost-terminal`](plugins/ghost-terminal/) | `tswy.ghost-terminal` | Horizontal tabs, text sizing and split views for Pi Roam’s built-in Ghostty VT terminal |
+| [`plugins/gpt-compaction`](plugins/gpt-compaction/) | `tswy.gpt-compaction` | GPT context policy: manual compaction for GPT-6.3 Astra; 240k threshold for other eligible GPT models |
+| [`plugins/mac-image-paste`](plugins/mac-image-paste/) | `tswy.mac-image-paste` | Route ⌘V screenshots to Pi CLI in a local macOS terminal on an owner’s loopback page |
 | `plugins/nav-overlay-fix` | `tswy.nav-overlay-fix` | Hide Conversation Toolkit's timeline rail while a dialog is open |
 
 `auto-title` and `fast-sessions` are included for archival; they are disabled by default on my current Pi.

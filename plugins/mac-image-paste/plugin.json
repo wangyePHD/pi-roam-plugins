@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "tswy.mac-image-paste",
+  "version": "1.0.0",
+  "title": "Mac Image Paste",
+  "description": "Let Command-V paste a screenshot in Pi CLI inside a local Mac terminal.",
+  "requires": ["pi.terminals"]
+}

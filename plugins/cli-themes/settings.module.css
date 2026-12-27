@@ -1,153 +1,194 @@
-/* The Pi CLI themes in the person's own settings: a grid of cards, each painted in its theme's colors. */
 .settings {
 	container-type: inline-size;
-	max-inline-size: var(--semantic-dimension-size-max-width-content-medium);
-	padding-block: 0.75rem;
+	max-width: 52rem;
 	color: var(--semantic-color-text-primary);
+	padding-block: 12px;
 }
-
 .themes {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.75rem;
-	border: 0;
 	margin: 0;
-	padding: 0;
-	min-inline-size: 0;
-}
-
-.themes legend {
-	padding: 0;
-	margin-block-end: 0.625rem;
-	color: var(--semantic-color-text-primary);
-	font: inherit;
-	font-weight: 600;
-}
-
-.option {
 	position: relative;
+	padding: 0;
+	border: none;
+	min-width: 0;
+}
+.themes legend {
+	font-weight: 600;
+	font-size: 14px;
+	padding: 0;
+	float: left;
+	line-height: 32px;
+}
+.off,
+.option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
 	cursor: pointer;
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: 0.5rem;
-	overflow: hidden;
+	min-width: 0;
 }
-.option:hover {
-	border-color: var(--semantic-color-border-primary);
-}
-.option:has(:checked) {
-	border-color: var(--semantic-color-text-link);
-	box-shadow: 0 0 0 1px var(--semantic-color-text-link);
-}
-
 .off {
-	grid-column: 1 / -1;
-	display: flex;
-	align-items: flex-start;
-	gap: 0.5rem;
-	padding: 0.625rem 0.75rem;
+	min-height: 32px;
+	justify-content: end;
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+	gap: 6px;
 }
-.off input {
-	margin: 0.15rem 0 0;
-	accent-color: var(--semantic-color-text-link);
-}
-.offText {
-	display: grid;
-	gap: 0.15rem;
-	min-inline-size: 0;
-}
-.offTitle {
-	font-weight: 600;
-}
-
-/* A tiny editor rendered in the theme's own colors, whatever the page uses now. */
-.preview {
-	display: flex;
-	align-items: stretch;
-	height: 4rem;
-	border-bottom: 1px solid;
-	font: var(--semantic-typography-code-secondary);
-	font-family: ui-monospace, Menlo, monospace;
-	white-space: nowrap;
-	overflow: hidden;
-}
-.sidebar {
-	flex: none;
-	width: 18%;
-	border-inline-end: 1px solid;
-}
-.code {
-	display: flex;
-	align-items: center;
-	gap: 0.3em;
-	padding-inline: 6%;
-	overflow: hidden;
-}
-.code b {
-	font-weight: 600;
-}
-.code i {
-	font-style: normal;
-}
-
-.caption {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	min-height: 2rem;
-	padding: 0.5rem 0.75rem;
-}
-.caption input {
+.themes input {
 	margin: 0;
 	accent-color: var(--semantic-color-text-link);
+	width: 14px;
+	height: 14px;
+	flex: none;
 }
-.name {
-	flex: 1;
-	min-inline-size: 0;
+.preview {
+	clear: both;
+	margin: 12px 0 19px;
+	border: 1px solid;
+	border-radius: 10px;
+	overflow: hidden;
+}
+.title {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 12px;
+	border-bottom: 1px solid;
+}
+.title span:first-child {
+	border-top: 2px solid;
+	padding: 7px 15px;
+}
+.title b {
+	margin-inline-end: 6px;
+	font:
+		700 11px ui-monospace,
+		monospace;
+}
+.title span:last-child {
+	padding-inline: 12px;
+	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+.editor {
+	display: flex;
+	align-items: stretch;
+}
+.tree {
+	display: grid;
+	align-content: center;
+	flex: 0 0 25%;
+	border-inline-end: 1px solid;
+	font-size: 12px;
+	line-height: 24px;
+}
+.tree span {
+	padding-inline: 13px;
 	white-space: nowrap;
 }
-.badge {
-	flex: none;
-	padding: 0.05rem 0.35rem;
-	border: 1px solid var(--semantic-color-border-secondary);
-	border-radius: 0.3rem;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
+.sample {
+	padding: 16px 22px;
+	font: 13px / 1.7 var(--semantic-font-family-code, monospace);
+	white-space: nowrap;
+	overflow: auto;
 }
-
-.help {
-	margin: 0.25rem 0;
+.group {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.5rem;
+}
+.group h3 {
+	margin: 0 0 6px 10px;
+	font-size: 12px;
 	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
+	font-weight: 600;
+}
+.option {
+	min-height: 43px;
+	border-radius: 8px;
+	padding: 3px 11px;
+	box-sizing: border-box;
+	font-size: 13px;
+}
+.option:has(input:checked) {
+	background: var(--semantic-color-background-fill-secondary-information);
+	font-weight: 600;
+	color: var(--semantic-color-text-on-secondary-fill-information);
+}
+.option:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+:is(.option, .off):has(input:focus-visible) {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+.option input {
+	order: 2;
+	margin-inline-start: auto;
+}
+.swatches {
+	display: inline-flex;
+	padding: 6px 8px 6px 20px;
+	gap: 3px;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 13%, transparent);
+	border-radius: 5px;
+}
+.swatches i {
+	display: block;
+	width: 7px;
+	height: 11px;
+	border-radius: 2px;
+}
+.label {
+	overflow-wrap: anywhere;
 }
 .note {
-	margin-block-start: 0.875rem;
+	margin: 16px 0 0;
+	color: var(--semantic-color-text-secondary);
+	font-size: 12px;
+	line-height: 1.6;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-	.option {
-		transition:
-			border-color 120ms ease,
-			box-shadow 120ms ease;
+@container (max-width: 570px) {
+	.group {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
 	}
-}
-@container (max-width: 28rem) {
-	.preview {
-		height: 3rem;
-		font-size: clamp(0.65rem, 4cqi, 0.875rem);
-		justify-content: center;
-	}
-	.sidebar {
+	.tree {
 		display: none;
 	}
-	.caption {
-		gap: 0.375rem;
-		font: var(--semantic-typography-ui-secondary);
+	.sample {
+		padding: 12px;
+	}
+	.preview {
+		margin: 10px 0;
+	}
+	.option {
+		min-height: 44px;
 	}
 }
-@container (max-width: 17rem) {
-	.themes {
-		grid-template-columns: 1fr;
+@container (max-width: 340px) {
+	.themes legend {
+		float: none;
 	}
+	.off {
+		justify-content: start;
+	}
+	.title span:first-child {
+		white-space: nowrap;
+	}
+}
+
+.disabled {
+	clear: both;
+	display: grid;
+	place-items: center;
+	padding-inline: 1rem;
+	text-align: center;
+	box-sizing: border-box;
+	min-height: 135px;
+	margin: 12px 0 19px;
+	border-radius: 10px;
+	font-size: 13px;
+	background: var(--semantic-color-background-surface);
+	color: var(--semantic-color-text-secondary);
 }

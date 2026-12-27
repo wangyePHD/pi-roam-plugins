@@ -1,0 +1,260 @@
+/* Use the same semantic colours that Pi supplies to libghostty. In particular, never
+   override the foreground/canvas inputs of Pi's ANSI solver with light/dark constants. */
+[data-coding-view]:has(> [data-terminals-pane]:not([data-narrow])) {
+	--ghost-accent: var(--semantic-color-text-link);
+	--ghost-line: color-mix(in srgb, var(--semantic-color-text-secondary) 23%, transparent);
+	background: var(--semantic-color-background-canvas);
+	padding: 0 10px 3px;
+}
+[data-pi-cli-theme] [data-coding-view]:has(> [data-terminals-pane]:not([data-narrow])) {
+	--ghost-accent: var(--semantic-color-background-fill-primary);
+}
+[data-terminals-pane]:not([data-narrow]) {
+	--semantic-typography-code-secondary:
+		400 var(--ghost-size, 14px) / 1.45
+		var(--xk-terminal, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace);
+	gap: 0;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminal] {
+	/* Match the hidden IME field insets. Size-dependent padding triggers Pi's cell remeasure. */
+	--semantic-dimension-space-padding-x-small: calc(4px + var(--ghost-size, 14px) * 0.45);
+	--semantic-dimension-space-padding-xx-small: 8px;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminal-screen] {
+	font-family: var(--xk-terminal, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace);
+	font-size: var(--ghost-size, 14px);
+	line-height: round(nearest, 1.45em, 1px);
+	font-kerning: none;
+	font-variant-ligatures: none;
+}
+/* Use the inherited theme text for unstyled cells; leave explicit ANSI/truecolour,
+   inverse video, custom cursors and scrolling to the terminal. */
+[data-pi-cli-theme] [data-terminals-pane] [data-terminal] > :has(> [data-terminal-screen]) {
+	color: var(--semantic-color-text-primary);
+	background-color: var(--semantic-color-background-canvas);
+}
+[data-pi-cli-theme] [data-terminals-pane] [data-terminal-screen] {
+	--term-fg: var(--semantic-color-text-primary);
+	--term-bg: var(--semantic-color-background-canvas);
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminal] > :not([data-watching]):has(> [data-terminal-screen]) {
+	display: flex;
+	flex-direction: column;
+	border-radius: 0;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminal] > :not([data-watching]) > [data-terminal-screen] {
+	min-height: 0;
+	block-size: 0;
+	flex: 1 1 0px;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminal]:focus-within [data-terminal-screen] > [data-style="block"] {
+	border-radius: 2px;
+	opacity: 0.8;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminals-footer] > [aria-hidden] {
+	display: none;
+}
+/* The built-in tree continues to own names, new/kill, permission checks and unread markers. */
+[data-terminals-pane]:not([data-narrow]) > :has(> [data-terminals-list]) {
+	flex-direction: column;
+	gap: 0;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminals-splitter] {
+	display: none;
+}
+[data-terminals-pane] [data-terminals-list] {
+	flex-flow: row nowrap;
+	align-items: center;
+	order: -1;
+	gap: 4px;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	padding: 0 4px;
+	box-sizing: border-box;
+	border-block-end: 1px solid var(--ghost-line);
+}
+[data-terminals-list] > :has([data-terminals-new], [data-terminals-new-on]) {
+	order: 1;
+}
+[data-terminals-list] [data-terminals-none] {
+	display: none;
+}
+[data-terminals-pane] [data-terminals-list] [role="tree"] {
+	display: flex;
+	flex-flow: row nowrap;
+	flex: 1;
+	align-items: center;
+	gap: 3px;
+	padding: 0;
+	min-width: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+}
+[data-terminals-pane] [data-terminals-list] [data-terminals-item] {
+	flex: 0 0 auto;
+	padding-inline: 8px 3px;
+	block-size: 34px;
+	min-block-size: 34px;
+	max-inline-size: 190px;
+	gap: 6px;
+	border-radius: 0;
+	font-size: 12.5px;
+	color: var(--semantic-color-text-secondary);
+	background: transparent;
+}
+[data-terminals-list] [data-terminals-item] [title] {
+	flex: 0 1 auto;
+	white-space: nowrap;
+}
+[data-terminals-pane] [data-terminals-list] [data-terminals-item][data-current] {
+	color: var(--semantic-color-text-primary);
+	font-weight: 600;
+}
+[data-terminals-pane] [data-terminals-list] [data-terminals-item][data-current]::after {
+	background: var(--ghost-accent);
+	inset: auto 5px 0;
+	height: 2px;
+	border-radius: 3px;
+	opacity: 1;
+}
+[data-terminals-pane] [data-terminals-list] [data-terminals-item][data-current] > [aria-hidden="true"]:first-child {
+	color: var(--ghost-accent);
+}
+[data-terminals-list] [data-terminals-kill] {
+	max-inline-size: 20px;
+	min-inline-size: 20px;
+	color: var(--semantic-color-text-secondary);
+}
+[data-terminals-list] [data-terminals-kill]:hover {
+	color: var(--semantic-color-text-negative);
+}
+[data-terminals-list] [data-terminals-item][data-terminals-ended] [title] {
+	opacity: 0.72;
+}
+/* A split with exactly two shells only needs one caption on each side. Keep both actions
+   accessible when tabbing into the tree; never hide a third window. */
+[data-coding-view]:has(> [data-ghost-second])
+	[data-terminals-list]
+	[role="tree"]:has(> [data-terminals-item]:nth-child(2):last-child):not(:has(:focus-visible))
+	> [data-terminals-item]:not([data-current]) {
+	display: none;
+}
+[data-coding-view]:has(> [data-ghost-second])
+	[data-terminals-pane]:not(:focus-within)
+	[data-terminals-item][data-current]::after {
+	background: var(--ghost-line);
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminals-footer] {
+	border: none;
+	min-height: 25px;
+	padding: 0 8px;
+	gap: 6px;
+	font-size: 11.5px;
+}
+[data-terminals-pane] [data-terminals-footer] [data-terminals-where] {
+	font-family: var(--xk-terminal, Menlo, monospace);
+	font-size: 11px;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminals-state] {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-inline-start: 6px;
+}
+[data-terminals-pane]:not([data-narrow]) [data-terminals-state]::before {
+	content: "";
+	display: inline-block;
+	inline-size: 6px;
+	block-size: 6px;
+	border-radius: 50%;
+	background: var(--semantic-color-text-secondary);
+}
+[data-terminals-pane]:has([data-terminal-state="connected"]) [data-terminals-state]::before {
+	background: var(--semantic-color-text-positive);
+}
+[data-terminals-pane]:has([data-terminal-state="failed"]) [data-terminals-state]::before {
+	background: var(--semantic-color-text-negative);
+}
+[data-ghost-tools] {
+	display: flex;
+	align-items: center;
+	order: 2;
+	gap: 2px;
+}
+[data-ghost-tools]:empty {
+	display: none;
+}
+[data-ghost-tools] button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 23px;
+	padding: 0;
+	border-radius: 5px;
+	font: inherit;
+	font-size: 15px;
+	color: var(--semantic-color-text-secondary);
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+[data-ghost-tools] [data-ghost-reset] {
+	width: 30px;
+	font-size: 11.5px;
+	font-variant-numeric: tabular-nums;
+}
+[data-ghost-tools] [data-ghost-split] {
+	width: 26px;
+}
+[data-ghost-tools] button:is(:hover, [aria-pressed="true"]) {
+	background: var(--semantic-color-background-fill-ghost-information-hover);
+	color: var(--semantic-color-text-link);
+}
+[data-ghost-tools] button:is(:disabled, [aria-disabled="true"]) {
+	cursor: default;
+	opacity: 0.48;
+}
+[data-ghost-tools] button:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -1px;
+}
+[data-terminals-footer] [data-ghost-tools] {
+	margin-inline-start: auto;
+}
+[data-coding-view]:has(> [data-ghost-second]) {
+	flex-direction: row;
+	gap: 0;
+}
+[data-ghost-second] {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	flex-grow: calc(100 - var(--ghost-fraction, 50));
+}
+[data-coding-view]:has(> [data-ghost-second]) > [data-terminals-pane] {
+	flex-grow: var(--ghost-fraction, 50);
+}
+[data-ghost-divider] {
+	width: 12px;
+	flex: none;
+	cursor: col-resize;
+	touch-action: none;
+	display: grid;
+	place-items: center;
+	background: linear-gradient(var(--ghost-line) 0 0) center / 1px 100% no-repeat;
+}
+[data-ghost-divider]::before {
+	content: "";
+	border-radius: 2px;
+	width: 3px;
+	height: 26px;
+	background: color-mix(in srgb, var(--semantic-color-text-secondary) 44%, transparent);
+}
+[data-ghost-divider]:is(:hover, :focus-visible, :active)::before {
+	background: var(--ghost-accent);
+}

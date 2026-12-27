@@ -1,11 +1,12 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { ErrorLine, PluginTexts, pageHold, TitleIcon, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { preferenceSection, usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { useId, useLayoutEffect } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { catalogs, messages } from "./messages.ts";
 import { type CliTheme, cliTheme, cliThemes } from "./palettes.ts";
 import { cliThemePreference } from "./plugin.ts";
 import s from "./settings.module.css";
+import "./workbench.css";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
@@ -35,21 +36,38 @@ function CliThemeHold() {
 	useLayoutEffect(() => {
 		if (!active) return;
 		const root = document.documentElement;
-		const before = root.dataset.colorScheme;
+		let before = root.dataset.colorScheme;
 		const enforce = () => {
-			if (root.dataset.colorScheme !== active.appearance) root.dataset.colorScheme = active.appearance;
+			// Preserve changes made to the underlying native mode while a preset is active.
+			before = root.dataset.colorScheme;
+			if (before !== active.appearance) {
+				root.dataset.colorScheme = active.appearance;
+				observer.takeRecords();
+			}
 		};
-		enforce();
+		root.dataset.piCliTheme = active.id;
+		const undo: (() => void)[] = [];
+		for (const [name, value] of Object.entries({ ...active.tokens, "color-scheme": active.appearance })) {
+			const prior = root.style.getPropertyValue(name),
+				priority = root.style.getPropertyPriority(name);
+			root.style.setProperty(name, value);
+			const written = root.style.getPropertyValue(name);
+			undo.push(() => {
+				if (root.style.getPropertyValue(name) !== written || root.style.getPropertyPriority(name)) return;
+				if (prior) root.style.setProperty(name, prior, priority);
+				else root.style.removeProperty(name);
+			});
+		}
+		// Pi's terminal watches this attribute, not the CSS tokens. Publish once after the
+		// palette is ready even when the previous theme had the same light/dark scheme.
+		root.dataset.colorScheme = active.appearance;
 		const observer = new MutationObserver(enforce);
 		observer.observe(root, { attributes: true, attributeFilter: ["data-color-scheme"] });
-		root.dataset.piCliTheme = active.id;
-		for (const [name, value] of Object.entries(active.tokens)) root.style.setProperty(name, value);
-		root.style.setProperty("color-scheme", active.appearance);
 		return () => {
+			if (observer.takeRecords().length) before = root.dataset.colorScheme;
 			observer.disconnect();
 			delete root.dataset.piCliTheme;
-			for (const name of Object.keys(active.tokens)) root.style.removeProperty(name);
-			root.style.removeProperty("color-scheme");
+			for (const restore of undo) restore();
 			if (before === undefined) delete root.dataset.colorScheme;
 			else root.dataset.colorScheme = before;
 		};
@@ -60,79 +78,104 @@ function CliThemeHold() {
 function Settings() {
 	const { t } = useMessages(messages);
 	const [selected, set] = usePreference(cliThemePreference);
+	const [peek, preview] = useState<CliTheme>();
 	const action = useAction();
 	const group = useId();
+	const active = cliTheme(selected);
+	const shown = peek ?? active;
 	return (
-		<div className={s.settings}>
-			<fieldset className={s.themes}>
+		<div className={s.settings} data-cli-settings="">
+			<fieldset className={s.themes} disabled={action.pending}>
 				<legend>{t("themes")}</legend>
-				<label className={`${s.option} ${s.off}`}>
+				<label className={s.off}>
 					<input
 						type="radio"
 						name={group}
-						checked={selected === ""}
-						disabled={action.pending}
+						checked={!active}
 						onChange={() => void action.run((ctx) => set("", ctx))}
 					/>
-					<span className={s.offText}>
-						<span className={s.offTitle}>{t("none")}</span>
-						<span className={s.help}>{t("noneHint")}</span>
-					</span>
+					<span>{t("none")}</span>
 				</label>
-				{cliThemes.map((option) => (
-					<ThemeOption
-						key={option.id}
-						option={option}
-						group={group}
-						checked={selected === option.id}
-						disabled={action.pending}
-						darkLabel={t("dark")}
-						lightLabel={t("light")}
-						onPick={() => void action.run((ctx) => set(option.id, ctx))}
-					/>
-				))}
+				{shown ? <Preview theme={shown} /> : <div className={s.disabled}>{t("noneHint")}</div>}
+				<div className={s.group}>
+					{(["dark", "light"] as const).map((mode) => (
+						<div key={mode}>
+							<h3>{t(mode)}</h3>
+							{cliThemes
+								.filter((item) => item.appearance === mode)
+								.map((item) => {
+									const { bench: b, syntax: c } = item;
+									return (
+										<label
+											key={item.id}
+											data-cli-option={item.id}
+											className={s.option}
+											onPointerEnter={(e) => {
+												if (e.pointerType === "mouse") preview(item);
+											}}
+											onPointerLeave={() => preview(undefined)}
+										>
+											<input
+												type="radio"
+												name={group}
+												checked={selected === item.id}
+												onChange={() => {
+													preview(undefined);
+													void action.run((ctx) => set(item.id, ctx));
+												}}
+											/>
+											<span
+												className={s.swatches}
+												aria-hidden="true"
+												style={{ background: `linear-gradient(90deg, ${b.rail} 24%, ${b.editor} 24%)` }}
+											>
+												{[c.keyword, c.function, c.string].map((color, i) => (
+													<i key={["kw", "fn", "str"][i]} style={{ background: color }} />
+												))}
+											</span>
+											<span className={s.label}>{item.label}</span>
+										</label>
+									);
+								})}
+						</div>
+					))}
+				</div>
 			</fieldset>
 			<ErrorLine text={action.error} />
-			<p className={`${s.help} ${s.note}`}>{t("note")}</p>
+			<p className={s.note}>{t("note")}</p>
 		</div>
 	);
 }
-
-function ThemeOption({
-	option,
-	group,
-	checked,
-	disabled,
-	darkLabel,
-	lightLabel,
-	onPick,
-}: {
-	option: CliTheme;
-	group: string;
-	checked: boolean;
-	disabled: boolean;
-	darkLabel: string;
-	lightLabel: string;
-	onPick: () => void;
-}) {
-	const p = option.preview;
+// Self-contained preview; hovering never writes preferences or recolours a running terminal.
+function Preview({ theme }: { theme: CliTheme }) {
+	const { bench: b, syntax: c } = theme;
 	return (
-		<label className={s.option}>
-			<span
-				className={s.preview}
-				style={{ background: p.canvas, color: p.text, borderColor: p.border }}
-				aria-hidden="true"
-			>
-				<span className={s.sidebar} style={{ background: p.surface, borderColor: p.border }} />
-				<span className={s.code}>
-					<b style={{ color: p.keyword }}>const</b> pi = <i style={{ color: p.number }}>3.14</i>
+		<div
+			data-cli-preview={theme.id}
+			className={s.preview}
+			style={{ background: b.editor, color: b.text, borderColor: b.line }}
+		>
+			<div className={s.title} style={{ background: b.tabs, borderColor: b.line }}>
+				<span style={{ background: b.editor, borderColor: b.marker }}>
+					<b style={{ color: b.link }}>TS</b> metrics.ts
 				</span>
-			</span>
-			<span className={s.caption}>
-				<input type="radio" name={group} checked={checked} disabled={disabled} onChange={onPick} />
-				<span className={s.name}>{option.label}</span>
-				<span className={s.badge}>{option.appearance === "dark" ? darkLabel : lightLabel}</span>
-			</span>
-		</label>
+				<span style={{ color: b.muted }}>{theme.label}</span>
+			</div>
+			<div className={s.editor} aria-hidden="true">
+				<div className={s.tree} style={{ background: b.rail, color: b.muted, borderColor: b.line }}>
+					<span>⌄　src</span>
+					<span style={{ background: b.current, color: b.selected }}>　 metrics.ts</span>
+					<span>　 index.ts</span>
+				</div>
+				<div className={s.sample}>
+					<span style={{ color: c.comment }}>{"// Compare runs"}</span>
+					<br />
+					<span style={{ color: c.keyword }}>const</span> <span style={{ color: c.variable }}>limit</span> ={" "}
+					<span style={{ color: c.number }}>120</span>;<br />
+					<span style={{ color: c.function }}>report</span>(<span style={{ color: c.string }}>"p95"</span>,{" "}
+					<span style={{ color: c.variable }}>limit</span>);
+				</div>
+			</div>
+		</div>
 	);
 }

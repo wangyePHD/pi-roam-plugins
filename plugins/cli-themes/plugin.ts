@@ -1,5 +1,5 @@
 import { oneOf, plugin } from "@earendil-works/pi-roam/v1";
-import { type CliThemeId, cliThemeIds } from "./palettes.ts";
+import { type CliThemeId, cliThemeIds } from "./references.ts";
 
 export const piCliThemesPlugin = plugin("tswy.pi-cli-themes");
 

@@ -1,0 +1,10 @@
+{
+  "name": "tswy.gpt-compaction",
+  "version": "1.0.0",
+  "title": "GPT 上下文压缩策略",
+  "description": "GPT-6.3 Astra 只手动压缩；其他 GPT 仍在 240,000 tokens 自动压缩（小窗口保留安全阈值）。",
+  "requires": [
+    "pi.harness",
+    "pi.providers"
+  ]
+}
