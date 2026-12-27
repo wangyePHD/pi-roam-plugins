@@ -3,3 +3,5 @@ git:github.com/Mayhopar/i-need-to-pi@4f41115194d0e711a3c29d7e5075cdded0a5538f
 git:github.com/dbachelder/pi-roam-threads@bbee93119c8c3b33988e88785dc562215fba2420
 git:github.com/jerrywu001/pi-roam-plugins@76a2d2b8866ce7dd06be300be500c906b7043cc6
 git:github.com/xingkaixin/pi-roam-plugins@aa079242a010a93fad95b2e970c3564f5c0ecff4
+# Pi Remote V1.0, fork of gcy-hub/pi-roam-remote with the Pi Roam 1.10 peer range.
+git:github.com/wangyePHD/pi-roam-remote@ce86a84573a9f29bcfce04d9edb47f9e621b52aa

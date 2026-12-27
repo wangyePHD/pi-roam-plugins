@@ -14,7 +14,7 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 | `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
 | `plugins/topbar-polish` | `tswy.topbar-polish` | Top bar styling |
 | `plugins/sidebar` | `tswy.sidebar` | Custom sidebar |
-| `plugins/chat-ui` | `tswy.chat-ui` | Chat typography and collapsible subagent reports |
+| `plugins/chat-ui` | `tswy.chat-ui` | Chat typography, collapsible subagent reports and optional local Codex CLI quota |
 | `plugins/side-chat` | `tswy.side-chat` | Side chat |
 | `plugins/fork` | `tswy.fork` | Session fork |
 | `plugins/todo` | `tswy.todo` | Personal todos |
@@ -36,6 +36,7 @@ Third-party plugin code is **not vendored here**; `external-sources.txt` lists i
 
 | Source | Installed plugins | Current state |
 |---|---|---|
+| [wangyePHD/pi-roam-remote](https://github.com/wangyePHD/pi-roam-remote/tree/ce86a84573a9f29bcfce04d9edb47f9e621b52aa) (fork of [gcy-hub V1.0](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0)) | `pi-roam-remote` | loaded; replaces `wangye.roam-connect` in the full install |
 | `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded |
 | `jerrywu001/pi-roam-plugins` | `wuchao.conversation-nav` | loaded |
 | `xingkaixin/pi-roam-plugins` | `xingkaixin.appearance`, `xingkaixin.ime-fix`, `xingkaixin.intelligent-ui`, `xingkaixin.t3-thread` | first three loaded; `t3-thread` off |
@@ -62,6 +63,8 @@ To also install the third-party plugin sources listed in `external-sources.txt`:
 ```
 
 The external sources are pinned to the revisions used on the source machine. The full installer turns off `dbachelder.threads` and `xingkaixin.t3-thread` to avoid UI conflicts. Both installation modes turn off `tswy.auto-title` and `tswy.fast-sessions`.
+
+**Pi Remote 1.0.0:** The full installation uses a pinned fork with the Pi Roam peer requirement relaxed to `^1.10.0` (no runtime code changes), then disables `wangye.roam-connect`. The default installation without `--with-external` keeps Roam Connect on a fresh Pi. Do not register the fork if you already installed the same plugin from a local directory. The installer does not enable Radius remote access, generate login codes or install the mobile app.
 
 Keep the checkout in place: the sidebar imports the adjacent Agent Room contract. For later updates in the same checkout, run `git pull --ff-only` and rerun the same installer. Do not register a second copy if a plugin is already installed from another folder.
 
