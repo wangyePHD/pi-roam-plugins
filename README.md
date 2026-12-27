@@ -2,17 +2,18 @@
 
 Public monorepo of my self-developed Pi Roam plugins and the list of third-party plugin sources I install.
 
-## Plugins (19)
+## Plugins (20)
 
 | Directory | Plugin | Purpose |
 |---|---|---|
+| [`plugins/wangye-roam-connect`](plugins/wangye-roam-connect/) | `wangye.roam-connect` | Connect devices, resume live sessions and manage sign-ins. Uses existing Pi access via Radius or a configured HTTPS host |
 | [`plugins/wangye-research`](plugins/wangye-research/) | `wangye.research` | Research board for metrics, charts, files and experiment progress |
 | [`plugins/wangye-pi-bridge`](plugins/wangye-pi-bridge/) | `wangye.pi-bridge` | Pi CLI RPC bridge. Research mode uses the **original [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) extension**; requires `wangye.research` |
 | [`plugins/wangye-memory`](plugins/wangye-memory/) | `wangye.memory` | Memory 4.0: local retrieval, feedback, conflict review and token budgets (personal, opt-in) |
 | `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
 | `plugins/topbar-polish` | `tswy.topbar-polish` | Top bar styling |
 | `plugins/sidebar` | `tswy.sidebar` | Custom sidebar |
-| `plugins/chat-ui` | `tswy.chat-ui` | Chat appearance |
+| `plugins/chat-ui` | `tswy.chat-ui` | Chat typography and collapsible subagent reports |
 | `plugins/side-chat` | `tswy.side-chat` | Side chat |
 | `plugins/fork` | `tswy.fork` | Session fork |
 | `plugins/todo` | `tswy.todo` | Personal todos |

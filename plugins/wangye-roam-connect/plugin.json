@@ -1,0 +1,7 @@
+{
+	"name": "wangye.roam-connect",
+	"title": "Roam Connect · 多端协同",
+	"version": "0.1.0",
+	"description": "连接手机、平板和电脑，查看本人在线设备并在本机继续另一端的会话。",
+	"requires": ["pi.sessions", "pi.coding", "pi.sign-in", "pi.chrome"]
+}
