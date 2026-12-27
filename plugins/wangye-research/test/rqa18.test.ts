@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, describe, test } from "node:test";
@@ -26,6 +26,7 @@ describe(
 		const project = resolve(import.meta.dirname, "..");
 		for (const file of readdirSync(project))
 			if (/\.(tsx?|css)$|^(package|plugin)\.json$/.test(file)) copyFileSync(join(project, file), join(dir, file));
+		cpSync(join(project, "vendor"), join(dir, "vendor"), { recursive: true });
 		const kinds = Object.keys(KINDS);
 		const { plugins, problems } = await discoverPlugins([root], { kinds }, ctx);
 		test("原生发现三个入口", () => {
@@ -57,6 +58,7 @@ describe(
 				assert.deepEqual(result.tops, []);
 				if (kind === "web") {
 					assert.ok(result.css?.text.length);
+					assert.ok(result.source.includes("科研看板") || result.source.includes("wangye.research"));
 					for (const file of readdirSync(dir).filter((f) => f.endsWith(".module.css")))
 						assert.ok(
 							result.inputs.some((input: { file: string }) => input.file.endsWith(`/${file}`)),

@@ -1,0 +1,182 @@
+.reader {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	container-type: inline-size;
+	color: var(--ink, CanvasText);
+	background: var(--paper, Canvas);
+	border-radius: 10px;
+	isolation: isolate;
+}
+.reader[data-expanded="true"] {
+	position: fixed;
+	inset: 0;
+	z-index: 1100;
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	max-width: none;
+	box-sizing: border-box;
+	border: none;
+	border-radius: 0;
+	padding: 12px;
+}
+.viewport {
+	position: relative;
+	overflow: clip;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	min-width: 0;
+	max-height: 68dvh;
+	cursor: zoom-in;
+	outline-offset: -2px;
+	overscroll-behavior: contain;
+	background: color-mix(in srgb, var(--ink, CanvasText) 4%, transparent);
+}
+.viewport[data-movable="true"],
+.viewport[data-movable="true"] svg {
+	cursor: grab;
+}
+.viewport[data-movable="true"]:active,
+.viewport[data-movable="true"]:active svg {
+	cursor: grabbing;
+}
+.layer {
+	width: 100%;
+	transform-origin: 0 0;
+	line-height: 0;
+}
+.layer img {
+	width: 100%;
+	display: block;
+	pointer-events: none;
+}
+.reader[data-reader="matrix"] .layer {
+	width: max-content;
+	min-width: 100%;
+}
+.reader[data-reader="pdf"] .viewport {
+	height: 65dvh;
+	min-height: 180px;
+}
+.reader[data-expanded="true"] .viewport {
+	flex: 1;
+	min-height: 0;
+	max-height: none;
+	height: 0;
+}
+.dock {
+	display: flex;
+	gap: 4px;
+	justify-content: center;
+	align-items: center;
+	flex-wrap: wrap;
+	color: var(--ink, CanvasText);
+	padding: 6px 0 2px;
+	flex: none;
+	font-variant-numeric: tabular-nums;
+}
+.controls,
+.pages {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex-wrap: wrap;
+	justify-content: center;
+	border-radius: 12px;
+	padding: 3px;
+	background: var(--hover, #8881);
+	min-width: 0;
+}
+.reader .dock button {
+	margin: 0;
+	border: 0;
+	white-space: nowrap;
+	padding: 5px 8px;
+	border-radius: 8px;
+	cursor: pointer;
+	background: transparent;
+	font-size: 12px;
+	min-height: 32px;
+	min-width: 30px;
+	color: inherit;
+}
+.reader .dock button:hover:not(:disabled) {
+	background: var(--paper, Canvas);
+}
+.reader .dock button:disabled {
+	opacity: 0.35;
+}
+.reader .dock button:is([aria-label="放大"], [aria-label="缩小"]) {
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1;
+}
+.reader .dock .percent {
+	min-width: 52px;
+	font-weight: 600;
+	color: var(--semantic-color-text-information, #468acb);
+}
+.reader .controls input {
+	width: clamp(55px, 19cqw, 156px);
+	margin: 0 5px;
+	cursor: pointer;
+	accent-color: var(--semantic-color-text-information, #468acb);
+}
+.pages {
+	font-size: 12px;
+}
+.reader .pages input {
+	width: 4.5em;
+	text-align: center;
+	background: var(--paper, Canvas);
+	color: inherit;
+	border: 1px solid var(--line, #8884);
+	border-radius: 6px;
+	font-size: 13px;
+	padding: 4px;
+}
+@container (max-width: 350px) {
+	.reader .controls input {
+		display: none;
+	}
+	.reader .dock button {
+		padding-inline: 4px;
+	}
+}
+@media (pointer: coarse) {
+	.reader .dock button {
+		min-height: 40px;
+		min-width: 35px;
+	}
+}
+.page {
+	position: relative;
+	background: white;
+	overflow: hidden;
+}
+.page canvas {
+	display: block;
+	width: 100%;
+}
+.page canvas + canvas {
+	position: absolute;
+	pointer-events: none;
+}
+.notice {
+	padding: 12px;
+	color: var(--dim, GrayText);
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.placeholder {
+	height: 65dvh;
+	min-height: 180px;
+	display: grid;
+	place-items: center;
+	overflow-wrap: anywhere;
+	color: var(--dim, GrayText);
+}

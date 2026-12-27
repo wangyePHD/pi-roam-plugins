@@ -1,6 +1,7 @@
 import { type PointerEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import css from "./plot.module.css";
 import type { Chart, Point } from "./types.ts";
+import { Viewer } from "./viewer.tsx";
 
 const palette = ["#3687dc", "#d97831", "#10a08e", "#9871df", "#db5886", "#8b9e33", "#339fbf", "#b98153"];
 const top = 16,
@@ -236,98 +237,111 @@ export function Plot({ block, onCSV }: { block: Chart; onCSV?: () => void }) {
 					</button>
 				))}
 			</div>
-			<svg
-				ref={ref}
-				className={css.chart}
-				viewBox={`0 0 ${width} ${height}`}
-				fontFamily="system-ui,sans-serif"
-				fontSize="11"
-				fill="currentColor"
-				role="img"
-				aria-label={block.title || "数据图"}
-				onPointerMove={move}
-				onPointerDown={move}
-				onPointerLeave={() => setCursor(null)}
-			>
-				<title>{block.title}</title>
-				{graph ? (
-					<>
-						<defs>
-							<clipPath id={clip}>
-								<rect x={graph.left} y={top} width={graph.right - graph.left} height={bottom - top} />
-							</clipPath>
-						</defs>
-						{graph.yticks.map((t) => (
-							<g key={t.value}>
-								<line
-									x1={graph.left}
-									x2={graph.right}
-									y1={t.pos}
-									y2={t.pos}
-									stroke="currentColor"
-									opacity={t.value === 0 ? 0.56 : 0.14}
-								/>
-								<text x={graph.left - 7} y={t.pos + 4} textAnchor="end">
-									{short(t.label, Math.max(5, Math.floor((graph.left - (block.yLabel ? 24 : 6)) / 7)))}
-								</text>
-							</g>
-						))}
-						{graph.xticks.map((t) => (
-							<text key={t.value} x={t.pos} y={bottom + 19} textAnchor="middle">
-								{short(t.label, block.labels?.length ? 6 : 10)}
-							</text>
-						))}
-						<text transform={`translate(13 ${(top + bottom) / 2}) rotate(-90)`} textAnchor="middle">
-							{short(block.yLabel ?? "", 18)}
-						</text>
-						<text x={(graph.left + graph.right) / 2} y={height - 10} textAnchor="middle">
-							{short(block.xLabel ?? "", Math.floor(width / 12))}
-						</text>
-						<g clipPath={`url(#${clip})`}>
-							{graph.paths.map((s) => (
-								<g key={s.id} stroke={s.color} fill="none">
-									<path
-										d={s.marks}
-										stroke={bar ? "none" : s.color}
-										fill={bar ? s.color : "none"}
-										strokeWidth="1.85"
-										strokeLinejoin="round"
+			<Viewer title={block.title}>
+				<svg
+					ref={ref}
+					className={css.chart}
+					viewBox={`0 0 ${width} ${height}`}
+					fontFamily="system-ui,sans-serif"
+					fontSize="11"
+					fill="currentColor"
+					role="img"
+					aria-label={block.title || "数据图"}
+					onPointerMove={move}
+					onPointerDown={move}
+					onPointerLeave={() => setCursor(null)}
+				>
+					<title>{block.title}</title>
+					{graph ? (
+						<>
+							<defs>
+								<clipPath id={clip}>
+									<rect x={graph.left} y={top} width={graph.right - graph.left} height={bottom - top} />
+								</clipPath>
+							</defs>
+							{graph.yticks.map((t) => (
+								<g key={t.value}>
+									<line
+										x1={graph.left}
+										x2={graph.right}
+										y1={t.pos}
+										y2={t.pos}
+										stroke="currentColor"
+										opacity={t.value === 0 ? 0.56 : 0.14}
 									/>
-									<path d={s.errors} stroke={bar ? "currentColor" : s.color} strokeWidth="1.25" />
-									<path
-										d={s.dots}
-										strokeWidth={block.kind === "scatter" ? 5 : 4}
-										strokeLinecap="round"
-										opacity=".85"
-									/>
+									<text x={graph.left - 7} y={t.pos + 4} textAnchor="end">
+										{short(t.label, Math.max(5, Math.floor((graph.left - (block.yLabel ? 24 : 6)) / 7)))}
+									</text>
 								</g>
 							))}
-						</g>
-						{hit && (
-							<g data-cursor="" stroke={hit.color}>
-								<line x1={hit.x} x2={hit.x} y1={top} y2={bottom} strokeDasharray="3 4" />
-								<circle cx={hit.x} cy={hit.y} r="5" fill="none" strokeWidth="2" />
+							{graph.xticks.map((t) => (
+								<text key={t.value} x={t.pos} y={bottom + 19} textAnchor="middle">
+									{short(t.label, block.labels?.length ? 6 : 10)}
+								</text>
+							))}
+							<text transform={`translate(13 ${(top + bottom) / 2}) rotate(-90)`} textAnchor="middle">
+								{short(block.yLabel ?? "", 18)}
+							</text>
+							<text x={(graph.left + graph.right) / 2} y={height - 10} textAnchor="middle">
+								{short(block.xLabel ?? "", Math.floor(width / 12))}
+							</text>
+							<g clipPath={`url(#${clip})`}>
+								{graph.paths.map((s) => (
+									<g key={s.id} stroke={s.color} fill="none">
+										<path
+											d={s.marks}
+											stroke={bar ? "none" : s.color}
+											fill={bar ? s.color : "none"}
+											strokeWidth="1.85"
+											strokeLinejoin="round"
+										/>
+										<path d={s.errors} stroke={bar ? "currentColor" : s.color} strokeWidth="1.25" />
+										<path
+											d={s.dots}
+											strokeWidth={block.kind === "scatter" ? 5 : 4}
+											strokeLinecap="round"
+											opacity=".85"
+										/>
+									</g>
+								))}
 							</g>
-						)}
-					</>
-				) : (
-					<text x="50%" y="50%" textAnchor="middle">
-						{hidden.size ? "请开启含数据的系列" : "暂无有效数据"}
-					</text>
-				)}
-			</svg>
+							{hit && (
+								<g data-cursor="" stroke={hit.color}>
+									<line x1={hit.x} x2={hit.x} y1={top} y2={bottom} strokeDasharray="3 4" />
+									<circle cx={hit.x} cy={hit.y} r="5" fill="none" strokeWidth="2" />
+								</g>
+							)}
+						</>
+					) : (
+						<text x="50%" y="50%" textAnchor="middle">
+							{hidden.size ? "请开启含数据的系列" : "暂无有效数据"}
+						</text>
+					)}
+				</svg>
+			</Viewer>
 			<div className={css.readout}>
 				{hit && graph
 					? `${hit.name} · ${block.xLabel || "x"} ${block.labels?.length ? graph.labelMap.get(hit.point[0]) : hit.point[0]} · ${block.yLabel || "y"} ${hit.point[1]}${finite(hit.point[2]) ? ` ± ${error(hit.point)}` : ""}`
-					: "悬停查看读数 · 点击图例切换系列"}
+					: "悬停查看读数 · 双指或 Ctrl + 滚轮缩放"}
 			</div>
 			<div className={css.tools}>
-				<button type="button" disabled={!graph || zoom >= 64} onClick={() => setZoom(zoom * 2)}>
-					放大
-				</button>
-				<button type="button" disabled={zoom === 1} onClick={() => setZoom(zoom / 2)}>
-					缩小
-				</button>
+				<label>
+					横轴 {Number(zoom.toFixed(2))}×
+					<input
+						aria-label="横轴缩放"
+						type="range"
+						step="any"
+						disabled={!graph}
+						min="0"
+						max="6"
+						value={Math.log2(zoom)}
+						onChange={(e) => {
+							const next = 2 ** e.currentTarget.valueAsNumber;
+							setZoom(next);
+							setFocus((p) => Math.max(0.5 / next, Math.min(1 - 0.5 / next, p)));
+						}}
+					/>
+				</label>
 				<button
 					type="button"
 					disabled={zoom === 1}
@@ -336,7 +350,7 @@ export function Plot({ block, onCSV }: { block: Chart; onCSV?: () => void }) {
 						setFocus(0.5);
 					}}
 				>
-					复位
+					横轴复位
 				</button>
 				<button type="button" disabled={!graph} onClick={() => ref.current && download(ref.current, block, hidden)}>
 					导出 SVG

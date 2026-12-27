@@ -5,6 +5,7 @@ import { AgentKind } from "@earendil-works/pi-roam/v1/sessions";
 import { useAction, useHeld, useThing, useThings } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useEffect, useState } from "react";
 import { parseFeed } from "./feed.ts";
+import { MediaReader } from "./media.tsx";
 import mon from "./monitor.module.css";
 import { isMonitor, monitor } from "./monitor.tsx";
 import s from "./panel.module.css";
@@ -64,13 +65,16 @@ function FileContent({ session, folder, machine, block, draw }: Props & { folder
 	const [value, setValue] = useState<Block>();
 	const [stamp, mark] = useState("");
 	const [failure, fail] = useState("");
-	const [zoom, scale] = useState(false);
+	const [media, setMedia] = useState<Blob>();
 	const spec = JSON.stringify(block);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: manual refresh restarts a read
 	useEffect(() => {
 		if (!files || paused) return;
 		const def: Feed | Media = JSON.parse(spec);
-		if (def.kind !== "feed") setURL("");
+		if (def.kind !== "feed") {
+			setURL("");
+			setMedia(undefined);
+		}
 		const controller = new AbortController();
 		let timer: number | undefined;
 		let previous = "";
@@ -111,6 +115,7 @@ function FileContent({ session, folder, machine, block, draw }: Props & { folder
 						if (data.parsed) setValue(data.parsed);
 						if (data.blob) {
 							objectURL = URL.createObjectURL(data.blob);
+							setMedia(data.blob);
 							setURL(objectURL);
 						}
 						previous = data.signature;
@@ -177,14 +182,8 @@ function FileContent({ session, folder, machine, block, draw }: Props & { folder
 			) : (
 				url && (
 					<>
-						{block.kind === "pdf" ? (
-							<iframe className={s.pdf} src={`${url}#page=${block.page ?? 1}`} title={block.title} />
-						) : (
-							<div className={s.photo}>
-								<button type="button" data-zoom={zoom} onClick={() => scale(!zoom)} title="切换原图尺寸">
-									<img alt={block.title} src={url} onError={() => fail("无法解码图片")} />
-								</button>
-							</div>
+						{media && (
+							<MediaReader key={url} url={url} blob={media} block={block} onError={() => fail("无法解码图片")} />
 						)}
 						<div className={s.source}>
 							<span>{block.caption}</span>

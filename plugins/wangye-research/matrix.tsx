@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import css from "./matrix.module.css";
 import type { Box, Matrix } from "./types.ts";
+import { Viewer } from "./viewer.tsx";
 
 const primary = "var(--semantic-color-text-primary, #182337)";
 const secondary = "var(--semantic-color-text-secondary, #526176)";
@@ -246,5 +247,11 @@ function Boxes({ block }: { block: Box }) {
 	);
 }
 export function MatrixPlot({ block }: { block: Matrix | Box }) {
-	return <div className={css.plot}>{block.kind === "box" ? <Boxes block={block} /> : <Heatmap block={block} />}</div>;
+	return (
+		<div className={css.plot}>
+			<Viewer title={block.title} kind="matrix">
+				{block.kind === "box" ? <Boxes block={block} /> : <Heatmap block={block} />}
+			</Viewer>
+		</div>
+	);
 }

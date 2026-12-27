@@ -10,6 +10,7 @@ import { downloadPNG } from "./png.ts";
 import { Source } from "./source.tsx";
 import { GridTable, saveCSV } from "./table.tsx";
 import type { Block, Cmd, Metric, Progress, Snapshot } from "./types.ts";
+import { ReadingKey } from "./viewer.tsx";
 
 const fields = [] as const;
 class Boundary extends Component<{ children: ReactNode; revision: number }> {
@@ -242,7 +243,7 @@ function WorkspacePanel({ session }: { session: SessionId }) {
 						</nav>
 					)}
 					{b ? (
-						<div className={s.body} key={b.id}>
+						<div className={s.body} key={b.id} data-board-scroll="">
 							<div className={s.line}>
 								<span className={s.muted}>
 									修订 {b.revision} · {new Date(b.updated).toLocaleString()}
@@ -279,7 +280,19 @@ function WorkspacePanel({ session }: { session: SessionId }) {
 											{Array.isArray(block) ? (
 												<Cards blocks={block} />
 											) : (
-												<Tile block={block} session={session} />
+												<ReadingKey.Provider
+													value={JSON.stringify([
+														session,
+														b.id,
+														index,
+														block.kind,
+														block.title,
+														"path" in block ? block.path : null,
+														"page" in block ? block.page : null,
+													])}
+												>
+													<Tile block={block} session={session} />
+												</ReadingKey.Provider>
 											)}
 										</Boundary>
 									</div>

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { transformSync } from "esbuild";
+import { buildSync, transformSync } from "esbuild";
 import { act, type ComponentType, createElement } from "react";
 import type { Media } from "../types.ts";
 import { validate } from "../validate.ts";
@@ -16,6 +16,16 @@ const code = transformSync(readFileSync(new URL("../source.tsx", import.meta.url
 	format: "cjs",
 	jsx: "automatic",
 }).code;
+const ui = buildSync({
+	entryPoints: [join(import.meta.dirname, "../media.tsx")],
+	bundle: true,
+	write: false,
+	outdir: "out",
+	external: ["react", "./pdf-engine.ts"],
+	jsx: "automatic",
+	format: "cjs",
+	loader: { ".module.css": "local-css" },
+}).outputFiles.find((f) => f.path.endsWith(".js"))!.text;
 const image: Media = { title: "图", kind: "image", path: "图 集/甲 #1.JPG", caption: "合成图片" };
 const pdf: Media = { title: "论文", kind: "pdf", path: "附件/乙.PDF", page: 8 };
 async function fixture(t: TestContext) {
@@ -48,10 +58,33 @@ async function fixture(t: TestContext) {
 		useAction: () => ({ overlap }),
 		withAbortSignal: () => ({}),
 	};
+	const views = { exports: {} };
+	runInNewContext(ui, {
+		module: views,
+		window: win,
+		document: doc,
+		AbortController: win.AbortController,
+		require: (s: string) =>
+			s === "./pdf-engine.ts"
+				? {
+						openPDF: () => ({
+							destroy: async () => {},
+							promise: Promise.resolve({
+								numPages: 10,
+								getPage: async () => ({
+									getViewport: () => ({ width: 100, height: 200 }),
+									render: () => ({ promise: Promise.resolve(), cancel: () => {} }),
+									cleanup: () => true,
+								}),
+							}),
+						}),
+					}
+				: require(s),
+	});
 	const mod = { exports: {} as { Source: ComponentType<{ block: Media }> } };
 	runInNewContext(code, {
 		module: mod,
-		require: (s: string) => (s.startsWith("react") ? require(s) : pi),
+		require: (s: string) => (s.startsWith("react") ? require(s) : s === "./media.tsx" ? views.exports : pi),
 		window: win,
 		document: doc,
 		AbortController,
@@ -101,12 +134,12 @@ for (const block of [image, pdf]) {
 		assert.equal(await f.blobs[0].text(), "sample");
 		assert.equal(f.doc.querySelector("a")?.download, block.path.split("/").at(-1));
 		assert.equal(f.doc.querySelector("a")?.getAttribute("href"), "blob:mock1");
-		if (block === pdf) assert.equal(f.doc.querySelector("iframe")?.src, "blob:mock1#page=8");
+		if (block === pdf) assert.equal(f.doc.querySelector<HTMLInputElement>('input[aria-label="页码"]')?.value, "8");
 		else {
 			const img = f.doc.querySelector("img");
 			assert.equal(img?.alt, block.title);
-			await act(async () => img?.parentElement?.click());
-			assert.equal(img.parentElement?.dataset.zoom, "true");
+			assert.equal(img.closest("[data-reader]")?.getAttribute("data-reader"), "image");
+			assert.ok(f.doc.querySelector('input[aria-label="缩放比例"]'));
 		}
 		await f.refresh();
 
@@ -138,7 +171,7 @@ test("切换媒体中止前次下载，迟到结果不覆盖新页面", async (t
 	await act(async () => finish(new Response("late")));
 	assert.equal(f.blobs.length, 1);
 	assert.equal(await f.blobs[0].text(), "pdf");
-	assert.ok(f.doc.querySelector("iframe"));
+	assert.ok(f.doc.querySelector('[data-reader="pdf"] canvas'));
 });
 for (const block of [image, pdf])
 	test(`${block.kind} 重读失败后下载链接不应引用已释放的 blob`, async (t) => {

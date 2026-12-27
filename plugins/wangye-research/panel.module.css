@@ -141,32 +141,6 @@
 .source a {
 	color: inherit;
 }
-.photo {
-	max-height: 72dvh;
-	overflow: auto;
-}
-.photo button {
-	display: block;
-	width: 100%;
-	padding: 0;
-	cursor: zoom-in;
-}
-.photo img {
-	display: block;
-	width: 100%;
-	object-fit: contain;
-}
-.photo button[data-zoom="true"],
-.photo button[data-zoom="true"] img {
-	cursor: zoom-out;
-	width: auto;
-	max-width: none;
-}
-.pdf {
-	height: 68dvh;
-	width: 100%;
-	border: 0;
-}
 .panel .error {
 	color: var(--semantic-color-text-danger, light-dark(#af3232, #f69e92));
 	padding: 8px;

@@ -14,7 +14,7 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 |---|---|---|
 | [`plugins/session-hub`](plugins/session-hub/) | `wangye.session-hub` | Project session hub: route tasks to existing sessions, watch replies and opt into agent delegation |
 | [`plugins/wangye-roam-connect`](plugins/wangye-roam-connect/) | `wangye.roam-connect` | Connect devices, resume live sessions and manage sign-ins. Uses existing Pi access via Radius or a configured HTTPS host |
-| [`plugins/wangye-research`](plugins/wangye-research/) | `wangye.research` | Research board for metrics, charts, files and experiment progress |
+| [`plugins/wangye-research`](plugins/wangye-research/) | `wangye.research` | Research board for live metrics and charts, with pinch-to-zoom images and a local PDF.js reader |
 | [`plugins/wangye-pi-bridge`](plugins/wangye-pi-bridge/) | `wangye.pi-bridge` | Pi CLI RPC bridge. Research mode uses the **original [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) extension**; requires `wangye.research` |
 | [`plugins/wangye-memory`](plugins/wangye-memory/) | `wangye.memory` | Memory 4.0: local retrieval, feedback, conflict review and token budgets (personal, opt-in) |
 | `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
