@@ -5,6 +5,7 @@ import { AppearanceRuntime } from "./appearance.tsx";
 import { FooterTools } from "./footer.tsx";
 import { p } from "./plugin.ts";
 import { settings } from "./settings.tsx";
+import { SwarmRuntime } from "./swarm.tsx";
 import { UserCopyRuntime } from "./user-copy.tsx";
 import "./chat-ui.css";
 import "./footer.css";
@@ -15,5 +16,6 @@ export default defineFacet((_host, self) => {
 	pageHold(self, AppearanceRuntime);
 	composerPart(self, { slot: "footer", part: p.id("footer-tools"), component: FooterTools });
 	pageHold(self, UserCopyRuntime);
+	pageHold(self, SwarmRuntime);
 	settings(self);
 });

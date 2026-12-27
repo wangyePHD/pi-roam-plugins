@@ -13,7 +13,6 @@
 	--tswy-chat-body-leading: 1.68;
 	--tswy-chat-message-gap: 28px;
 	--tswy-chat-bubble-max: 78%;
-	--tswy-serif: ui-serif, "Iowan Old Style", "New York", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
 	--tswy-activity-font: 11.5px;
 	--tswy-activity-height: 26px;
 	--tswy-activity-row-gap: 4px;
@@ -38,13 +37,41 @@
 	scroll-padding-block-end: 32px;
 }
 
-/* Keep the native scroll-to-end button out of the text column when the pane has a gutter. It
- * remains the same native control, state and action; only its alignment in the overlay changes. */
+/* Keep the native jump button in a stable gutter, never reflow a message when it appears.
+ * Desktop keeps the composer and transcript centred on the same axis. For touch, preserve
+ * the 32px hit area and leave the composer at its regular width. */
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-transcript]
 	[data-transcript-to-end] {
 	align-self: flex-end;
-	margin-inline-end: max(10px, calc((100cqw - var(--tswy-chat-measure) - 2 * var(--tswy-chat-gutter)) / 2 - 46px));
+	margin-inline-end: max(2px, calc((100cqw - var(--tswy-chat-measure) - 2 * var(--tswy-chat-gutter)) / 2 - 46px));
+}
+@media (pointer: fine) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) {
+		--tswy-chat-gutter: 32px;
+	}
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-transcript]
+		[data-transcript-to-end]
+		> [data-icon-button] {
+		min-inline-size: 28px;
+		inline-size: 28px;
+		min-block-size: 28px;
+		block-size: 28px;
+		padding: 0;
+	}
+}
+@media (pointer: coarse), (pointer: none) {
+	:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+		[data-transcript]
+		[data-transcript-scroller]
+		> [data-selectable] {
+		padding-inline-end: max(
+			var(--tswy-chat-gutter),
+			40px -
+			max(0px, (100cqw - var(--tswy-chat-measure)) / 2 - var(--tswy-chat-gutter))
+		);
+	}
 }
 
 /* Only the two visible message kinds get the new vertical rhythm. Tool, error, request and marker
@@ -159,89 +186,69 @@
 	text-wrap: wrap;
 }
 
-/* Elanor's prose root is the inner [data-text-context="prose"] wrapper and sets the native font
- * shorthand. Override it there, so every paragraph, list, quote and table inherits the same scale. */
+/* Pi renders Markdown # through #### as h2 through h5. Set sizes on the actual prose
+   elements too: Elanor's text/list shorthands otherwise silently restore 14px/20px. */
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-transcript-answer]
 	[data-transcript-markdown]
 	[data-text-context="prose"] {
-	color: var(--semantic-color-text-primary);
-	font-family: var(--semantic-typography-ui-primary-font-family, var(--semantic-font-family-ui));
+	font-family: var(--xk-prose, var(--semantic-typography-ui-primary-font-family, var(--semantic-font-family-ui)));
 	font-size: var(--tswy-chat-body-size);
 	font-weight: 400;
 	line-height: var(--tswy-chat-body-leading);
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(h1, h2, h3, h4, h5, h6) {
 	color: var(--semantic-color-text-primary);
-	font-family: inherit;
-}
 
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(h1, h2) {
-	margin-block: 1.5em 0.56em;
-	font-family: var(--tswy-serif);
-	font-size: 1.4em;
-	font-weight: var(--semantic-font-weight-emphasis, 600);
-	letter-spacing: -0.022em;
-	line-height: 1.32;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	h1 {
-	font-size: 1.62em;
-	letter-spacing: -0.026em;
-	line-height: 1.26;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	h3 {
-	margin-block: 1.35em 0.44em;
-	font-size: 1.11em;
-	font-weight: 620;
-	letter-spacing: -0.006em;
-	line-height: 1.46;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(h4, h5, h6) {
-	margin-block: 1.25em 0.34em;
-	font-size: 1em;
-	font-weight: 620;
-	line-height: 1.5;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(h1, h2, h3, h4, h5, h6):first-child {
-	margin-block-start: 0;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	p {
-	margin-block: 0;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	strong {
-	font-weight: 650;
-	color: var(--semantic-color-text-primary);
+	& :is(p, ul, ol, li) {
+		font: inherit;
+		letter-spacing: normal;
+	}
+	& > :is(p, ul, ol, blockquote) {
+		max-inline-size: var(--tswy-chat-reading, 46em);
+	}
+	& > p:dir(rtl),
+	& > :is(ol, ul):has(> li:dir(rtl)):not(:has(> li:dir(ltr))) {
+		margin-left: auto;
+	}
+	& p {
+		margin-block: 0;
+		text-wrap: pretty;
+	}
+	& :is(p + p, blockquote + p) {
+		margin-block-start: 0.6em;
+	}
+	& :is(h1, h2, h3, h4, h5, h6) {
+		margin-block: 1.32em 0.4em;
+		font-family: inherit;
+		font-size: 1.045em;
+		font-weight: 620;
+		line-height: 1.48;
+		letter-spacing: normal;
+		color: var(--tswy-cli-heading, var(--semantic-color-text-primary));
+		text-wrap: balance;
+	}
+	& :is(h1, h2) {
+		font-size: 1.42em;
+		line-height: 1.36;
+		letter-spacing: -0.012em;
+	}
+	& h3 {
+		font-size: 1.24em;
+		line-height: 1.4;
+	}
+	& h4 {
+		font-size: 1.13em;
+	}
+	& :is(h1, h2, h3, h4, h5, h6):first-child {
+		margin-block-start: 0;
+	}
+	& :is(h1, h2, h3, h4, h5, h6) strong {
+		font-weight: inherit;
+		color: inherit;
+	}
+	& strong {
+		font-weight: 500;
+		color: var(--semantic-color-text-primary);
+	}
 }
 
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
@@ -256,6 +263,9 @@
 	[data-transcript-answer]
 	[data-transcript-markdown]
 	a {
+	font-size: inherit;
+	line-height: inherit;
+	font-family: inherit;
 	color: var(--semantic-color-text-link);
 	text-decoration-thickness: 1px;
 	text-decoration-color: color-mix(in srgb, var(--semantic-color-text-link) 48%, transparent);
@@ -273,25 +283,48 @@
 	text-decoration-color: currentColor;
 }
 
+/* One indent, not the sum of the list padding and Pi's per-item margin. */
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-transcript-answer]
 	[data-transcript-markdown]
-	:is(ul, ol) {
-	padding-inline-start: 1.32em;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	li {
-	padding-inline-start: 0.12em;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	li::marker {
-	color: var(--semantic-color-text-secondary);
+	[data-text-context="prose"] {
+	& :is(ul, ol) {
+		margin-block: 0.42em 0.66em;
+		padding-inline: 0;
+	}
+	/* Pi assigns dir=auto to each item, not the parent. Reserve the marker
+	 * on that item's own start edge. Stable through 9 → 10 while streaming. */
+	& ul {
+		--tswy-list-indent: 1.26em;
+	}
+	& ol {
+		--tswy-list-indent: 2.4em;
+	}
+	& li {
+		margin: 0;
+		margin-inline-start: var(--tswy-list-indent);
+		padding-inline-start: 0.12em;
+	}
+	& :is(li + li) {
+		margin-block-start: 0.13em;
+	}
+	& :is(li > ul, li > ol) {
+		margin-block: 0.18em;
+	}
+	& li::marker {
+		color: var(--semantic-color-text-secondary);
+		font-size: 0.9em;
+		font-variant-numeric: tabular-nums;
+	}
+	& :is(ul > li)::marker {
+		font-size: 0.77em;
+	}
+	& > :is(ul, ol):first-child {
+		margin-block-start: 0;
+	}
+	& > :is(ul, ol):last-child {
+		margin-block-end: 0;
+	}
 }
 
 /* The native blockquote's decorative quotation mark gives way to a quiet rule and muted words. */
@@ -299,7 +332,7 @@
 	[data-transcript-answer]
 	[data-transcript-markdown]
 	blockquote {
-	margin-inline: 0;
+	margin: 0.8em 0;
 	padding-block: 0.12em;
 	padding-inline: 17px 8px;
 	border-inline-start: 2px solid
@@ -321,6 +354,7 @@
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-transcript-answer]
 	[data-transcript-markdown]
+	[data-text-context="prose"]
 	blockquote
 	p {
 	color: inherit;
@@ -329,10 +363,23 @@
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-transcript-answer]
 	[data-transcript-markdown]
-	hr {
+	:is(hr, div[role="separator"][aria-orientation="horizontal"]) {
 	border: 0;
-	border-block-start: 1px solid var(--semantic-color-border-secondary);
-	margin-block: 1.65em;
+	block-size: 1px;
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 14%, transparent);
+	margin-block: 1.1em;
+	max-inline-size: var(--tswy-chat-reading, 46em);
+}
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-transcript-answer]
+	[data-transcript-markdown]
+	:is(hr, div[role="separator"][aria-orientation="horizontal"], blockquote) {
+	&:first-child {
+		margin-block-start: 0;
+	}
+	&:last-child {
+		margin-block-end: 0;
+	}
 }
 
 /* Soft inline code, never applied to a code block. */
@@ -371,7 +418,9 @@
 	[data-code-snippet]
 	pre {
 	margin: 0;
+	/* Scroll the last glyph clear of Pi’s floating Copy action. */
 	padding: 15px 18px;
+	padding-inline-end: 44px;
 	background: transparent;
 	font-family: var(--semantic-font-family-code);
 	font-size: 13px;
@@ -380,76 +429,85 @@
 	tab-size: 2;
 }
 
-/* Wide tables use the native sideways scroller; lines stay light and only separate rows. */
+/* Small comparisons should read as a unit. The native viewport, column measurements,
+   explicit Markdown alignment, text selection and horizontal scrolling all stay intact. */
 :where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
 	[data-transcript-answer]
-	[data-transcript-markdown]
-	table {
-	font-size: 0.92em;
-	line-height: 1.55;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(th, td) {
-	padding: 11px 14px;
-	vertical-align: top;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	th {
-	padding-block: 9px 10px;
-	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 18%, transparent);
-	background: transparent;
-	color: var(--semantic-color-text-primary);
-	font-size: 0.95em;
-	font-weight: 600;
-	letter-spacing: 0.015em;
-	text-align: start;
-	white-space: nowrap;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	td {
-	border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
-	color: color-mix(in oklab, var(--semantic-color-text-primary) 93%, var(--semantic-color-text-secondary));
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	tbody
-	tr:hover
-	td {
-	background: color-mix(in oklab, var(--semantic-color-background-fill-secondary) 24%, transparent);
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(th, td):first-child {
-	padding-inline-start: 2px;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	:is(th, td):last-child {
-	padding-inline-end: 2px;
-}
-
-:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
-	[data-transcript-answer]
-	[data-transcript-markdown]
-	tbody
-	tr:last-child
-	td {
-	border-block-end: 0;
+	[data-transcript-markdown] {
+	& [data-fade]:has(> table) {
+		margin-block: 0.55em 0.9em;
+	}
+	& [data-fade]:has(> table):first-child {
+		margin-block-start: 0;
+	}
+	& [data-fade]:has(> table):last-child {
+		margin-block-end: 0;
+	}
+	& table {
+		width: fit-content;
+		min-width: min(100%, 36em);
+		max-width: 100%;
+		line-height: 1.5;
+		font-size: 0.94em;
+		font-variant-numeric: tabular-nums lining-nums;
+		border-spacing: 0;
+	}
+	& table:not(:has(> thead > tr > th:nth-child(3))) {
+		min-width: min(100%, 30em);
+	}
+	& :is(th, td) {
+		unicode-bidi: plaintext;
+		padding: 0.47em 1.05em;
+		vertical-align: top;
+	}
+	& th {
+		background: transparent;
+		color: var(--semantic-color-text-secondary);
+		font-size: 0.94em;
+		line-height: 1.45;
+		letter-spacing: normal;
+		font-weight: 500;
+		border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 17%, transparent);
+		vertical-align: bottom;
+	}
+	& :is(th, td)[data-align="end"] {
+		text-align: end;
+	}
+	& :is(th, td)[data-align="center"] {
+		text-align: center;
+	}
+	& :is(th, td)[data-align="start"] {
+		text-align: start;
+	}
+	& :is(table:not(:has(> thead > tr > th:nth-child(4))) th) {
+		white-space: normal;
+		text-wrap: balance;
+		word-break: normal;
+		overflow-wrap: anywhere;
+	}
+	& td {
+		color: var(--semantic-color-text-primary);
+		border-block-end: 1px solid color-mix(in srgb, var(--semantic-color-text-primary) 10%, transparent);
+	}
+	& [data-text-context="prose"] table td strong {
+		color: var(--semantic-color-text-link);
+		font-weight: 600;
+	}
+	& :is(tbody tr:hover td) {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+	& :is(tbody tr:hover td) :is(a, strong) {
+		color: color-mix(in srgb, var(--semantic-color-text-link) 66%, var(--semantic-color-text-primary));
+	}
+	& :is(th, td):first-child {
+		padding-inline-start: 1px;
+	}
+	& :is(th, td):last-child {
+		padding-inline-end: 1px;
+	}
+	& :is(tbody tr:last-child td) {
+		border-block-end: 0;
+	}
 }
 
 /* ── Stage 3: existing answer actions and the native composer ─────────────────────────── */
@@ -777,9 +835,12 @@
 	[data-transcript-markdown]
 	[data-mention-open="pi.files.file"] {
 	display: inline-block;
+	box-sizing: border-box;
 	max-inline-size: 100%;
 	margin: 0;
 	padding: 0;
+	/* Compensate for the 2px trailing overhang of a native chip label. */
+	padding-inline-end: 2px;
 	border: 0;
 	background: none;
 	box-shadow: none;
@@ -1291,5 +1352,66 @@
 
 	&:hover {
 		background: color-mix(in srgb, #8162ec 8%, transparent);
+	}
+}
+
+/* The live queue precedes the committed Markdown report. Never touch a person's pending message. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"]) [data-transcript] {
+	& [data-row-key]:has(> [data-transcript-user="subagent"][data-pending]) {
+		padding-block: 4px;
+	}
+	& [data-transcript-user="subagent"][data-pending] > :first-child {
+		padding: 2px 6px 2px 12px;
+		border: 0;
+		border-inline-start: 2px solid var(--semantic-color-border-secondary);
+		background: transparent;
+		box-shadow: none;
+		border-radius: 0;
+		opacity: 1;
+		font-size: 13px;
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+	}
+	& [data-transcript-user="subagent"][data-pending] [data-transcript-sender] {
+		gap: 5px;
+		color: var(--semantic-color-text-link);
+	}
+	& [data-transcript-user="subagent"][data-pending] [data-transcript-note] {
+		font-size: 11.5px;
+		color: var(--semantic-color-text-secondary);
+	}
+	/* Reuse Message.Text's measurement probe, so a clipped report always has a native toggle. */
+	&
+		[data-transcript-user="subagent"][data-pending]
+		[data-transcript-sender]
+		+ div:has(> span[aria-hidden]:first-child) {
+		font-size: 13px;
+		line-height: 1.6;
+		& > span[aria-hidden]:first-child {
+			block-size: 2lh;
+		}
+		&[data-truncated]:not([data-expanded]) {
+			max-block-size: 2lh;
+			mask-image: none;
+		}
+		& + div > button[aria-expanded] {
+			font-size: 12px;
+			min-block-size: 24px;
+		}
+	}
+	&
+		[data-row-key][data-tswy-report="open"]
+		[data-transcript-user="subagent"][data-pending]
+		div:has(> [data-transcript-note]) {
+		display: none;
+	}
+	& [data-row-key][data-tswy-report="folded"]:has(> [data-transcript-user="subagent"]) {
+		/* Pi normally caches the offscreen row's previous height. Don't leave a
+         * phantom bubble-sized hole after folding a long list. */
+		content-visibility: visible;
+		padding-block: 0;
+	}
+	& [data-row-key][data-tswy-report="folded"]:not([data-reveal-entry]) > [data-transcript-user="subagent"] {
+		display: none;
 	}
 }

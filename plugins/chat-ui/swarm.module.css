@@ -1,0 +1,197 @@
+[data-row-key][data-tswy-fold="tail"],
+[data-row-key][data-tswy-fold="head"]
+	> :is([data-transcript-shown], [data-transcript-call]):has(> [data-subagent-card]) {
+	display: none;
+}
+.group {
+	--soft: color-mix(in srgb, var(--semantic-color-text-primary) 4%, transparent);
+	--muted: var(--semantic-color-text-secondary);
+	--accent: color-mix(in srgb, #8776ee 80%, var(--semantic-color-text-primary));
+	color: var(--semantic-color-text-primary);
+	font: 13px / 1.55 var(--semantic-font-family-ui, system-ui);
+	container-type: inline-size;
+	min-width: 0;
+}
+.group svg {
+	width: 16px;
+	height: 16px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	flex: none;
+}
+.title,
+.member {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	cursor: pointer;
+	padding: 7px 10px;
+	border-radius: 10px;
+	min-width: 0;
+	box-sizing: border-box;
+}
+.title {
+	list-style: none;
+	background: var(--soft);
+	min-height: 36px;
+}
+.title::-webkit-details-marker {
+	display: none;
+}
+.title svg:first-child {
+	color: var(--accent);
+	width: 18px;
+	height: 18px;
+}
+.title svg:last-child {
+	color: var(--muted);
+	margin-inline-start: auto;
+	width: 14px;
+}
+.group[open] .title svg:last-child {
+	transform: rotate(90deg);
+}
+.caption {
+	white-space: nowrap;
+	font-weight: 500;
+}
+.preview,
+.label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.preview,
+.index {
+	color: var(--muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.preview {
+	margin-inline-start: 4px;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+	gap: 2px 6px;
+	padding-block: 6px;
+}
+.member {
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	width: 100%;
+	padding-block: 6px;
+}
+.member:disabled {
+	cursor: default;
+	color: var(--muted);
+}
+.title:hover,
+.member:enabled:is(:hover, :focus-visible) {
+	background: color-mix(in srgb, var(--semantic-color-text-primary) 7%, transparent);
+}
+.member svg {
+	width: 13px;
+	height: 13px;
+	margin-inline-start: auto;
+	color: var(--muted);
+	opacity: 0;
+}
+.member:enabled:is(:hover, :focus-visible) svg {
+	opacity: 1;
+}
+.index {
+	font-size: 11px;
+}
+@container (max-width: 360px) {
+	.preview {
+		display: none;
+	}
+	.caption {
+		white-space: normal;
+	}
+}
+@media (hover: none) {
+	.member:enabled svg {
+		opacity: 1;
+	}
+	.member,
+	.title {
+		min-height: 42px;
+	}
+}
+/* Queue / report disclosures have no card or panel background. */
+.summary {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	max-inline-size: 100%;
+	min-width: 0;
+	min-height: 32px;
+	border: 0;
+	border-radius: 6px;
+	padding: 4px 7px;
+	background: none;
+	font: 13px / 1.5 var(--semantic-font-family-ui, system-ui);
+	color: var(--semantic-color-text-primary);
+	cursor: pointer;
+	text-align: start;
+	user-select: none;
+}
+.arrow {
+	width: 6px;
+	height: 6px;
+	flex: none;
+	border-style: solid;
+	border-color: var(--semantic-color-text-link);
+	border-width: 1.5px 1.5px 0 0;
+	transform: rotate(45deg);
+	margin-inline-end: 3px;
+}
+.summary[aria-expanded="true"] .arrow {
+	transform: rotate(135deg);
+}
+.summary:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+.summary:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+.names,
+.status {
+	font-size: 12px;
+	white-space: nowrap;
+}
+.names {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--semantic-color-text-secondary);
+}
+.status {
+	color: var(--semantic-color-text-link);
+	flex: 0 0 auto;
+	max-inline-size: 36%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+	.summary {
+		min-height: 42px;
+	}
+}
+
+.summary .caption {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	flex: 0 0 auto;
+	max-inline-size: 50%;
+}

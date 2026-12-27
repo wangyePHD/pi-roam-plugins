@@ -7,6 +7,7 @@ export const CHAT_SCOPE = ':where([data-pane-body][data-pane="transcript"], [dat
 
 const PROPERTIES = [
 	"--tswy-chat-measure",
+	"--tswy-chat-reading",
 	"--tswy-chat-body-size",
 	"--tswy-chat-body-leading",
 	"--tswy-chat-message-gap",
@@ -23,6 +24,7 @@ export function appearanceVars(a: ChatAppearance): Record<(typeof PROPERTIES)[nu
 	const measure = full ? "calc(100cqw - 2 * var(--tswy-chat-gutter))" : a.width === "wide" ? "1080px" : "840px";
 	return {
 		"--tswy-chat-measure": measure,
+		"--tswy-chat-reading": a.width === "standard" ? "46em" : "none",
 		"--tswy-chat-body-size": `${a.fontSize}px`,
 		"--tswy-chat-body-leading": a.lineHeight.toFixed(2),
 		"--tswy-chat-message-gap": `${a.messageGap}px`,
