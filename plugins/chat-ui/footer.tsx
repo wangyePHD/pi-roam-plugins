@@ -1,13 +1,14 @@
 import type { Context, SessionId } from "@earendil-works/pi-roam/v1";
 import { type ConversationKey, type ModelChoice, THINKING_LEVELS } from "@earendil-works/pi-roam/v1/harness";
 import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
-import { useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
+import { type PlainAccess, useAction, useHeld, useMe } from "@earendil-works/pi-roam/v1/web";
 import { useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CHAT_SCOPE } from "./appearance.tsx";
 import { quotaOf } from "./quota.ts";
+import { LiveUsage, type Usage } from "./usage-contract.ts";
 
 const faces = { off: "🌙", minimal: "🌱", low: "💡", medium: "🤔", high: "🧠", xhigh: "🚀", max: "⚡" };
 const zh = () => (document.documentElement.lang || navigator.language).toLowerCase().startsWith("zh");
@@ -63,7 +64,7 @@ function Controls({ session, conversation, group }: Address & { group: HTMLEleme
 	}, [group]);
 	return (
 		<>
-			<Account gpt={gpt} />
+			<Account gpt={gpt} provider={model?.provider} />
 			{model && picker && configure && (
 				<LevelSlider
 					key={`${model.provider}/${model.model}`}
@@ -185,7 +186,7 @@ function GptMark() {
 }
 
 /** The real Limits button stays owned by its original portal (including click, focus and reset details). */
-function Account({ gpt }: { gpt: boolean }) {
+function LimitsAccount({ gpt }: { gpt: boolean }) {
 	const slot = useRef<HTMLSpanElement>(null);
 	const [summary, setSummary] = useState<string | null>(null);
 	const [multiple, setMultiple] = useState(false);
@@ -267,7 +268,7 @@ function Account({ gpt }: { gpt: boolean }) {
 	}, []);
 
 	const quota = quotaOf(summary);
-	const caption = zh() ? "剩余" : "left";
+	const caption = zh() ? "缓存剩余" : "left (cached)";
 	const detail = quota
 		? quota.windows.map((w) => `${w.label} ${caption} ${w.left}%`).join(" · ")
 		: zh()
@@ -284,7 +285,7 @@ function Account({ gpt }: { gpt: boolean }) {
 				<span
 					data-tswy-balance=""
 					data-other={!gpt ? "" : undefined}
-					data-tone={quota ? (quota.left <= 10 ? "danger" : quota.left <= 30 ? "warning" : "normal") : "unknown"}
+					data-tone={quota && quota.left <= 10 ? "danger" : quota && quota.left <= 30 ? "warning" : "unknown"}
 					title={`Codex · ${detail}`}
 				>
 					{gpt ? "" : "Codex "}
@@ -293,6 +294,155 @@ function Account({ gpt }: { gpt: boolean }) {
 					{zh() ? "" : ` ${caption}`}
 				</span>
 			)}
+		</>
+	);
+}
+
+type SourceProps = { gpt: boolean; provider: string | undefined };
+function Account(props: SourceProps) {
+	const me = useMe();
+	if (me?.kind !== "person" || !me.owner) return <LimitsAccount gpt={props.gpt} />;
+	return <Source {...props} />;
+}
+function Source({ provider, gpt }: SourceProps) {
+	const access = useHeld(LiveUsage, {}, ["provider"]);
+	if (access.kind === "ready" && access.held.data.provider) {
+		// A CLI login is not every GPT account. A second provider must not inherit this one's percentage.
+		if (provider !== access.held.data.provider)
+			return gpt ? (
+				<span data-tswy-account="">
+					<GptMark />
+				</span>
+			) : null;
+		return <CliMeter key={provider} api={access.held.plain} />;
+	}
+	return <LimitsAccount gpt={gpt} />;
+}
+function CliMeter({ api }: { api: PlainAccess<typeof LiveUsage> }) {
+	const { overlap } = useAction(api);
+	const [sample, show] = useState<Usage>();
+	const [busy, setBusy] = useState(false);
+	const [now, clock] = useState(Date.now);
+	const anchor = useRef<HTMLButtonElement>(null);
+	const request = useRef<((manual: boolean) => void) | null>(null);
+	useEffect(() => {
+		const button = anchor.current;
+		if (!button) return;
+		let alive = true,
+			loading = false;
+		const visible = () => !document.hidden && button.getClientRects().length !== 0;
+		const update = (manual = false) => {
+			if (!alive || loading || !visible()) return;
+			loading = true;
+			clock(Date.now());
+			setBusy(true);
+			void overlap((ctx) => api.read({ manual }, ctx))
+				.then((r) => {
+					if (!alive) return;
+					clock(Date.now());
+					show(r.kind === "done" ? r.value : { state: "unavailable", windows: [], at: 0 });
+				})
+				.finally(() => {
+					loading = false;
+					if (alive) setBusy(false);
+				});
+		};
+		const focus = () => update();
+		request.current = update;
+		// A change in the number of digits isn't a reason to request another sample.
+		let shown = visible();
+		const size = new ResizeObserver(() => {
+			const next = visible();
+			if (next && !shown) update();
+			shown = next;
+		});
+		size.observe(button);
+		document.addEventListener("visibilitychange", focus);
+		window.addEventListener("focus", focus);
+		const timer = window.setInterval(() => {
+			if (visible()) {
+				clock(Date.now());
+				update();
+			}
+		}, 60_000);
+		update();
+		return () => {
+			alive = false;
+			request.current = null;
+			clearInterval(timer);
+			size.disconnect();
+			document.removeEventListener("visibilitychange", focus);
+			window.removeEventListener("focus", focus);
+		};
+	}, [api, overlap]);
+	const cn = zh();
+	const expired =
+		sample?.state === "ok" && (now - sample.at > 120_000 || sample.windows.some((w) => w.reset && w.reset <= now));
+	const windows = sample?.state === "ok" && !expired ? sample.windows : [];
+	const left = windows.length ? Math.min(...windows.map((w) => w.left)) : undefined;
+	const state =
+		sample?.state === "mismatch"
+			? cn
+				? "账号不符"
+				: "Account mismatch"
+			: expired
+				? cn
+					? "已过期"
+					: "Expired"
+				: !sample
+					? cn
+						? "同步中"
+						: "Syncing"
+					: cn
+						? "同步失败"
+						: "Sync failed";
+	const label = left === undefined ? state : cn ? `剩余 ${left}%` : `${left}% left`;
+	const detail = windows.map((w) => {
+		const unit =
+			w.minutes % 1440 === 0
+				? `${w.minutes / 1440}d`
+				: w.minutes % 60 === 0
+					? `${w.minutes / 60}h`
+					: `${w.minutes}m`;
+		return `${unit} · ${w.left}%${w.reset ? ` · ${cn ? "重置" : "Reset"} ${new Date(w.reset).toLocaleString()}` : ""}`;
+	});
+	const title = [
+		"Codex CLI",
+		...detail,
+		windows.length && sample ? `${cn ? "更新于" : "Updated"} ${new Date(sample.at).toLocaleTimeString()}` : state,
+		cn ? "点击刷新 · 最短间隔 12 秒" : "Click to refresh · 12s minimum",
+	].join("\n");
+	return (
+		<>
+			<span data-tswy-account="" data-live="" title={title}>
+				{left !== undefined && (
+					<svg
+						data-tswy-track=""
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.7"
+					>
+						<circle cx="12" cy="12" r="10.6" opacity="0.17" />
+						<circle cx="12" cy="12" r="10.6" pathLength="100" strokeDasharray={`${100 - left} 100`} />
+					</svg>
+				)}
+				<GptMark />
+			</span>
+			<button
+				type="button"
+				ref={anchor}
+				data-tswy-balance=""
+				data-tswy-cli-usage=""
+				title={title}
+				aria-label={`${label} · ${title}`}
+				aria-busy={busy}
+				data-tone={left === undefined ? "unknown" : left <= 10 ? "danger" : left <= 30 ? "warning" : "normal"}
+				onClick={() => request.current?.(true)}
+			>
+				{label}
+			</button>
 		</>
 	);
 }
