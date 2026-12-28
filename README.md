@@ -22,8 +22,8 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 | `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
 | `plugins/topbar-polish` | `tswy.topbar-polish` | Top bar styling |
 | `plugins/sidebar` | `tswy.sidebar` | Custom sidebar |
-| `plugins/chat-ui` | `tswy.chat-ui` | Chat typography, collapsible subagent reports and optional local Codex CLI quota |
-| `plugins/side-chat` | `tswy.side-chat` | Side chat |
+| [`plugins/chat-ui`](plugins/chat-ui/) | `tswy.chat-ui` | Chat styling, compact paste labels, file actions on authorized machines, collapsible subagent reports and optional local Codex CLI quota |
+| [`plugins/side-chat`](plugins/side-chat/) | `tswy.side-chat` | Read-only side chat with live main-session status and fresh messages and progress on every question |
 | `plugins/fork` | `tswy.fork` | Session fork |
 | `plugins/todo` | `tswy.todo` | Personal todos |
 | `plugins/agent-canvas` | `tswy.agent-canvas` | Subagent canvas |
