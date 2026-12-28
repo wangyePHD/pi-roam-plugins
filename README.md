@@ -2,9 +2,11 @@
 
 Public monorepo of my self-developed Pi Roam plugins and the list of third-party plugin sources I install.
 
-## Android tablet companion
+## Android phone and tablet companions
 
-[Pi Remote Pad 1.1.0 · usage, build and tests](https://github.com/wangyePHD/pi-roam-remote/blob/ff7796ebddd6507a32741936264811ab26a88515/mobile/TABLET.md) is a separate Android 8+ tablet app, not a 22nd plugin. It can coexist with the upstream phone client. The Pi Remote host plugin stays at 1.0.0; the installer does not install APKs.
+[Pi Remote Mobile / Pad 1.2.0 · usage, build and tests](https://github.com/wangyePHD/pi-roam-remote/blob/dcaff2a94ed789b0e7a064c8cdf75be445644a13/mobile/TABLET.md) are separate Android 8+ apps. They can coexist with the upstream app. The host plugin stays at 1.0.0; the installer does not install APKs.
+
+**常用设备**：在 Mac 上点 Pi Remote → 手机与平板 → 常用设备。手机和平板分别扫码并登录同一个 Radius 账号。Android 1.2.0 支持启动时自动连接已保存的入口，不会绕过 Radius 的重新验证。短时授权请选「临时连接」。
 
 **联想平板 · 科研看板**：连接同一台 Pi，进入原会话，在「聊天」旁点 **＋（添加视图）→ 科研看板**。看板按会话保存，平板不直接复制 Mac 的分屏布局。工具栏的「专注」或外接键盘 Ctrl + Shift + F 可切换专注模式。
 
@@ -42,7 +44,7 @@ Third-party plugin code is **not vendored here**; `external-sources.txt` lists i
 
 | Source | Installed plugins | Current state |
 |---|---|---|
-| [wangyePHD/pi-roam-remote](https://github.com/wangyePHD/pi-roam-remote/tree/ff7796ebddd6507a32741936264811ab26a88515) (fork of [gcy-hub V1.0](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0)) | `pi-roam-remote` | loaded; replaces `wangye.roam-connect` in the full install |
+| [wangyePHD/pi-roam-remote](https://github.com/wangyePHD/pi-roam-remote/tree/dcaff2a94ed789b0e7a064c8cdf75be445644a13) (fork of [gcy-hub V1.0](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0)) | `pi-roam-remote` | loaded; replaces `wangye.roam-connect` in the full install |
 | `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded |
 | `jerrywu001/pi-roam-plugins` | `wuchao.conversation-nav` | loaded |
 | `xingkaixin/pi-roam-plugins` | `xingkaixin.appearance`, `xingkaixin.ime-fix`, `xingkaixin.intelligent-ui`, `xingkaixin.t3-thread` | first three loaded; `t3-thread` off |
@@ -70,7 +72,7 @@ To also install the third-party plugin sources listed in `external-sources.txt`:
 
 The external sources are pinned to the revisions used on the source machine. The full installer turns off `dbachelder.threads` and `xingkaixin.t3-thread` to avoid UI conflicts. Both installation modes turn off `tswy.auto-title` and `tswy.fast-sessions`.
 
-**Pi Remote 1.0.0:** The full installation uses a pinned fork with the Pi Roam peer requirement relaxed to `^1.10.0` (no host runtime code changes), then disables `wangye.roam-connect`. The default installation without `--with-external` keeps Roam Connect on a fresh Pi. Do not register the fork if you already installed the same plugin from a local directory. The installer does not enable Radius remote access, generate login codes or install the mobile app.
+**Pi Remote 1.0.0:** The full installation uses a pinned fork with the Pi Roam peer requirement relaxed to `^1.10.0` and the reusable Radius entry selected by default, then disables `wangye.roam-connect`. The default installation without `--with-external` keeps Roam Connect on a fresh Pi. Do not register the fork if you already installed the same plugin from a local directory. The installer does not enable Radius remote access, generate login codes or install the mobile app.
 
 Keep the checkout in place: the sidebar imports the adjacent Agent Room contract. For later updates in the same checkout, run `git pull --ff-only` and rerun the same installer. Do not register a second copy if a plugin is already installed from another folder.
 
