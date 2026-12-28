@@ -53,7 +53,7 @@ export function userMessageText(row: HTMLElement): string {
 		.trim();
 }
 
-async function writeClipboard(text: string): Promise<boolean> {
+export async function writeClipboard(text: string, container?: HTMLElement): Promise<boolean> {
 	try {
 		if (navigator.clipboard?.writeText !== undefined) {
 			await navigator.clipboard.writeText(text);
@@ -62,19 +62,34 @@ async function writeClipboard(text: string): Promise<boolean> {
 	} catch {
 		// Permission or an insecure context: use the selection-based fallback below.
 	}
-	const area = document.createElement("textarea");
+	const doc = container?.ownerDocument ?? document;
+	if (container && !container.isConnected) return false;
+	const focus = doc.activeElement;
+	const selection = doc.getSelection();
+	const saved = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+	const control = focus instanceof HTMLTextAreaElement || focus instanceof HTMLInputElement ? focus : null;
+	const from = control?.selectionStart,
+		to = control?.selectionEnd;
+	const area = doc.createElement("textarea");
 	area.value = text;
 	area.setAttribute("readonly", "");
 	area.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
-	document.body.appendChild(area);
-	area.select();
+	(container ?? doc.body).appendChild(area);
 	let ok = false;
 	try {
-		ok = document.execCommand("copy");
+		area.select();
+		ok = doc.execCommand("copy");
 	} catch {
 		ok = false;
+	} finally {
+		area.remove();
+		if (focus instanceof HTMLElement && focus.isConnected) focus.focus({ preventScroll: true });
+		if (control && from != null && to != null) control.setSelectionRange(from, to);
+		if (selection && saved && saved.commonAncestorContainer.isConnected) {
+			selection.removeAllRanges();
+			selection.addRange(saved);
+		}
 	}
-	area.remove();
 	return ok;
 }
 

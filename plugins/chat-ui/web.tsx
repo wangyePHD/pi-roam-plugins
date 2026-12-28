@@ -3,6 +3,7 @@ import { pageHold } from "@earendil-works/pi-roam/v1/web";
 import { composerPart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AppearanceRuntime } from "./appearance.tsx";
 import { FooterTools } from "./footer.tsx";
+import { InlineFiles } from "./inline-files.tsx";
 import { p } from "./plugin.ts";
 import { settings } from "./settings.tsx";
 import { SwarmRuntime } from "./swarm.tsx";
@@ -16,6 +17,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, AppearanceRuntime);
 	composerPart(self, { slot: "footer", part: p.id("footer-tools"), component: FooterTools });
 	pageHold(self, UserCopyRuntime);
+	pageHold(self, InlineFiles);
 	pageHold(self, SwarmRuntime);
 	settings(self);
 });

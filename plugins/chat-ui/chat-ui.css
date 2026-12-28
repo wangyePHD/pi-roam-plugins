@@ -1415,3 +1415,81 @@
 		display: none;
 	}
 }
+
+/* A pasted block is an inline document, not a breadcrumb. Keep its native tooltip,
+ * searchable line count, accessible description and two-step delete behavior. */
+:where([data-pane-body][data-pane="transcript"], [data-coding-strip-body="transcript"])
+	[data-composer-field]
+	[data-message]
+	[data-chip-content]:has(> [data-chip-kind="paste"]) {
+	vertical-align: middle;
+	position: relative;
+	inset-block-start: -1px;
+	margin-inline-end: 0.42em;
+	line-height: 20px;
+
+	& > [data-chip-kind="paste"] {
+		--paste-ink: light-dark(#3958a4, #a5bfff);
+		display: inline-flex;
+		align-items: center;
+		vertical-align: top;
+		gap: 4px;
+		margin: 0;
+		block-size: 20px;
+		padding: 0 7px 0 5px;
+		border: 0;
+		border-radius: 6px;
+		box-shadow: none;
+		color: var(--paste-ink);
+		background: color-mix(in srgb, var(--paste-ink) 11%, transparent);
+		font: 500 12.5px / 1 var(--semantic-font-family-ui, system-ui);
+		font-variant-numeric: tabular-nums;
+	}
+
+	& > [data-chip-kind="paste"] > [aria-hidden]:nth-child(1) {
+		inline-size: 15px;
+		block-size: 15px;
+		color: inherit;
+	}
+
+	& > [data-chip-kind="paste"] > :nth-child(2):not(:last-child) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	& > [data-chip-kind="paste"] > [aria-hidden]:not(:first-child) {
+		display: none;
+	}
+
+	& > [data-chip-kind="paste"] > :nth-child(4) {
+		font: inherit;
+		color: inherit;
+	}
+
+	& > [data-chip-kind="paste"]:hover {
+		background: color-mix(in srgb, var(--paste-ink) 18%, transparent);
+	}
+
+	& > [data-chip-kind="paste"][data-selected] {
+		background: color-mix(in srgb, var(--paste-ink) 25%, transparent);
+		outline: 1px solid var(--paste-ink);
+	}
+}
+
+/* Paths with spaces or parentheses that the stock Markdown reader left as code. */
+:is([data-pane="transcript"], [data-coding-strip-body="transcript"], [data-subagents-pane])
+	[data-transcript]
+	[data-transcript-markdown]
+	:not(pre)
+	> code[data-tswy-inline-path] {
+	color: var(--semantic-color-text-link);
+	cursor: pointer;
+	font: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+	text-underline-offset: 0.18em;
+	overflow-wrap: anywhere;
+}

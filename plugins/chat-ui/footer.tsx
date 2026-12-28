@@ -7,6 +7,7 @@ import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcr
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CHAT_SCOPE } from "./appearance.tsx";
+import { FileActions } from "./file-actions.tsx";
 import { quotaOf } from "./quota.ts";
 import { LiveUsage, type Usage } from "./usage-contract.ts";
 
@@ -39,6 +40,7 @@ function Tools({ session, conversation }: Address) {
 	return (
 		<>
 			<span hidden ref={marker} />
+			<FileActions session={session} conversation={conversation} />
 			{group && createPortal(<Controls session={session} conversation={conversation} group={group} />, group)}
 		</>
 	);
