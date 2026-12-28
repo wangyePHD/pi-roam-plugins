@@ -2,6 +2,27 @@
 
 Public monorepo of my self-developed Pi Roam plugins and the list of third-party plugin sources I install.
 
+## 插件总入口 · 安装、更新与换机
+
+| 要找的内容 | 在这里 |
+|---|---|
+| 21 个自研插件 | [全部源码](plugins/) · [功能清单](#plugins-21) · [安装脚本](install.sh) |
+| 10 个外部插件（含 Pi Remote） | [来源与固定版本](external-sources.txt) · [安装说明](#install-on-a-new-machine) |
+| **Chat UI 额度配置** | [下载 tswy.chat-ui.quota.json（需写权限）](https://github.com/wangyePHD/pi-roam-plugins/releases/tag/untagged-5e88ea8d7870dd58fe53) · [换机恢复脚本](scripts/restore-chat-ui.mjs) · [配置说明](plugins/chat-ui/README.md#可选本机-codex-额度) |
+| **安卓手机、联想平板 APK** | [下载 Mobile / Pad 1.2.0、Pad 1.1.0 和 SHA256SUMS.txt（需写权限）](https://github.com/wangyePHD/pi-roam-plugins/releases/tag/untagged-cc65d1a6d6ca6c41f908) |
+| 科研与记忆 | [科研看板](plugins/wangye-research/) · [Pi CLI Bridge](plugins/wangye-pi-bridge/) · [个人记忆迁移](plugins/wangye-memory/README.md#同步和换机) |
+
+**换 Mac 恢复额度**：本仓库是公开仓库，个人绑定和个人安装包单独保存在本仓库的两个 [Release 草稿](https://github.com/wangyePHD/pi-roam-plugins/releases) 中。登录有写权限的 GitHub 账号才能看到，访客点开会看到 404。请勿发布这两份草稿。`git pull` 仅同步源码，不会下载草稿或改动账号。
+
+另一台 Mac 已安装本仓库插件时，在仓库根目录执行（需要 Node 和 GitHub CLI，先用 `gh auth login` 登录有权限的账号）：
+
+```sh
+git pull --ff-only
+node scripts/restore-chat-ui.mjs
+```
+
+脚本从本仓库恢复 `~/.config/pi/server/default/tswy.chat-ui.quota.json`，只适用于默认 Pi 实例，不覆盖已有文件。不使用脚本也可下载 JSON，放到同一路径并设置权限 `600`。请确认 `/opt/homebrew/bin/codex` 登录的是同一账号，且 Pi 提供方 ID 一致。不同 Pi 实例的 ID 可能不同，需要在目标机重新核对绑定。此配置不是登录凭据，不会替你登录。其他插件的私密数据、SSH 密钥、模型令牌和 APK 签名私钥不在仓库里。
+
 ## Android phone and tablet companions
 
 [Pi Remote Mobile / Pad 1.2.0 · usage, build and tests](https://github.com/wangyePHD/pi-roam-remote/blob/dcaff2a94ed789b0e7a064c8cdf75be445644a13/mobile/TABLET.md) are separate Android 8+ apps. They can coexist with the upstream app. The host plugin stays at 1.0.0; the installer does not install APKs.
@@ -19,22 +40,22 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 | [`plugins/wangye-research`](plugins/wangye-research/) | `wangye.research` | Research board for live metrics and charts, with pinch-to-zoom images and a local PDF.js reader |
 | [`plugins/wangye-pi-bridge`](plugins/wangye-pi-bridge/) | `wangye.pi-bridge` | Pi CLI RPC bridge. Research mode uses the **original [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) extension**; requires `wangye.research` |
 | [`plugins/wangye-memory`](plugins/wangye-memory/) | `wangye.memory` | Memory 4.0: local retrieval, feedback, conflict review and token budgets (personal, opt-in) |
-| `plugins/agent-room` | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
-| `plugins/topbar-polish` | `tswy.topbar-polish` | Top bar styling |
-| `plugins/sidebar` | `tswy.sidebar` | Custom sidebar |
+| [`plugins/agent-room`](plugins/agent-room/) | `wangye.agent-room` | Multi-agent workspace, live workflow and review |
+| [`plugins/topbar-polish`](plugins/topbar-polish/) | `tswy.topbar-polish` | Top bar styling |
+| [`plugins/sidebar`](plugins/sidebar/) | `tswy.sidebar` | Custom sidebar |
 | [`plugins/chat-ui`](plugins/chat-ui/) | `tswy.chat-ui` | Chat styling, compact paste labels, file actions on authorized machines, collapsible subagent reports and optional local Codex CLI quota |
 | [`plugins/side-chat`](plugins/side-chat/) | `tswy.side-chat` | Read-only side chat with live main-session status and fresh messages and progress on every question |
-| `plugins/fork` | `tswy.fork` | Session fork |
-| `plugins/todo` | `tswy.todo` | Personal todos |
-| `plugins/agent-canvas` | `tswy.agent-canvas` | Subagent canvas |
-| `plugins/subagent-live` | `tswy.subagent-live` | Pi CLI-style live subagents tree above the composer |
-| `plugins/auto-title` | `tswy.auto-title` | Auto session title |
-| `plugins/fast-sessions` | `tswy.fast-sessions` | Session preload cache |
+| [`plugins/fork`](plugins/fork/) | `tswy.fork` | Session fork |
+| [`plugins/todo`](plugins/todo/) | `tswy.todo` | Personal todos |
+| [`plugins/agent-canvas`](plugins/agent-canvas/) | `tswy.agent-canvas` | Subagent canvas |
+| [`plugins/subagent-live`](plugins/subagent-live/) | `tswy.subagent-live` | Pi CLI-style live subagents tree above the composer |
+| [`plugins/auto-title`](plugins/auto-title/) | `tswy.auto-title` | Auto session title |
+| [`plugins/fast-sessions`](plugins/fast-sessions/) | `tswy.fast-sessions` | Session preload cache |
 | [`plugins/cli-themes`](plugins/cli-themes/) | `tswy.pi-cli-themes` | Ten VS Code–inspired Pi CLI palettes with workbench, syntax and terminal colours and live preview |
 | [`plugins/ghost-terminal`](plugins/ghost-terminal/) | `tswy.ghost-terminal` | Horizontal tabs, text sizing and split views for Pi Roam’s built-in Ghostty VT terminal |
 | [`plugins/gpt-compaction`](plugins/gpt-compaction/) | `tswy.gpt-compaction` | GPT context policy: manual compaction for GPT-6.3 Astra; 240k threshold for other eligible GPT models |
 | [`plugins/mac-image-paste`](plugins/mac-image-paste/) | `tswy.mac-image-paste` | Route ⌘V screenshots to Pi CLI in a local macOS terminal on an owner’s loopback page |
-| `plugins/nav-overlay-fix` | `tswy.nav-overlay-fix` | Hide Conversation Toolkit's timeline rail while a dialog is open |
+| [`plugins/nav-overlay-fix`](plugins/nav-overlay-fix/) | `tswy.nav-overlay-fix` | Hide Conversation Toolkit's timeline rail while a dialog is open |
 
 `auto-title` and `fast-sessions` are included for archival; they are disabled by default on my current Pi.
 

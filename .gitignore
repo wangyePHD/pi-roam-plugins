@@ -3,3 +3,9 @@ node_modules/
 *.log
 .env
 .env.*
+# Per-machine quota binding and local mobile build artifacts
+tswy.chat-ui.quota.json
+*.apk
+*.jks
+*.keystore
+*.pass
