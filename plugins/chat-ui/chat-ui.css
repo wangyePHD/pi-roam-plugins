@@ -1493,3 +1493,64 @@
 	text-underline-offset: 0.18em;
 	overflow-wrap: anywhere;
 }
+
+/* Keep the native warning sign; fold provider diagnostics behind a keyboard-accessible disclosure. */
+[data-transcript] [data-notice="negative"]:has(> details[data-tswy-failure]) {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	padding: 5px 0;
+}
+[data-transcript]
+	[data-notice="negative"]:has(> details[data-tswy-failure])
+	> :not(:first-child, details[data-tswy-failure]) {
+	display: none;
+}
+[data-transcript] details[data-tswy-failure] {
+	min-width: 0;
+	font-size: 13px;
+	line-height: 20px;
+}
+[data-transcript] details[data-tswy-failure] summary {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	cursor: pointer;
+	list-style: none;
+}
+[data-transcript] details[data-tswy-failure] summary::-webkit-details-marker {
+	display: none;
+}
+[data-transcript] details[data-tswy-failure] strong {
+	font-weight: 500;
+	color: var(--semantic-color-text-primary);
+	overflow-wrap: anywhere;
+}
+[data-transcript] details[data-tswy-failure] span {
+	white-space: nowrap;
+	font-size: 12px;
+	color: var(--semantic-color-text-secondary);
+}
+[data-transcript] details[data-tswy-failure] span::after {
+	content: "›";
+	display: inline-block;
+	margin-inline-start: 5px;
+}
+[data-transcript] details[data-tswy-failure][open] span::after {
+	transform: rotate(90deg);
+}
+[data-transcript] details[data-tswy-failure] summary:hover span {
+	color: var(--semantic-color-text-primary);
+}
+[data-transcript] [data-notice="negative"] details[data-tswy-failure] pre {
+	margin: 6px 0 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--semantic-color-text-secondary);
+	font:
+		normal 12px / 1.6 ui-monospace,
+		monospace;
+}
