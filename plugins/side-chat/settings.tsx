@@ -10,7 +10,7 @@ const strings = p.messages({
 		historyBudget: "Side chat history",
 		outputBudget: "Maximum reply",
 		budgetNote:
-			"Token budgets on this device. Input sizes are estimates. Refresh the snapshot to include more context. Model usage is billed separately by your provider.",
+			"Token budgets on this device. Input sizes are estimates. Each question syncs messages and progress within this budget. Model usage is billed separately by your provider.",
 	},
 	"zh-Hans": {
 		budgetTitle: "旁路对话",
@@ -18,15 +18,14 @@ const strings = p.messages({
 		historyBudget: "旁路对话历史",
 		outputBudget: "单次回复上限",
 		budgetNote:
-			"此设备上的 Token 预算。输入长度为估算值，调大后请刷新快照以获取更多上下文。模型调用由供应商正常计费。",
+			"此设备上的 Token 预算。输入长度为估算值，每次提问时按预算同步主会话消息与进度。模型调用由供应商正常计费。",
 	},
 	"zh-Hant": {
 		budgetTitle: "旁路對話",
 		contextBudget: "主對話快照",
 		historyBudget: "旁路對話記錄",
 		outputBudget: "單次回覆上限",
-		budgetNote:
-			"此裝置上的 Token 預算。輸入長度為估算值，提高上限後請重新整理快照以取得更多內容。模型呼叫由供應商正常計費。",
+		budgetNote: "此裝置上的 Token 預算。輸入長度為估算值，每次提問時同步主對話與進度。模型呼叫由供應商正常計費。",
 	},
 });
 const budgets = plugin("tswy.side-chat").pageSlot<Limits>("budgets", {

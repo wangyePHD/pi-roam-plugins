@@ -128,6 +128,7 @@ it("desktop: select, open, ask, quote without sending and reload", { skip: BROWS
 	await b.wait(`${el(label("button", "发送到旁路对话", "傳送至旁路對話", "Send to side chat"))}?.disabled===false`);
 	await b.enter();
 	await b.wait(`!!${quote}`);
+	await b.wait(`!!document.querySelector('[data-side-main="idle"]')`);
 	await b.screenshot(join(SHOTS, "tswy-side-light.png"));
 	await b.evaluate(`${quote}.click()`);
 	await b.wait(`${draft}?.innerText.includes('boundaries')`);

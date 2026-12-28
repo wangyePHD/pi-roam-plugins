@@ -165,3 +165,29 @@
 		gap: var(--semantic-dimension-space-gap-x-small);
 	}
 }
+
+.activity {
+	display: block;
+	min-inline-size: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	padding-inline-start: var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-secondary);
+}
+.activity::before {
+	content: "";
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	margin-inline-end: 7px;
+	vertical-align: middle;
+	background: currentColor;
+}
+.activity[data-side-main="busy"] {
+	color: light-dark(#08765e, #6ed5bb);
+}
+.activity[data-side-main="failed"] {
+	color: var(--semantic-color-text-danger);
+}

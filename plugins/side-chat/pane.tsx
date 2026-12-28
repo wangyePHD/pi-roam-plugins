@@ -24,7 +24,7 @@ import {
 	usePageSlot,
 } from "@earendil-works/pi-roam/v1/web";
 import { usePaneShown } from "@earendil-works/pi-roam/v1/web/layout";
-import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
+import { useMainConversation, useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import {
 	type ComposerButtonProps,
 	type SessionPartProps,
@@ -146,6 +146,7 @@ function Thread({ session, conversation, part }: SessionPartProps & { part: stri
 	if (!held.can.send || choice.kind === "unavailable") return <div className={styles.empty}>{t("unavailable")}</div>;
 	return (
 		<Chat
+			session={session}
 			part={part}
 			conversation={conversation}
 			held={held}
@@ -191,7 +192,40 @@ function useModels(send: Writer, current: ModelChoice | null | undefined) {
 	};
 }
 
+const activityFields = ["conversations", "subagents"] as const;
+function MainActivity({ session, conversation }: { session: SessionId; conversation: ConversationKey }) {
+	const { t } = useMessages(messages);
+	const agent = useSessionAgent(session, activityFields);
+	if (agent.kind !== "ready") return null;
+	const data = agent.held.data;
+	const run = data.conversations.rows.find((c) => c.conversation === conversation)?.run;
+	if (!run) return null;
+	const count = data.subagents.rows.filter((c) => c.conversation !== conversation && c.run.kind === "busy").length;
+	const step = run.kind === "busy" ? run.work?.step : undefined;
+	const status =
+		run.kind === "idle"
+			? t("mainIdle")
+			: run.kind === "failed"
+				? t("mainFailed")
+				: run.kind === "stopped"
+					? t("mainStopped")
+					: step?.kind === "compacting"
+						? t("mainCompact")
+						: step?.kind === "thinking"
+							? t("mainWriting")
+							: step?.kind === "tools" && step.names.length
+								? t("mainTools", [...new Set(step.names)].slice(0, 3).join(" · "))
+								: t("mainBusy");
+	const caption = count ? `${status} · ${t("agents", count)}` : status;
+	return (
+		<span className={styles.activity} data-side-main={run.kind} title={caption}>
+			{caption}
+		</span>
+	);
+}
+
 function Chat({
+	session,
 	part,
 	conversation,
 	held,
@@ -200,6 +234,7 @@ function Chat({
 	current,
 	draftKey,
 }: {
+	session: SessionId;
 	part: string;
 	conversation: ConversationKey;
 	held: ThreadHold;
@@ -333,6 +368,7 @@ function Chat({
 					day: "numeric",
 					hour: "2-digit",
 					minute: "2-digit",
+					second: "2-digit",
 				}),
 				thread.count,
 			)
@@ -420,6 +456,7 @@ function Chat({
 						/>
 					</div>
 				</div>
+				<MainActivity session={session} conversation={conversation} />
 				<span className={styles.snapshot} title={snapshot}>
 					{snapshot}
 				</span>

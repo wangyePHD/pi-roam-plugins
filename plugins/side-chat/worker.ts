@@ -146,9 +146,8 @@ export default defineFacet((host, facet) => {
 						const config = budgets(limits);
 						const { open, check, model, provider: actual } = await resolve(scope);
 						if (actual !== provider) throw changed();
-						const snapshot = before.snapshot
-							? { text: previous.text, at: before.snapshot, count: before.count }
-							: await capture(open, conversation, config, scope);
+						// Main-chat history and progress are sampled afresh on every side question.
+						const snapshot = await capture(open, conversation, config, scope);
 						check();
 						const chosen = choice || model;
 						let turn: Turn = { id, question, model: chosen, answer: "", status: "running", tokens: 0 };

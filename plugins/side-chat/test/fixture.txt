@@ -18,7 +18,10 @@ export default defineFacet((_,self)=>{
  if(options.toolChoice!=='none'||context.messages.some(m=>m.toolsAdded?.length))return fauxAssistantMessage('UNSAFE');
  if(text.includes('TRY_TOOL'))return fauxAssistantMessage([fauxToolCall('read',{path:'should-not-run'})],{stopReason:'toolUse'});
  if(slow)return fauxAssistantMessage('stream'.repeat(600));
- return fauxAssistantMessage([model.id,text.includes('MAIN_PENDING'),text.includes('MAIN_FINISHED'),text.includes('SIDE_FIRST')].join(':'));
+ const now=context.messages.filter(m=>m.role==='user').flatMap(m=>typeof m.content==='string'?[m.content]:m.content.filter(p=>p.type==="text").map(p=>p.text)).join("\n");
+const phase=now.split("\n").find(x=>x.startsWith('{"mainNow":'));
+const status=phase?JSON.parse(phase).mainNow.phase:"missing";
+return fauxAssistantMessage([model.id,text.includes('MAIN_PENDING'),text.includes('MAIN_FINISHED'),text.includes('SIDE_FIRST'),status==="idle"?"idle":status==="missing"?"missing":"busy"].join(':'));
  }]);return faux.provider.streamSimple(model,context,options);
  }};
  }}]);

@@ -14,6 +14,8 @@ import {
 	fauxThinking,
 	fauxToolCall,
 	Harness,
+	LiveDoc,
+	type LiveState,
 	MemoryStorage,
 	ResetEntry,
 	SystemEntry,
@@ -21,6 +23,7 @@ import {
 } from "@earendil-works/pi-roam/v1/worker";
 import type { OpenHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { defaults, type Turn } from "../plugin.ts";
+import { progress } from "../progress.ts";
 import { capture, prompt } from "../snapshot.ts";
 
 // No Pi, disk, provider, worker or network. Use Durable's in-memory implementation for real head and paging semantics.
@@ -210,4 +213,113 @@ it("adapts to a narrower model without mutating a frozen snapshot or truncating 
 	const large = prompt(snapshot, turns, "why?", defaults, 131072);
 	assert.ok(String(large.messages[0].content).startsWith(snapshot.text));
 	assert.equal(large.maxTokens, defaults.output);
+});
+
+it("samples real live doc and visible actions, never thoughts, arguments, tool output or credentials", async (t) => {
+	const { main, read, append } = await fixture(t);
+	const item = await append({
+		kind: AssistantEntry.kind,
+		model: [
+			fauxAssistantMessage(
+				[fauxThinking("private-reason"), fauxText("正在跑回归"), fauxToolCall("bash", { command: "secret-shell" })],
+				{ stopReason: "toolUse" },
+			),
+		],
+	});
+	await append({
+		kind: ToolResultEntry.kind,
+		model: [
+			{
+				role: "toolResult",
+				toolName: "bash",
+				toolCallId: "secret-id",
+				isError: false,
+				content: [{ type: "text", text: "secret-stdout" }],
+				timestamp: 100,
+			},
+		],
+	});
+	await main.commit(async (tx) => {
+		const doc = await tx.doc(LiveDoc, main.id);
+		Object.assign(doc, {
+			run: { taskId: 1, first: item.id, inputs: [], turns: 3 },
+			tools: [
+				{ name: "read", callId: "secret-a", output: "secret-output", status: "running" },
+				{ name: "edit", callId: "secret-b", status: "waiting" },
+			],
+			nestedTools: [{ status: "running", name: "search", arguments: { apiKey: "secret-key" } }],
+		});
+	}, ctx);
+	const active = await read();
+	assert.equal(active.now?.phase, "tools");
+	assert.equal(active.now?.rounds, 3);
+	assert.equal(active.now?.tools?.length, 3);
+	assert.deepEqual(active.now?.updates, ["正在跑回归"]);
+	assert.deepEqual(active.now?.recentTools, [{ name: "bash", status: "returned" }]);
+	assert.equal(active.text, "");
+	const input = prompt(active, [], "进展？", defaults, 65536);
+	assert.match(String(input.messages[0].content), /正在跑回归/);
+	assert.doesNotMatch(JSON.stringify(input), /secret|private-reason|arguments|toolCallId/);
+	await main.commit(async (tx) => {
+		const doc = await tx.doc(LiveDoc, main.id);
+		delete doc.tools;
+		delete doc.nestedTools;
+		Object.assign(doc, {
+			generation: {
+				attempt: 1,
+				message: fauxAssistantMessage([
+					fauxThinking("private-reason"),
+					fauxText("刚刚做到这里"),
+					fauxToolCall("read", { path: "secret-file" }),
+				]),
+			},
+		});
+	}, ctx);
+	const streaming = await read();
+	assert.equal(streaming.now?.phase, "generating");
+	assert.equal(streaming.now?.unfinishedText, "刚刚做到这里");
+	assert.doesNotMatch(JSON.stringify(streaming), /private|secret/);
+	await main.commit(async (tx) => {
+		const doc = await tx.doc(LiveDoc, main.id);
+		delete doc.generation;
+		delete doc.run;
+	}, ctx);
+	const done = await read();
+	assert.equal(done.now?.phase, "idle");
+	assert.doesNotMatch(JSON.stringify(done), /刚刚做到|正在跑|secret|private/);
+});
+it("reports waiting, failures, retry, compaction and subagent counts without raw details", () => {
+	const state = (v: unknown) => progress(v as LiveState, 4).describe();
+	for (const [mode, body] of Object.entries({
+		waiting: { run: { turns: 2 }, tools: [{ name: "bash", status: "sleeping", output: "SECRET" }] },
+		compacting: { run: { turns: 2 }, compactions: [{ blocking: true }] },
+		retrying: { run: { turns: 2 }, generation: { retry: { error: "SECRET" } } },
+		failed: { runFailure: { reason: "model_error", detail: "SECRET" } },
+		stopped: { runFailure: { reason: "aborted", detail: "SECRET" } },
+	})) {
+		const p = state(body);
+		assert.equal(p.phase, mode);
+		assert.equal(p.activeSubagents, 4);
+		assert.doesNotMatch(JSON.stringify(p), /SECRET/);
+	}
+});
+it("keeps fresh status and the newest message when side history and main output overflow", async (t) => {
+	const { append, read } = await fixture(t);
+	await append(answer(`${"旧内容".repeat(16000)}最新结论🚀`));
+	const snap = await read(4096);
+	assert.match(snap.text, /最新结论🚀/);
+	assert.ok(Buffer.byteLength(snap.text) <= 4096);
+	const input = prompt(
+		snap,
+		Array.from({ length: 42 }, () => turn("回答".repeat(35))),
+		"现在呢？",
+		defaults,
+		4096,
+	);
+	const body = String(input.messages[0].content);
+	assert.match(body, /mainAnswerExcerpt/);
+	assert.match(body, /最新结论🚀/);
+	assert.match(body, /mainNow/);
+	assert.doesNotMatch(body, /�/);
+	assert.ok(Buffer.byteLength(body + input.systemPrompt) + input.maxTokens <= 4096);
 });

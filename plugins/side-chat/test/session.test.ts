@@ -90,7 +90,7 @@ for (const native of [false, true])
 			const result = await state();
 			const received = result.turns[0];
 			assert.equal(received?.status, "done", JSON.stringify(result));
-			assert.equal(received.answer, `${native ? "faux-1" : "faux-thinking"}:true:false:true`);
+			assert.equal(received.answer, `${native ? "faux-1" : "faux-thinking"}:true:false:true:busy`);
 			assert.deepEqual(await main(), before);
 			await ask("do not duplicate", "", first);
 			assert.equal((await state()).turns.length, 1);
@@ -108,13 +108,13 @@ for (const native of [false, true])
 			const complete = await main();
 			const settings = await until(agent.settings, () => true, c);
 			await ask("FOLLOWUP");
-			const frozen = await state();
-			assert.equal(frozen.snapshot, result.snapshot);
-			assert.equal(frozen.turns.at(-1)?.answer, "faux-1:true:false:true");
+			const updated = await state();
+			assert.ok(updated.snapshot > result.snapshot);
+			assert.equal(updated.turns.at(-1)?.answer, "faux-1:true:true:true:idle");
 			await ref.refresh({}, c);
 			assert.ok((await state()).snapshot > result.snapshot);
 			await ask("REFRESHED");
-			assert.equal((await state()).turns.at(-1)?.answer, "faux-1:true:true:true");
+			assert.equal((await state()).turns.at(-1)?.answer, "faux-1:true:true:true:idle");
 			await ask("TRY_TOOL");
 			assert.equal((await state()).turns.at(-1)?.status, "blocked");
 			assert.deepEqual(await main(), complete);
