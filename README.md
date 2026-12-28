@@ -6,7 +6,7 @@ Public monorepo of my self-developed Pi Roam plugins and the list of third-party
 
 | 要找的内容 | 在这里 |
 |---|---|
-| 21 个自研插件 | [全部源码](plugins/) · [功能清单](#plugins-21) · [安装脚本](install.sh) |
+| 20 个自研插件 | [全部源码](plugins/) · [功能清单](#plugins-20) · [安装脚本](install.sh) |
 | 10 个外部插件（含 Pi Remote） | [来源与固定版本](external-sources.txt) · [安装说明](#install-on-a-new-machine) |
 | **Chat UI 额度配置** | [下载 tswy.chat-ui.quota.json（需写权限）](https://github.com/wangyePHD/pi-roam-plugins/releases/tag/untagged-5e88ea8d7870dd58fe53) · [换机恢复脚本](scripts/restore-chat-ui.mjs) · [配置说明](plugins/chat-ui/README.md#可选本机-codex-额度) |
 | **安卓手机、联想平板 APK** | [下载 Mobile / Pad 1.2.0、Pad 1.1.0 和 SHA256SUMS.txt（需写权限）](https://github.com/wangyePHD/pi-roam-plugins/releases/tag/untagged-cc65d1a6d6ca6c41f908) |
@@ -31,12 +31,11 @@ node scripts/restore-chat-ui.mjs
 
 **联想平板 · 科研看板**：连接同一台 Pi，进入原会话，在「聊天」旁点 **＋（添加视图）→ 科研看板**。看板按会话保存，平板不直接复制 Mac 的分屏布局。工具栏的「专注」或外接键盘 Ctrl + Shift + F 可切换专注模式。
 
-## Plugins (21)
+## Plugins (20)
 
 | Directory | Plugin | Purpose |
 |---|---|---|
 | [`plugins/session-hub`](plugins/session-hub/) | `wangye.session-hub` | Project session hub: route tasks to existing sessions, watch replies and opt into agent delegation |
-| [`plugins/wangye-roam-connect`](plugins/wangye-roam-connect/) | `wangye.roam-connect` | Connect devices, resume live sessions and manage sign-ins. Uses existing Pi access via Radius or a configured HTTPS host |
 | [`plugins/wangye-research`](plugins/wangye-research/) | `wangye.research` | Research board for live metrics and charts, with pinch-to-zoom images and a local PDF.js reader |
 | [`plugins/wangye-pi-bridge`](plugins/wangye-pi-bridge/) | `wangye.pi-bridge` | Pi CLI RPC bridge. Research mode uses the **original [pi-autoresearch](https://github.com/davebcn87/pi-autoresearch) extension**; requires `wangye.research` |
 | [`plugins/wangye-memory`](plugins/wangye-memory/) | `wangye.memory` | Memory 4.0: local retrieval, feedback, conflict review and token budgets (personal, opt-in) |
@@ -65,7 +64,7 @@ Third-party plugin code is **not vendored here**; `external-sources.txt` lists i
 
 | Source | Installed plugins | Current state |
 |---|---|---|
-| [wangyePHD/pi-roam-remote](https://github.com/wangyePHD/pi-roam-remote/tree/dcaff2a94ed789b0e7a064c8cdf75be445644a13) (fork of [gcy-hub V1.0](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0)) | `pi-roam-remote` | loaded; replaces `wangye.roam-connect` in the full install |
+| [wangyePHD/pi-roam-remote](https://github.com/wangyePHD/pi-roam-remote/tree/dcaff2a94ed789b0e7a064c8cdf75be445644a13) (fork of [gcy-hub V1.0](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0)) | `pi-roam-remote` | loaded; included with `--with-external` |
 | `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded |
 | `jerrywu001/pi-roam-plugins` | `wuchao.conversation-nav` | loaded |
 | `xingkaixin/pi-roam-plugins` | `xingkaixin.appearance`, `xingkaixin.ime-fix`, `xingkaixin.intelligent-ui`, `xingkaixin.t3-thread` | first three loaded; `t3-thread` off |
@@ -93,7 +92,7 @@ To also install the third-party plugin sources listed in `external-sources.txt`:
 
 The external sources are pinned to the revisions used on the source machine. The full installer turns off `dbachelder.threads` and `xingkaixin.t3-thread` to avoid UI conflicts. Both installation modes turn off `tswy.auto-title` and `tswy.fast-sessions`.
 
-**Pi Remote 1.0.0:** The full installation uses a pinned fork with the Pi Roam peer requirement relaxed to `^1.10.0` and the reusable Radius entry selected by default, then disables `wangye.roam-connect`. The default installation without `--with-external` keeps Roam Connect on a fresh Pi. Do not register the fork if you already installed the same plugin from a local directory. The installer does not enable Radius remote access, generate login codes or install the mobile app.
+**Pi Remote 1.0.0:** The full installation uses a pinned fork with the Pi Roam peer requirement relaxed to `^1.10.0` and the reusable Radius entry selected by default. The default installation without `--with-external` does not add a remote access plugin. Do not register the fork if you already installed the same plugin from a local directory. The installer does not enable Radius remote access, generate login codes or install the mobile app.
 
 Keep the checkout in place: the sidebar imports the adjacent Agent Room contract. For later updates in the same checkout, run `git pull --ff-only` and rerun the same installer. Do not register a second copy if a plugin is already installed from another folder.
 

@@ -53,10 +53,6 @@ if [ "$WITH_EXTERNAL" = 1 ] && [ -f "$ROOT/external-sources.txt" ]; then
     case "$source" in ''|\#*) continue ;; esac
     echo "== $source"
     "$PI_ROAM_BIN" plugin install --yes "$source"
-    # Switch only after the replacement was installed successfully.
-    if [[ "$source" == git:github.com/wangyePHD/pi-roam-remote@* ]]; then
-      "$PI_ROAM_BIN" plugin off wangye.roam-connect
-    fi
   done < "$ROOT/external-sources.txt"
   "$PI_ROAM_BIN" plugin off dbachelder.threads xingkaixin.t3-thread
 fi
