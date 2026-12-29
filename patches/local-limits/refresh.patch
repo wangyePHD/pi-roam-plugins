@@ -1,0 +1,569 @@
+diff --git a/limits/binding.ts b/limits/binding.ts
+new file mode 100644
+index 0000000..96b050b
+--- /dev/null
++++ b/limits/binding.ts
+@@ -0,0 +1,44 @@
++// Pure request selection. No files, no credentials, no network.
++import type { ModelId, ProviderId } from "@earendil-works/pi-roam/v1/providers";
++import type { SessionSettings } from "@earendil-works/pi-roam/v1/worker/harness";
++import { goesHome } from "./usage.ts";
++
++export function selected(settings: SessionSettings | null | undefined, provider: ProviderId) {
++	if (!settings?.known || settings.ended) return;
++	const main = settings.conversations.get(settings.main)?.model ?? settings.model;
++	if (main?.provider === provider) return main.model;
++	for (const entry of settings.conversations.values()) {
++		if (entry.model?.provider === provider) return entry.model.model;
++	}
++}
++
++type Definition = { kind: "bound"; definition: unknown; revision: string } | { kind: "plain"; definition: unknown };
++type Choice = { provider: ProviderId; model: ModelId };
++type Binding = { model: ModelId; revision: string };
++
++// The server verifies the model revision and grants Use independently. Never guess a revision,
++// use another provider, or fall back to an unbound authorization if the definition is stale.
++export async function withModel<T>(
++	choice: Choice,
++	define: (choice: Choice) => Promise<Definition>,
++	ask: (binding: Binding) => Promise<T>,
++) {
++	for (let n = 0; ; n++) {
++		const got = await define(choice);
++		if (got.kind !== "bound" || !got.revision || got.revision.length > 64) throw new Error("limits: no binding");
++		const def = got.definition as { id?: unknown; provider?: unknown; baseUrl?: unknown; api?: unknown } | null;
++		if (
++			def?.id !== choice.model ||
++			def.provider !== "openai-codex" ||
++			typeof def.baseUrl !== "string" ||
++			!goesHome("openai-codex", def.baseUrl) ||
++			def.api !== "openai-codex-responses"
++		)
++			throw new Error("limits: unexpected model route");
++		try {
++			return await ask({ model: choice.model, revision: got.revision });
++		} catch (err) {
++			if (n || (err as { code?: unknown } | null)?.code !== "pi.providers.stale") throw err;
++		}
++	}
++}
+diff --git a/limits/definitions.ts b/limits/definitions.ts
+new file mode 100644
+index 0000000..7a29f8e
+--- /dev/null
++++ b/limits/definitions.ts
+@@ -0,0 +1,22 @@
++// Pi Roam 1.12: mirror the read-only worker-definitions v1 wire shape.
++// Not a public TS export. The existing server enforces session and model Use;
++// a missing/incompatible contract must fail closed. No access to the provider store.
++import { lit, method, obj, plugin, Server, str, union, unknown, WorkspaceId } from "@earendil-works/pi-roam/v1";
++import type { ModelId, ProviderId } from "@earendil-works/pi-roam/v1/providers";
++export const Definitions = plugin("pi.providers").remote("worker-definitions", {
++	version: 1,
++	params: { workspace: WorkspaceId },
++	hostAddress: () => Server(),
++	admission: obj({}),
++	state: {},
++	methods: {
++		definition: method(
++			obj({ provider: str<ProviderId>(), model: str<ModelId>() }),
++			union([
++				obj({ kind: lit("bound"), definition: unknown(), revision: str() }),
++				obj({ kind: lit("plain"), definition: unknown() }),
++			]),
++		),
++	},
++	ticks: { worker: { gives: ["definition"] } },
++});
+diff --git a/limits/own.ts b/limits/own.ts
+index 37693bc..255da6f 100644
+--- a/limits/own.ts
++++ b/limits/own.ts
+@@ -36,23 +36,25 @@ export type Account = Static<typeof Account>;
+
+ /** Where a session's worker reports limits. */
+ export const LimitReports = limitsPlugin.remote("reports", {
+-	version: 1,
++	version: 2,
+ 	params: {},
+ 	hostAddress: () => Server(),
+ 	admission: obj({ session: SessionId }),
+-	state: {},
++	state: { wake: num() },
+ 	methods: {
+ 		/** Whether `provider`'s limits are old enough to ask for again; the caller then does. */
+ 		due: method(obj({ provider: str({ max: 200 }) }), bool()),
+ 		report: method(Account),
++		failed: method(obj({ provider: str({ max: 200 }) })),
+ 	},
+ });
+
+ /** Every account's last limits, for the Pi's owners. */
+ export const Limits = limitsPlugin.remote("limits", {
+-	version: 1,
++	version: 2,
+ 	params: {},
+ 	hostAddress: () => Server(),
+ 	admission: obj({}),
+-	state: { accounts: arr(Account) },
++	state: { accounts: arr(Account), failures: arr(str()) },
++	methods: { refresh: method(obj({ provider: str({ max: 200 }) }), bool()) },
+ });
+diff --git a/limits/refresh.ts b/limits/refresh.ts
+new file mode 100644
+index 0000000..1514dde
+--- /dev/null
++++ b/limits/refresh.ts
+@@ -0,0 +1,26 @@
++// All sessions share the same cooldown. A click can request a new check but cannot
++// choose a model, endpoint or credential, or create an agent to do it.
++export function refreshGate() {
++	const last = new Map<string, number>();
++	const queued = new Map<string, number>();
++	return {
++		queue(id: string, now: number) {
++			if (now - (last.get(id) ?? -Infinity) < 20_000 || now - (queued.get(id) ?? -Infinity) < 20_000) return false;
++			queued.set(id, now);
++			return true;
++		},
++		due(id: string, now: number) {
++			const requested = now - (queued.get(id) ?? -Infinity) < 75_000;
++			if (now - (last.get(id) ?? -Infinity) < (requested ? 20_000 : 180_000)) return false;
++			queued.delete(id);
++			last.set(id, now);
++			return true;
++		},
++	};
++}
++export function displayState(at: number, now: number, resets: readonly (number | null)[], failed: boolean) {
++	if (failed) return "failed";
++	if (!Number.isFinite(at) || at <= 0 || now < at || now - at >= 360_000 || resets.some((t) => t !== null && t <= now))
++		return "expired";
++	return "ok";
++}
+diff --git a/limits/rings.tsx b/limits/rings.tsx
+index be3be0a..f190cd4 100644
+--- a/limits/rings.tsx
++++ b/limits/rings.tsx
+@@ -3,18 +3,19 @@
+ // portal, after what Pi draws there.
+
+ import { Popover } from "@earendil-works/elanor-react";
+-import { useHeld } from "@earendil-works/pi-roam/v1/web";
+-import { useEffect, useLayoutEffect, useState } from "react";
++import { type PlainAccess, useAction, useHeld } from "@earendil-works/pi-roam/v1/web";
++import { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { createPortal } from "react-dom";
+ import styles from "./limits.module.css";
+ import { CLAUDE, CODEX, type Mark } from "./marks.ts";
+ import { type Account, type Limit, Limits } from "./own.ts";
++import { displayState } from "./refresh.ts";
+ import { ago, left, ringOf, tone, usedNow } from "./words.ts";
+
+ const MARKS: Readonly<Record<Account["type"], Mark>> = { anthropic: CLAUDE, "openai-codex": CODEX };
+
+ export function Rings() {
+-	const hold = useHeld(Limits, {}, ["accounts"]);
++	const hold = useHeld(Limits, {}, ["accounts", "failures"]);
+ 	const now = useNow();
+ 	const [foot, setFoot] = useState<Element | null>(null);
+ 	// The foot is drawn beside the rail, in the same commit; looked for again in case Pi drew another since.
+@@ -22,12 +23,18 @@ export function Rings() {
+ 		if (foot?.isConnected !== true) setFoot(document.querySelector("[data-coding-rail-foot]"));
+ 	});
+ 	const accounts = hold.kind === "ready" ? hold.held.data.accounts : [];
+-	if (foot === null || accounts.length === 0) return null;
++	if (hold.kind !== "ready" || foot === null || accounts.length === 0) return null;
+ 	const sorted = [...accounts].sort((a, b) => a.type.localeCompare(b.type) || a.provider.localeCompare(b.provider));
+ 	return createPortal(
+ 		<div className={styles.rings} data-limits="">
+ 			{sorted.map((account) => (
+-				<Ring account={account} key={account.provider} now={now} />
++				<Ring
++					api={hold.held.plain}
++					failed={hold.held.data.failures.includes(account.provider)}
++					account={account}
++					key={`${account.provider}:${account.at}:${hold.held.data.failures.includes(account.provider)}`}
++					now={now}
++				/>
+ 			))}
+ 		</div>,
+ 		foot,
+@@ -44,14 +51,74 @@ function useNow(): number {
+ 	return now;
+ }
+
+-function Ring({ account, now }: { readonly account: Account; readonly now: number }) {
++function Ring({
++	account,
++	now,
++	api,
++	failed,
++}: {
++	api: PlainAccess<typeof Limits>;
++	failed: boolean;
++	readonly account: Account;
++	readonly now: number;
++}) {
+ 	const mark = MARKS[account.type];
+-	const tightest = ringOf(account.limits, now);
++	const { overlap } = useAction(api);
++	const button = useRef<HTMLButtonElement>(null);
++	const [notice, show] = useState<"pending" | "cooldown" | "offline" | "">("");
++	const state = displayState(
++		account.at,
++		Math.max(now, Date.now()),
++		account.limits.map((l) => l.resetsAt),
++		failed,
++	);
++	const current = state === "ok";
++	const tightest = current ? ringOf(account.limits, now) : 0;
++	useEffect(() => {
++		const node = button.current;
++		if (!node || account.type !== "openai-codex") return;
++		let live = true,
++			pending = false;
++		let timer: ReturnType<typeof setTimeout>;
++		show("");
++		const transient = (s: "cooldown" | "offline") => {
++			clearTimeout(timer);
++			pending = false;
++			show(s);
++			timer = setTimeout(() => show(""), 4000);
++		};
++		const request = () => {
++			if (pending) return;
++			clearTimeout(timer);
++			pending = true;
++			show("pending");
++			timer = setTimeout(() => transient("offline"), 25_000);
++			void overlap((ctx) => api.refresh({ provider: account.provider }, ctx))
++				.then((result) => {
++					if (!live || !pending) return;
++					if (result.kind !== "done") transient("offline");
++					else if (!result.value) transient("cooldown");
++				})
++				.catch(() => {
++					if (live && pending) transient("offline");
++				});
++		};
++		node.addEventListener("local-limits-refresh", request);
++		return () => {
++			live = false;
++			clearTimeout(timer);
++			node.removeEventListener("local-limits-refresh", request);
++		};
++	}, [overlap, api, account.provider, account.type]);
+ 	const summary = account.limits.map((limit) => `${limit.label} ${usedNow(limit, now)}%`).join(", ");
+ 	return (
+ 		<Popover.Root>
+ 			<Popover.Trigger
+-				aria-label={`${mark.name} limits used: ${summary}`}
++				ref={button}
++				data-limits-provider={account.provider}
++				data-limits-status={notice || state}
++				aria-busy={notice === "pending"}
++				aria-label={current ? `${mark.name} limits used: ${summary}` : `${mark.name} limits: ${state}`}
+ 				className={styles.ring}
+ 				closeDelay={80}
+ 				data-limits-ring={account.type}
+@@ -83,9 +150,11 @@ function Ring({ account, now }: { readonly account: Account; readonly now: numbe
+ 							{account.plan === null ? null : <span className={styles.plan}>{account.plan}</span>}
+ 						</div>
+ 						<div className={styles.rows}>
+-							{account.limits.map((limit) => (
+-								<Row key={limit.label} limit={limit} now={now} />
+-							))}
++							{current ? (
++								account.limits.map((limit) => <Row key={limit.label} limit={limit} now={now} />)
++							) : (
++								<output>{failed ? "额度查询失败 · 请稍后重试" : "额度数据已过期"}</output>
++							)}
+ 						</div>
+ 						<div className={styles.age}>{ago(account.at, now)}</div>
+ 					</Popover.Popup>
+diff --git a/limits/server.ts b/limits/server.ts
+index c527c93..3614b32 100644
+--- a/limits/server.ts
++++ b/limits/server.ts
+@@ -2,6 +2,7 @@
+
+ import {
+ 	allow,
++	arr,
+ 	bool,
+ 	constant,
+ 	defineFacet,
+@@ -18,8 +19,8 @@ import { admitOwner } from "@earendil-works/pi-roam/v1/server";
+ import { Account, LimitReports, Limits } from "./own.ts";
+ import { limitsPlugin } from "./plugin.ts";
+
+-/** How old limits get before a worker asks again. */
+-const DUE_MS = 3 * 60_000;
++import { refreshGate } from "./refresh.ts";
++
+ /** An account not heard of for this long is gone. */
+ const GONE_MS = 30 * 24 * 60 * 60_000;
+
+@@ -33,6 +34,10 @@ const LimitStore = limitsPlugin.local("store", {
+ 	version: 1,
+ 	params: {},
+ 	members: {
++		wake: num(),
++		failures: arr(str()),
++		refresh: method(obj({ provider: str() }), bool()),
++		failed: method(obj({ provider: str() })),
+ 		accounts: queries(obj({ account: Account }), { all: obj({}) }),
+ 		due: method(obj({ provider: str() }), bool()),
+ 		put: method(Account),
+@@ -42,24 +47,35 @@ const LimitStore = limitsPlugin.local("store", {
+ export default defineFacet((host) => {
+ 	host.serve(LimitStore, (_params, self) => {
+ 		const rows = self.table(Rows);
+-		const asked = new Map<string, number>();
++		const gate = refreshGate();
++		const wake = self.writable(0);
++		const failures = self.writable<string[]>([]);
+ 		return {
+ 			accounts: self.queries(
+ 				rows,
+ 				{ reads: ["account"], map: ({ account }) => ({ account }) },
+ 				{ all: (_args: object) => query(Rows) },
+ 			),
+-			due: async ({ provider }) => {
+-				const now = Date.now();
+-				if (now - (asked.get(provider) ?? 0) < DUE_MS) return false;
+-				asked.set(provider, now);
++			wake: self.derive([wake], ([v]) => v),
++			failures: self.derive([failures], ([v]) => v),
++			refresh: async ({ provider }) => {
++				if (!gate.queue(provider, Date.now())) return false;
++				wake.set(wake.value + 1);
+ 				return true;
+ 			},
+-			put: (account, ctx) =>
+-				self.tx(async (tx) => {
++			failed: async ({ provider }) => {
++				if (!failures.value.includes(provider)) failures.set([...failures.value, provider].slice(-40));
++				return null;
++			},
++			due: async ({ provider }) => gate.due(provider, Date.now()),
++			put: async (account, ctx) => {
++				await self.tx(async (tx) => {
+ 					tx.put(rows, { provider: account.provider, at: account.at, account });
+ 					return null;
+-				}, ctx),
++				}, ctx);
++				failures.set(failures.value.filter((id) => id !== account.provider));
++				return null;
++			},
+ 		};
+ 	});
+ 	host.serve(
+@@ -67,6 +83,8 @@ export default defineFacet((host) => {
+ 		(_params, _principal, _admitted, self) => {
+ 			const store = self.get(LimitStore, {});
+ 			return {
++				wake: store.wake,
++				failed: (args, ctx) => store.failed(args, ctx),
+ 				due: (args, ctx) => store.due(args, ctx),
+ 				report: (account, ctx) => store.put(account, ctx),
+ 			};
+@@ -83,8 +101,22 @@ export default defineFacet((host) => {
+ 	host.serve(
+ 		Limits,
+ 		(_params, _principal, _admitted, self) => {
+-			const found = self.liveQuery(self.get(LimitStore, {}).accounts.all, {}, { first: 20 });
++			const store = self.get(LimitStore, {});
++			const found = self.liveQuery(store.accounts.all, {}, { first: 20 });
+ 			return {
++				failures: store.failures,
++				refresh: async ({ provider }, ctx) => {
++					if (
++						!found.value.rows.some(
++							({ account }) =>
++								account.provider === provider &&
++								account.type === "openai-codex" &&
++								Date.now() - account.at < GONE_MS,
++						)
++					)
++						return false;
++					return store.refresh({ provider }, ctx);
++				},
+ 				accounts: self.derive([found], ([{ rows }]) =>
+ 					rows.map(({ account }) => account).filter(({ at }) => Date.now() - at < GONE_MS),
+ 				),
+diff --git a/limits/worker.ts b/limits/worker.ts
+index b7842fb..c9ef87b 100644
+--- a/limits/worker.ts
++++ b/limits/worker.ts
+@@ -1,7 +1,7 @@
+ // While a session's agent runs, asks for the limits of the subscriptions it may use. The sign-in is what Pi gives an
+ // agent for one request (`authorize`, Use); it goes to its own provider and is let go.
+
+-import { type Context, defineFacet, plugin, reportError } from "@earendil-works/pi-roam/v1";
++import { type Context, contribute, defineFacet, plugin, reportError } from "@earendil-works/pi-roam/v1";
+ import type { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
+ import { hold } from "@earendil-works/pi-roam/v1/worker";
+ import type * as Harness from "@earendil-works/pi-roam/v1/worker/harness";
+@@ -17,62 +17,106 @@ const InterfaceParts: typeof Harness.InterfaceHarnessParts = plugin("pi.harness"
+ });
+ const MODEL_PROVIDER: (typeof ModelProvider)["identity"] = {
+ 	name: "pi.providers.model-provider" as (typeof ModelProvider)["name"],
+-	version: 1,
+-	fingerprint: "aaa780415a439bf4",
++	version: 2,
++	fingerprint: "cf6ad0051e1e8428",
+ };
+
+-/** How often a worker looks whether limits are due (the server says, for all workers together). */
+-const LOOK_MS = 60_000;
++import { selected, withModel } from "./binding.ts";
++import { Definitions } from "./definitions.ts";
++import { limitsPlugin } from "./plugin.ts";
+
+-const isType = (type: string): type is Account["type"] => type === "anthropic" || type === "openai-codex";
++const Settings: typeof Harness.SessionSettings = plugin("pi.harness").registry("session-settings", { version: 1 });
+
+-export default defineFacet((_host, self) => {
+-	let held: readonly Harness.InterfaceHeld<typeof ModelProvider>[] = [];
+-	const failed = new Set<string>();
+-	const look = async (context: Context) => {
+-		const reports = hold(LimitReports, {}, context);
+-		for (const { thing, ref, granted } of held) {
+-			const { authorize } = ref;
+-			const { providerType: type, method, status } = ref.info.value;
+-			if (!granted.has("use") || authorize === undefined || !isType(type)) continue;
+-			if (method !== "oauth" || status !== "signedIn") continue;
+-			try {
+-				if (!(await reports.due({ provider: thing }, context))) continue;
+-				const { auth } = await authorize({}, context);
+-				if (auth.apiKey === undefined || !goesHome(type, auth.baseUrl)) continue;
+-				const read = await readUsage(type, auth.apiKey, context.abortSignal);
+-				if (read.limits.length > 0)
+-					await reports.report({ provider: thing, type, ...read, at: Date.now() }, context);
+-				failed.delete(thing);
+-			} catch (error) {
+-				// Once per account until it works again: the last limits stay, with their age.
+-				if (context.abortSignal?.aborted === true || failed.has(thing)) continue;
+-				failed.add(thing);
+-				reportError("limits: an account's limits could not be read", error, context);
+-			}
+-		}
+-	};
+-	const effect = async (_harness: unknown, context: Context) => {
+-		const signal = context.abortSignal;
+-		let looking = false;
+-		const tick = async () => {
+-			if (looking || signal?.aborted === true) return;
+-			looking = true;
+-			await look(context).catch((error: unknown) => {
+-				if (signal?.aborted !== true) reportError("limits: looking for limits", error, context);
+-			});
+-			looking = false;
++export default defineFacet((host) => {
++	contribute(host, limitsPlugin.id("poll"), (self) => {
++		const settings = self.registry(Settings);
++		const part: Harness.InterfaceHarness["part"] = (things, objects) => {
++			const held = things as unknown as readonly Harness.InterfaceHeld<typeof ModelProvider>[];
++			return {
++				effect: async (_h, context: Context) => {
++					const reports = hold(LimitReports, {}, context);
++					const definitions = hold(Definitions, { workspace: objects.here.info.value.workspace }, context);
++					const signal = context.abortSignal;
++					const look = async () => {
++						for (const { thing, ref, granted } of held) {
++							const { authorize } = ref;
++							const { providerType: type, method, status } = ref.info.value;
++							if (
++								!granted.has("use") ||
++								!authorize ||
++								(type !== "anthropic" && type !== "openai-codex") ||
++								method !== "oauth" ||
++								status !== "signedIn"
++							)
++								continue;
++							const model = selected(settings.value, thing);
++							if (type === "openai-codex" && !model) continue;
++							if (!(await reports.due({ provider: thing }, context))) continue;
++							try {
++								const { auth } =
++									type === "openai-codex" && model
++										? await withModel(
++												{ provider: thing, model },
++												async (q) => definitions.definition!(q, context),
++												async (binding) => {
++													signal?.throwIfAborted();
++													return authorize(binding, context);
++												},
++											)
++										: await authorize({}, context);
++								if (!auth.apiKey || !goesHome(type as Account["type"], auth.baseUrl))
++									throw new Error("limits: route");
++								const read = await readUsage(type as Account["type"], auth.apiKey, signal);
++								if (!read.limits.length) throw new Error("limits: unavailable");
++								await reports.report(
++									{ provider: thing, type: type as Account["type"], ...read, at: Date.now() },
++									context,
++								);
++							} catch {
++								// No raw exception, credential or request logged. The old sample retains its age.
++								if (!signal?.aborted) await reports.failed({ provider: thing }, context);
++							}
++						}
++					};
++					let looking = false,
++						again = false;
++					const tick = async () => {
++						if (signal?.aborted) return;
++						if (looking) {
++							again = true;
++							return;
++						}
++						looking = true;
++						try {
++							do {
++								again = false;
++								await look();
++							} while (again && !signal?.aborted);
++						} catch {
++							if (!signal?.aborted)
++								reportError("limits: check unavailable", new Error("limits: worker not ready"), context);
++						} finally {
++							looking = false;
++						}
++					};
++					void reports.wake
++						.watch(context)
++						.then((watch) => {
++							if (!signal?.aborted)
++								watch.start(async () => {
++									void tick();
++								});
++						})
++						.catch(() => {
++							/* timer remains available */
++						});
++					void tick();
++					const timer = setInterval(tick, 60_000);
++					timer.unref();
++					signal?.addEventListener("abort", () => clearInterval(timer), { once: true });
++				},
++			};
+ 		};
+-		// Not awaited: the agent's work never waits for this.
+-		void tick();
+-		const timer = setInterval(tick, LOOK_MS);
+-		timer.unref();
+-		signal?.addEventListener("abort", () => clearInterval(timer), { once: true });
+-	};
+-	const part: Harness.InterfaceHarness["part"] = (things) => {
+-		// Held as the interface named above.
+-		held = things as unknown as typeof held;
+-		return { effect };
+-	};
+-	self.contribute(InterfaceParts, [{ interface: MODEL_PROVIDER, part }]);
++		self.contribute(InterfaceParts, [{ interface: MODEL_PROVIDER, part }]);
++	});
+ });

@@ -213,7 +213,12 @@
 	[data-composer-footer] [data-providers-thinking] {
 		--tswy-level-width: 68px;
 	}
-	[data-composer-footer] [data-tswy-balance][data-tone="unknown"]:not([data-tswy-cli-usage]) {
+	[data-composer-footer]
+		[data-tswy-balance][data-tone="unknown"]:not(
+			[data-tswy-cli-usage],
+			[data-tswy-limits]:enabled,
+			[aria-busy="true"]
+		) {
 		display: none;
 	}
 }
@@ -368,4 +373,18 @@ body:has([data-tswy-cli-usage])
 [data-composer-footer] [data-tswy-account][data-live] [data-tswy-gpt] {
 	width: 14px;
 	height: 14px;
+}
+
+[data-composer-footer] [data-tswy-limits] {
+	border: 0;
+	background: none;
+	padding: 0;
+	font-family: inherit;
+}
+[data-composer-footer] [data-tswy-limits]:enabled {
+	cursor: pointer;
+}
+[data-composer-footer] [data-tswy-limits]:enabled:is(:hover, :focus-visible) {
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }

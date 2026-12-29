@@ -65,7 +65,7 @@ Third-party plugin code is **not vendored here**; `external-sources.txt` lists i
 | Source | Installed plugins | Current state |
 |---|---|---|
 | [wangyePHD/pi-roam-remote](https://github.com/wangyePHD/pi-roam-remote/tree/dcaff2a94ed789b0e7a064c8cdf75be445644a13) (fork of [gcy-hub V1.0](https://github.com/gcy-hub/pi-roam-remote/releases/tag/V1.0)) | `pi-roam-remote` | loaded; included with `--with-external` |
-| `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded |
+| `Mayhopar/i-need-to-pi` | `local.facelift`, `local.frame`, `local.limits` | loaded · [optional quota refresh patch](patches/local-limits/) |
 | `jerrywu001/pi-roam-plugins` | `wuchao.conversation-nav` | loaded |
 | `xingkaixin/pi-roam-plugins` | `xingkaixin.appearance`, `xingkaixin.ime-fix`, `xingkaixin.intelligent-ui`, `xingkaixin.t3-thread` | first three loaded; `t3-thread` off |
 | `dbachelder/pi-roam-threads` | `dbachelder.threads` | off (it replaces `RailView` like `sidebar`) |

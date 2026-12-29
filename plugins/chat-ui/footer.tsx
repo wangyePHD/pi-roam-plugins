@@ -8,7 +8,7 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import { CHAT_SCOPE } from "./appearance.tsx";
 import { FileActions } from "./file-actions.tsx";
-import { quotaOf } from "./quota.ts";
+import { quotaOf, quotaStatus, refreshRing } from "./quota.ts";
 import { LiveUsage, type Usage } from "./usage-contract.ts";
 
 const faces = { off: "🌙", minimal: "🌱", low: "💡", medium: "🤔", high: "🧠", xhigh: "🚀", max: "⚡" };
@@ -188,7 +188,8 @@ function GptMark() {
 }
 
 /** The real Limits button stays owned by its original portal (including click, focus and reset details). */
-function LimitsAccount({ gpt }: { gpt: boolean }) {
+function LimitsAccount({ gpt, provider }: SourceProps) {
+	const [status, setStatus] = useState<string | null>(null);
 	const slot = useRef<HTMLSpanElement>(null);
 	const [summary, setSummary] = useState<string | null>(null);
 	const [multiple, setMultiple] = useState(false);
@@ -218,12 +219,15 @@ function LimitsAccount({ gpt }: { gpt: boolean }) {
 						subtree: true,
 						childList: true,
 						attributes: true,
-						attributeFilter: ["aria-label"],
+						attributeFilter: ["aria-label", "data-limits-status", "data-limits-provider"],
 					});
 				watched = foot;
 			}
 			const rings = document.querySelectorAll<HTMLElement>(ringSelector);
-			const next = rings.length === 1 ? rings[0] : undefined;
+			const only = rings.length === 1 ? rings[0] : undefined;
+			const next =
+				only?.dataset.limitsProvider && gpt && provider !== only.dataset.limitsProvider ? undefined : only;
+			setStatus(next?.dataset.limitsStatus ?? null);
 			if (ring !== next) restore();
 			setSummary(next?.getAttribute("aria-label") ?? null);
 			setMultiple(rings.length > 1);
@@ -267,34 +271,46 @@ function LimitsAccount({ gpt }: { gpt: boolean }) {
 			cancelAnimationFrame(frame);
 			restore();
 		};
-	}, []);
+	}, [gpt, provider]);
 
-	const quota = quotaOf(summary);
-	const caption = zh() ? "缓存剩余" : "left (cached)";
-	const detail = quota
-		? quota.windows.map((w) => `${w.label} ${caption} ${w.left}%`).join(" · ")
-		: zh()
-			? multiple
-				? "多个 Codex 账户，请在侧边栏分别查看"
-				: "尚无 Codex 订阅用量。请检查 Limits 和订阅登录状态。"
-			: "Check Limits and your Codex subscription.";
+	const label = quotaStatus(status, zh());
+	const clickable = !!status && !!provider && gpt;
+	const quota = label ? undefined : quotaOf(summary);
+	const remaining = (left: number) => (zh() ? `剩余 ${left}%` : `${left}% left`);
+	const detail =
+		label ??
+		(quota
+			? [
+					zh() ? "Limits 缓存数据" : "Cached by Limits",
+					...quota.windows.map((w) => `${w.label} ${remaining(w.left)}`),
+				].join(" · ")
+			: zh()
+				? multiple
+					? "多个 Codex 账户，请在侧边栏分别查看"
+					: "尚无 Codex 订阅用量。请检查 Limits 和订阅登录状态。"
+				: "Check Limits and your Codex subscription.");
 	return (
 		<>
 			<span data-tswy-account="" data-other={!gpt ? "" : undefined} ref={slot} hidden={!gpt && !summary}>
 				{gpt && <GptMark />}
 			</span>
 			{(summary || gpt) && (
-				<span
+				<button
+					type="button"
+					disabled={!clickable || status === "pending"}
+					aria-busy={status === "pending"}
+					data-tswy-limits=""
+					onClick={() => {
+						refreshRing(document, ringSelector, provider);
+					}}
 					data-tswy-balance=""
 					data-other={!gpt ? "" : undefined}
-					data-tone={quota && quota.left <= 10 ? "danger" : quota && quota.left <= 30 ? "warning" : "unknown"}
-					title={`Codex · ${detail}`}
+					data-tone={!quota ? "unknown" : quota.left <= 10 ? "danger" : quota.left <= 30 ? "warning" : "normal"}
+					title={`Codex · ${detail}${clickable ? (zh() ? " · 点击刷新（需活跃会话）" : " · Refresh with an active session") : ""}`}
 				>
 					{gpt ? "" : "Codex "}
-					{zh() ? `${caption} ` : ""}
-					{quota ? `${quota.left}%` : "—"}
-					{zh() ? "" : ` ${caption}`}
-				</span>
+					{label ?? (quota ? remaining(quota.left) : "—")}
+				</button>
 			)}
 		</>
 	);
@@ -303,7 +319,7 @@ function LimitsAccount({ gpt }: { gpt: boolean }) {
 type SourceProps = { gpt: boolean; provider: string | undefined };
 function Account(props: SourceProps) {
 	const me = useMe();
-	if (me?.kind !== "person" || !me.owner) return <LimitsAccount gpt={props.gpt} />;
+	if (me?.kind !== "person" || !me.owner) return <LimitsAccount {...props} />;
 	return <Source {...props} />;
 }
 function Source({ provider, gpt }: SourceProps) {
@@ -318,7 +334,7 @@ function Source({ provider, gpt }: SourceProps) {
 			) : null;
 		return <CliMeter key={provider} api={access.held.plain} />;
 	}
-	return <LimitsAccount gpt={gpt} />;
+	return <LimitsAccount gpt={gpt} provider={provider} />;
 }
 function CliMeter({ api }: { api: PlainAccess<typeof LiveUsage> }) {
 	const { overlap } = useAction(api);
